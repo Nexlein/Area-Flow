@@ -199,7 +199,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `features-overview.md` (88): Working overview of the 24 additional features, one line each by domain, to prepare the selection in features-selection.md.
 - `features-selection.md` (86): Additional features selection
 - `management.md` (31): Project management: method and tools
-- `scores.md` (85): Each member's own scores of the four technology matrices, filled alone before comparing, and the gaps the team discussed.
+- `scores.md` (87): Each member's own scores of the four technology matrices, filled alone before comparing, and the gaps the team discussed.
 - `task-breakdown.md` (216): Task breakdown
 - `tech-backend-languages.md` (48): Technology selection: back-end language (Go, Rust, C++)
 - `tech-backend.md` (122): Technology selection: back-end
