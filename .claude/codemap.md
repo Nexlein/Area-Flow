@@ -129,7 +129,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## poc
 
-- `README.md` (52): Stack proof of concept
+- `README.md` (72): Stack proof of concept
 - `compose.yaml` (40): Stack POC: PostgreSQL, the Fastify server on 8080 and the Solid web client on 8081, all built from this folder.
 
 ## poc/server
