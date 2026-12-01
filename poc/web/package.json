@@ -1,0 +1,20 @@
+{
+  "name": "area-flow-poc-web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Stack POC: Solid web client that builds workflows from about.json and shows their runs",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "solid-js": "1.9.20"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "vite": "8.4.0",
+    "vite-plugin-solid": "2.11.17"
+  }
+}

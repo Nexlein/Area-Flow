@@ -162,6 +162,21 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `poc.test.ts` (95): Tests of the save-time check, the key path substitution and the OpenAPI description; none needs a database.
 
+## poc/web
+
+- `.dockerignore` (3): Kept out of the image: dependencies and output are rebuilt inside it
+- `Dockerfile` (12): Web client image: Vite builds the static files, nginx serves them on port 80.
+- `index.html` (13): Single page of the POC web client.
+- `vite.config.ts` (8): Vite build of the Solid client; the dev server uses port 8081 like the container.
+- Also: `package.json`, `tsconfig.json`
+
+## poc/web/src
+
+- `App.tsx` (388): The POC page: a builder that assembles a workflow from about.json, and the live list of workflows with their last runs.
+- `api.ts` (65): HTTP client of the POC server: the types mirror the OpenAPI description, the address is configurable and kept in localStorage.
+- `index.tsx` (6): Mounts the Solid app.
+- `styles.css` (367): Styles of the POC page: one colour per workflow step, reused by its key chips and its run outputs.
+
 ## scripts
 
 - `codemap.test.ts` (137): Tests for scripts/codemap.ts: purpose extraction per language and the rendered layout.
