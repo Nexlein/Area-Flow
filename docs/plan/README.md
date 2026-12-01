@@ -24,6 +24,18 @@ Milestone 1 deliverables ([subject](../subject/SUBJECT.md#1-plan)), then the pla
 | Run the back-end cold-read questions                                                               | TeddyBertrand | [#36](https://github.com/Nexlein/Area-Flow/issues/36) |
 | Settle the front-end disagreement, accept ADRs 0001 to 0004                                        | All four      | [#37](https://github.com/Nexlein/Area-Flow/issues/37) |
 
+### Stack proof of concept
+
+One workflow on the four proposed choices together, to show the stack covers the core of the subject without much code.
+
+| Question                   | Answer                                                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| What it does               | Built on the web from `about.json`, run by the server with no client open, listed and toggled on Android                              |
+| Where                      | `poc/` on the branch `chore/stack-poc`, draft [#47](https://github.com/Nexlein/Area-Flow/pull/47)                                     |
+| Why it is never merged     | The stack is not accepted yet, and the product code starts from its own issues; parts of the POC may be copied then, with their tests |
+| What it shows, demo script | [`poc/README.md`](https://github.com/Nexlein/Area-Flow/blob/chore/stack-poc/poc/README.md) on that branch                             |
+| Not verified               | The APK on a device or an emulator; running or building on Windows                                                                    |
+
 The three `tech-*.md` follow the shape of [`tech-backend.md`](tech-backend.md): what we compared, tests made, weighted matrix, decision (then an ADR).
 
 Evaluators check:

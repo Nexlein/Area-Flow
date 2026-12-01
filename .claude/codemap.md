@@ -51,7 +51,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## docs
 
 - `README.md` (29): Documentation
-- `defense.md` (21): Defense
+- `defense.md` (22): Defense
 - `postmortem.md` (11): Post-mortem
 
 ## docs/accessibility
@@ -82,7 +82,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/plan
 
-- `README.md` (41): Plan
+- `README.md` (53): Plan
 - `architecture-questions.md` (10): Architecture questions
 - `features-selection.md` (29): Additional features selection
 - `management.md` (31): Project management: method and tools
