@@ -1,0 +1,76 @@
+// POC data model: a workflow is an ordered list of nodes (position 0 is the trigger), its runs, and the occurrences its hook has seen.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated"
+  importFileExtension = "ts"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Workflow {
+  id         Int         @id @default(autoincrement())
+  name       String
+  enabled    Boolean     @default(true)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz()
+  nodes      Node[]
+  runs       Run[]
+  hookStates HookState[]
+
+  @@map("workflows")
+}
+
+// No structural maximum on reactions: one row per node.
+model Node {
+  id         Int          @id @default(autoincrement())
+  workflowId Int          @map("workflow_id")
+  position   Int
+  type       String
+  params     Json         @default("{}")
+  workflow   Workflow     @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  results    NodeResult[]
+
+  @@unique([workflowId, position])
+  @@map("nodes")
+}
+
+model Run {
+  id           Int          @id @default(autoincrement())
+  workflowId   Int          @map("workflow_id")
+  occurrenceId String       @map("occurrence_id")
+  status       String
+  startedAt    DateTime     @default(now()) @map("started_at") @db.Timestamptz()
+  endedAt      DateTime?    @map("ended_at") @db.Timestamptz()
+  workflow     Workflow     @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  results      NodeResult[]
+
+  @@index([workflowId, id])
+  @@map("runs")
+}
+
+model NodeResult {
+  id     Int     @id @default(autoincrement())
+  runId  Int     @map("run_id")
+  nodeId Int     @map("node_id")
+  status String
+  output String?
+  run    Run     @relation(fields: [runId], references: [id], onDelete: Cascade)
+  node   Node    @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+
+  @@map("node_results")
+}
+
+// The primary key decides whether an occurrence is new: two inserts of the same pair cannot both succeed.
+model HookState {
+  workflowId   Int      @map("workflow_id")
+  occurrenceId String   @map("occurrence_id")
+  seenAt       DateTime @default(now()) @map("seen_at") @db.Timestamptz()
+  workflow     Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@id([workflowId, occurrenceId])
+  @@map("hook_state")
+}
