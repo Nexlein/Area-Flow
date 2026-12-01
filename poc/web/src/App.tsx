@@ -1,27 +1,17 @@
 // The POC page: a builder that assembles a workflow from about.json, and the live list of workflows with their last runs.
-import { createSignal, For, Index, onCleanup, Show } from 'solid-js';
+import { createSignal, For, Index, Show } from 'solid-js';
 import { createStore } from 'solid-js/store';
-import {
-  api,
-  getServer,
-  setServer,
-  type About,
-  type NodeDef,
-  type SaveError,
-  type Workflow,
-} from './api.ts';
+import { api, type About, type NodeDef, type SaveError } from './api.ts';
+import { createLive, hue, ServerForm, WorkflowList } from './live.tsx';
 
 type Draft = { name: string; nodes: { type: string; params: Record<string, string> }[] };
 
 // Key path namespace of the node at a position: the subject's `{{ trigger.x }}` and `{{ node_2.y }}`.
 const namespace = (position: number) => (position === 0 ? 'trigger' : `node_${position}`);
-const hue = (position: number) => `var(--node-${position % 4})`;
 
 export default function App() {
-  const [server, setServerField] = createSignal(getServer());
   const [about, setAbout] = createSignal<About>();
-  const [workflows, setWorkflows] = createSignal<Workflow[]>([]);
-  const [offline, setOffline] = createSignal(false);
+  const { workflows, offline, setOffline, refresh } = createLive();
   const [draft, setDraft] = createStore<Draft>({ name: '', nodes: [] });
   const [errors, setErrors] = createSignal<SaveError[]>([]);
   const [notice, setNotice] = createSignal('');
@@ -46,15 +36,6 @@ export default function App() {
     });
   };
 
-  const refresh = async () => {
-    try {
-      setWorkflows(await api.workflows());
-      setOffline(false);
-    } catch {
-      setOffline(true);
-    }
-  };
-
   const connect = async () => {
     try {
       setAbout(await api.about());
@@ -67,8 +48,6 @@ export default function App() {
   };
 
   void connect();
-  const timer = setInterval(refresh, 3000);
-  onCleanup(() => clearInterval(timer));
 
   const save = async (event: SubmitEvent) => {
     event.preventDefault();
@@ -107,26 +86,11 @@ export default function App() {
           <h1>Area-Flow</h1>
           <p class="muted">Stack proof of concept: Fastify, Prisma on PostgreSQL, Solid.</p>
         </div>
-        <form
-          class="server"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setServer(server());
-            void connect();
-          }}
-        >
-          <label for="server">Server address</label>
-          <input
-            id="server"
-            type="url"
-            value={server()}
-            onInput={(e) => setServerField(e.currentTarget.value)}
-          />
-          <button type="submit">Connect</button>
-          <span class="state" classList={{ down: offline() }} role="status">
-            {offline() ? 'Unreachable' : about() ? 'Connected' : 'Connecting'}
-          </span>
-        </form>
+        <ServerForm
+          offline={offline()}
+          status={offline() ? 'Unreachable' : about() ? 'Connected' : 'Connecting'}
+          onConnect={() => void connect()}
+        />
       </header>
 
       <main class="layout">
@@ -291,98 +255,14 @@ export default function App() {
 
         <section aria-labelledby="list-title">
           <h2 id="list-title">Workflows</h2>
-          <Show when={offline()}>
-            <p class="error">
-              Cannot reach {getServer()}. Check the server address, then select Connect.
-            </p>
-          </Show>
-          <Show
-            when={workflows().length}
-            fallback={<p class="muted">No workflow yet. Build one on the left.</p>}
-          >
-            <For each={workflows()}>{(w) => <WorkflowCard workflow={w} onChange={refresh} />}</For>
-          </Show>
+          <WorkflowList
+            workflows={workflows()}
+            offline={offline()}
+            empty="No workflow yet. Build one on the left."
+            onChange={refresh}
+          />
         </section>
       </main>
     </>
-  );
-}
-
-function WorkflowCard(props: { workflow: Workflow; onChange: () => Promise<void> }) {
-  const w = () => props.workflow;
-
-  // Published values of a successful step, or the error message of a failed one.
-  const outputText = (output: string | null, status: string) => {
-    if (!output || status !== 'success') return output ?? '';
-    try {
-      return Object.values(JSON.parse(output) as Record<string, string>).join(' ');
-    } catch {
-      return output;
-    }
-  };
-
-  return (
-    <article class="workflow" classList={{ paused: !w().enabled }}>
-      <div class="workflow-head">
-        <h3>{w().name}</h3>
-        <label class="switch">
-          <input
-            type="checkbox"
-            checked={w().enabled}
-            onChange={async (e) => {
-              await api.setEnabled(w().id, e.currentTarget.checked);
-              await props.onChange();
-            }}
-          />
-          Enabled
-        </label>
-        <button
-          type="button"
-          class="quiet"
-          aria-label={`Delete ${w().name}`}
-          onClick={async () => {
-            if (!confirm(`Delete "${w().name}" and its runs?`)) return;
-            await api.remove(w().id);
-            await props.onChange();
-          }}
-        >
-          Delete
-        </button>
-      </div>
-      <ol class="steps">
-        <For each={w().nodes}>{(n) => <li style={{ '--hue': hue(n.position) }}>{n.type}</li>}</For>
-      </ol>
-      <Show
-        when={w().runs.length}
-        fallback={<p class="muted">No run yet. The first one starts on the next trigger.</p>}
-      >
-        <ul class="runs" aria-label={`Last runs of ${w().name}`}>
-          <For each={w().runs}>
-            {(run) => (
-              <li>
-                <time datetime={run.started_at}>
-                  {new Date(run.started_at).toLocaleTimeString()}
-                </time>
-                <span class="status" classList={{ failed: run.status === 'failed' }}>
-                  {run.status === 'success' ? 'Done' : 'Failed'}
-                </span>
-                <ul class="outputs">
-                  <For each={run.results}>
-                    {(r) => (
-                      <li
-                        style={{ '--hue': hue(r.position) }}
-                        classList={{ failed: r.status === 'failed' }}
-                      >
-                        {outputText(r.output, r.status)}
-                      </li>
-                    )}
-                  </For>
-                </ul>
-              </li>
-            )}
-          </For>
-        </ul>
-      </Show>
-    </article>
   );
 }

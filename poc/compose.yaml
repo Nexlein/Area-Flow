@@ -21,7 +21,7 @@ services:
     environment:
       DATABASE_URL: postgres://area:${POSTGRES_PASSWORD:-poc-local-only}@db:5432/area
       PORT: '8080'
-      CORS_ORIGINS: http://localhost:${WEB_PORT:-8081},https://localhost
+      CORS_ORIGINS: http://localhost:${WEB_PORT:-8081},http://localhost
     ports:
       - '${BIND:-127.0.0.1}:${SERVER_PORT:-8080}:8080'
     depends_on:

@@ -37,7 +37,10 @@ export type Workflow = {
 export type SaveError = { path: string; message: string };
 
 const KEY = 'area-flow.server';
-export const defaultServer = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
+// The Android emulator reaches the host's localhost at 10.0.2.2; a phone needs the host's network address.
+export const defaultServer =
+  import.meta.env.VITE_API_URL ??
+  (import.meta.env.MODE === 'mobile' ? 'http://10.0.2.2:8080' : 'http://localhost:8080');
 export const getServer = () => localStorage.getItem(KEY) ?? defaultServer;
 export const setServer = (url: string) => localStorage.setItem(KEY, url.replace(/\/+$/, ''));
 
@@ -47,6 +50,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
     method,
     headers: body === undefined ? {} : { 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(5000),
   });
   if (response.status === 204) return undefined as T;
   const data = await response.json();

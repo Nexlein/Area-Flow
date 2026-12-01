@@ -365,3 +365,17 @@ button.key:hover {
     grid-template-columns: 3rem minmax(0, 1fr);
   }
 }
+
+.mobile {
+  padding: 1rem clamp(1rem, 4vw, 3rem) 3rem;
+}
+
+@media (max-width: 30rem) {
+  .server {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .server .state {
+    grid-column: 1 / -1;
+  }
+}
