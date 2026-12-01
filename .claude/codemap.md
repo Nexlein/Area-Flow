@@ -127,6 +127,11 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `SUBJECT.md` (214): AREA — Subject (condensed)
 - Also: `area-additional_features.pdf`, `area-bootstrap.pdf`, `area-project.pdf`, `area-security_evidence.pdf`
 
+## poc
+
+- `README.md` (52): Stack proof of concept
+- `compose.yaml` (40): Stack POC: PostgreSQL, the Fastify server on 8080 and the Solid web client on 8081, all built from this folder.
+
 ## poc/server
 
 - `.dockerignore` (3): Kept out of the image: dependencies and output are rebuilt inside it
