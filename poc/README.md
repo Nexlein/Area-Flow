@@ -64,9 +64,9 @@ The APK lands in `web/android/app/build/outputs/apk/debug/app-debug.apk`. In the
 
 ## Left out on purpose
 
-| Left out                              | Why it is safe to leave for now                                                                                              |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Accounts, OIDC, OAuth2                | Probe 4 of the back-end spike covered JWT with `jose`; one implicit user here                                                |
-| Conditions, i18n, accessibility audit | Product work, not a stack risk                                                                                               |
-| Exactly-once runs                     | The occurrence is claimed before the run: a crash in between loses that run (at most once)                                   |
-| Application database role             | The POC connects as the database owner; [ADR 0003](../docs/adr/0003-persistence-postgresql.md) asks for a non-superuser role |
+| Left out                              | Why it is safe to leave for now                                                                                                        |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Accounts, OIDC, OAuth2                | Probe 4 of the back-end spike checked JWT against a JWKS with `jose`; no spike tested the OIDC or OAuth2 flows. One implicit user here |
+| Conditions, i18n, accessibility audit | Product work, not a stack risk                                                                                                         |
+| Exactly-once runs                     | The occurrence is claimed before the run: a crash in between loses that run (at most once)                                             |
+| Application database role             | The POC connects as the database owner; [ADR 0003](../docs/adr/0003-persistence-postgresql.md) asks for a non-superuser role           |
