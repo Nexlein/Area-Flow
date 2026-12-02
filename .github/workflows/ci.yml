@@ -39,8 +39,8 @@ jobs:
       # The squash or merge commit takes the PR title (repository setting), and GitHub runs no hook there: the same
       # check as the local commit-msg hook. The title goes through an env var, never inline, so it cannot inject shell.
       # Accepted limit: this step and the next one run the pull request's own copy of this file and of the hook, so a
-      # pull request could weaken them. They catch mistakes, not attacks: an approval is required, and any change to
-      # this file or to .husky/ shows in the diff. Moving them to pull_request_target would also change the required check.
+      # pull request could weaken them. They catch mistakes, not attacks: any change to this file or to .husky/ shows in
+      # the diff, but no approval is required. Moving them to pull_request_target would also change the required check.
       - name: Pull request title follows Conventional Commits
         if: github.event_name == 'pull_request'
         env:
@@ -94,7 +94,7 @@ jobs:
           esac
 
       # Installs every tool pinned in mise.toml (Node, gitleaks, actionlint, shellcheck): same versions as local.
-      - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
 
       # The gitleaks binary, not gitleaks-action: the action requires a license key on organization repos.
       - name: Secret scan (gitleaks)

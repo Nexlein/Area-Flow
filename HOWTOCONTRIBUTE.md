@@ -24,7 +24,7 @@ flowchart LR
 
 | Branch | Receives                                             | Rules (rulesets)                                                                                                                |
 | ------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `dev`  | Feature PRs, Dependabot and Renovate version updates | PR only · CI green · branch up to date · 1 approval of the last push · conversations resolved · no force-push or deletion       |
+| `dev`  | Feature PRs, Dependabot and Renovate version updates | PR only · CI green · branch up to date · no approval required · conversations resolved · no force-push or deletion              |
 | `main` | Release PRs from `dev`; Dependabot security updates  | Same, except the branch need not be up to date (a release PR is already tested on `dev`); CI rejects a PR from any other branch |
 
 - **Release:** before every milestone deadline, a PR `dev` → `main`, merged with a merge commit. Only `main` reaches the Epitech repository.
@@ -32,27 +32,29 @@ flowchart LR
 - **Merge method:** release and back-merge PRs always use a merge commit, never squash, or the branches diverge (the `main` ruleset allows merge commits only). Feature PRs: squash if one commit, merge commit otherwise. Rebase merging is disabled.
 - **PR title:** becomes the commit message (squash or merge), so it follows Conventional Commits too, checked by CI with the `commit-msg` rule. Rename Dependabot security PRs, e.g. `fix(deps): ...`. Releases: `chore(release): ...`.
 - **`Closes #N`:** written in the PR description, it is copied into that commit; the issue closes when the change reaches `main` with the next release.
-- **Admin:** the repository admin may bypass the approval, only by merging a pull request. The required CI check has no bypass: nobody merges a red pull request.
+- **Admin:** the repository admin may bypass the `dev` and `main` rulesets, only by merging a pull request. The required CI check has no bypass: nobody merges a red pull request.
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org), `type(scope): subject`, `type` in `feat fix docs style refactor perf test build ci chore revert` (the `commit-msg` hook checks it). Never `--no-verify`.
 - **Epitech repository:** never push by hand: the mirror only fast-forwards and would stop.
+- **Board:** the card of an issue moves by itself on the [board](https://github.com/users/Nexlein/projects/12): opened → Backlog (P1 by default), assigned → Ready, a draft pull request with `Closes #N` → In progress, ready for review → In review, merged into `dev` → On dev, released to `main` → On main and the issue closes. Moves go forward only, except three steps back: a pull request back to draft or closed unmerged (In review → In progress), the last assignee removed (Ready → Backlog), an issue reopened (starts over). It works once `project-board.yml` and its script are on `main`, from the next release.
 - **`.claude/codemap.md`:** if it conflicts, or is stale after GitHub's "Update branch" (no hook runs there), run `npm run codemap`, then commit.
 
 ## 3. Automation
 
-| Hook or command   | When                    | Does                                                                                                                                                                                  |
-| ----------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pre-commit`      | each commit             | Secret scan (gitleaks with `.gitleaks.toml`, `.env` blocked), Prettier on staged files, code map                                                                                      |
-| `commit-msg`      | each commit             | Conventional Commits check                                                                                                                                                            |
-| `pre-push`        | each push               | `npm run check`                                                                                                                                                                       |
-| `npm run check`   | pre-push, CI            | Formatting of tracked files, typecheck, tests                                                                                                                                         |
-| `npm run format`  | by hand                 | Prettier on tracked files (untracked ones are left alone)                                                                                                                             |
-| `npm run codemap` | pre-commit, by hand     | Regenerates `.claude/codemap.md` from the git index                                                                                                                                   |
-| `npm test`        | `check`                 | Tests of the repo scripts, the secret scan and the `commit-msg` hook (`node --test`, TypeScript run by Node)                                                                          |
-| CI (`ci.yml`)     | each PR, push to `main` | PR title and commit messages, PR into `main` only from `dev` or Dependabot, gitleaks over the full history, actionlint, shellcheck on the hooks, `npm run check`, code map up to date |
+| Hook or command                     | When                                         | Does                                                                                                                                                                                  |
+| ----------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pre-commit`                        | each commit                                  | Secret scan (gitleaks with `.gitleaks.toml`, `.env` blocked), Prettier on staged files, code map                                                                                      |
+| `commit-msg`                        | each commit                                  | Conventional Commits check                                                                                                                                                            |
+| `pre-push`                          | each push                                    | `npm run check`                                                                                                                                                                       |
+| `npm run check`                     | pre-push, CI                                 | Formatting of tracked files, typecheck, tests                                                                                                                                         |
+| `npm run format`                    | by hand                                      | Prettier on tracked files (untracked ones are left alone)                                                                                                                             |
+| `npm run codemap`                   | pre-commit, by hand                          | Regenerates `.claude/codemap.md` from the git index                                                                                                                                   |
+| `npm test`                          | `check`                                      | Tests of the repo scripts, the secret scan and the `commit-msg` hook (`node --test`, TypeScript run by Node)                                                                          |
+| CI (`ci.yml`)                       | each PR, push to `main`                      | PR title and commit messages, PR into `main` only from `dev` or Dependabot, gitleaks over the full history, actionlint, shellcheck on the hooks, `npm run check`, code map up to date |
+| Project board (`project-board.yml`) | issue and PR events, push to `dev` or `main` | Moves the issue's card on the board (flow in section 2); closes the issue when it reaches `main`                                                                                      |
 
 Repo tooling is TypeScript only, run by Node 26 without a build. Server, web and mobile commands come with the stack.
 
-On GitHub's side (repository settings): secret scanning with push protection, Dependabot alerts and security updates, CodeQL code scanning (default setup: TypeScript and workflows), actions required to be pinned by commit SHA, and private vulnerability reporting.
+On GitHub's side (repository settings): secret scanning with push protection, Dependabot alerts and security updates, CodeQL code scanning (default setup: TypeScript and workflows), actions required to be pinned by commit SHA, and private vulnerability reporting. The board token `PROJECT_TOKEN` (classic, scope `project` only) is a secret of the `project-board` environment, which only deploys from `main` and `dev`.
 
 ## 4. When you change…
 
@@ -71,7 +73,7 @@ Code, comments, commits and docs: English. Every source file opens with a commen
 
 - After CI passes on a push to `main`, [`mirror.yml`](.github/workflows/mirror.yml) pushes `main` to `EpitechPGE3-2026/G-YEP-500-MPL-5-1-area-1`.
 - Students are not admin there, so no deploy key: it uses an SSH key of the owner's GitHub account (title "GitHub Action Mirror"), private half in the secret `SSH_PRIVATE_KEY` of the **`epitech-mirror` environment**.
-- That environment only deploys from `main`: a workflow pushed on any other branch cannot read the key, and `main` needs an approved pull request.
+- That environment only deploys from `main`: a workflow pushed on any other branch cannot read the key. `main` takes pull requests only, with no required approval: any member with write access can merge a workflow change that reads the key.
 - The mirror copies the workflows too, but Actions cannot start in the Epitech repository (no minutes): every job excludes the `EpitechPGE3-2026` organization and is skipped there.
 - Dependabot also reads the copied config there, and finds no `dev` branch to target.
 
