@@ -1,0 +1,40 @@
+# Stack POC: PostgreSQL, the Fastify server on 8080 and the Solid web client on 8081, all built from this folder.
+name: area-flow-poc
+services:
+  db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: area
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-poc-local-only}
+      POSTGRES_DB: area
+    ports:
+      - '127.0.0.1:${DB_PORT:-55440}:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U area -d area']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+  server:
+    build: ./server
+    environment:
+      DATABASE_URL: postgres://area:${POSTGRES_PASSWORD:-poc-local-only}@db:5432/area
+      PORT: '8080'
+      CORS_ORIGINS: http://localhost:${WEB_PORT:-8081},http://localhost
+    ports:
+      - '${BIND:-127.0.0.1}:${SERVER_PORT:-8080}:8080'
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: http://localhost:${SERVER_PORT:-8080}
+    ports:
+      - '127.0.0.1:${WEB_PORT:-8081}:80'
+    depends_on:
+      - server
+volumes:
+  db-data:

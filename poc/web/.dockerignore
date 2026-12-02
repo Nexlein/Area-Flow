@@ -1,0 +1,3 @@
+# Kept out of the image: dependencies and output are rebuilt inside it
+node_modules
+dist

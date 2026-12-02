@@ -1,0 +1,381 @@
+/* Styles of the POC page: one colour per workflow step, reused by its key chips and its run outputs. */
+
+:root {
+  --paper: #f3f4f0;
+  --surface: #ffffff;
+  --ink: #1e2a24;
+  --muted: #56615b;
+  --line: #c9cec6;
+  --node-0: #9a6200;
+  --node-1: #0f7b6c;
+  --node-2: #6b4fbb;
+  --node-3: #b23a62;
+  --ok: #2e7d4f;
+  --bad: #b3261e;
+  --focus: #1f5fd1;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Source Code Pro', Menlo, monospace;
+
+  color-scheme: light;
+  font:
+    16px/1.5 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+button {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+button.quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  align-items: end;
+  justify-content: space-between;
+  padding: 1.5rem clamp(1rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.server {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) auto auto;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+}
+
+.server label {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.state {
+  font-size: 0.875rem;
+  color: var(--ok);
+}
+
+.state.down {
+  color: var(--bad);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 3rem;
+  padding: 2rem clamp(1rem, 4vw, 3rem) 4rem;
+  max-width: 78rem;
+}
+
+@media (max-width: 52rem) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.field > label {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.error {
+  color: var(--bad);
+  font-size: 0.875rem;
+}
+
+/* The chain: a rail down the left edge, one coloured stop per step. */
+.chain {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0 0 0 1.5rem;
+  border-left: 2px solid var(--line);
+}
+
+.node {
+  position: relative;
+  padding: 0.25rem 0 0.75rem;
+}
+
+.node + .node {
+  margin-top: 0.75rem;
+}
+
+.node::before {
+  content: '';
+  position: absolute;
+  left: calc(-1.5rem - 7px);
+  top: 0.85rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--hue);
+  box-shadow: 0 0 0 4px var(--paper);
+}
+
+.node-head {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.node-head > label {
+  font-weight: 650;
+  color: var(--hue);
+}
+
+.ns {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--hue);
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+button.key {
+  min-height: 1.9rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--hue);
+  border-radius: 999px;
+  color: var(--hue);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+button.key:hover {
+  background: color-mix(in srgb, var(--hue) 10%, var(--surface));
+}
+
+.add {
+  margin-left: 1.5rem;
+  border-style: dashed;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+
+.notice {
+  color: var(--ok);
+}
+
+/* Workflow list: separated by rules, not boxed. */
+.workflow {
+  padding: 1rem 0 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.workflow.paused h3,
+.workflow.paused .steps {
+  opacity: 0.55;
+}
+
+.workflow-head {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.workflow-head h3 {
+  flex: 1;
+}
+
+.switch {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: 0.875rem;
+}
+
+.switch input {
+  width: 1.1rem;
+  min-height: 1.1rem;
+  accent-color: var(--ok);
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  list-style: none;
+  margin: 0.4rem 0 0.75rem;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.steps li {
+  color: var(--hue);
+}
+
+.steps li + li::before {
+  content: '>';
+  margin-right: 0.9rem;
+  color: var(--muted);
+}
+
+.runs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9rem;
+}
+
+.runs > li {
+  display: grid;
+  grid-template-columns: 6.5rem 4rem minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+}
+
+.runs time {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.status {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.status.failed {
+  color: var(--bad);
+}
+
+.outputs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.outputs li {
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--hue);
+  overflow-wrap: anywhere;
+}
+
+.outputs li.failed {
+  color: var(--bad);
+}
+
+@media (max-width: 30rem) {
+  .runs > li {
+    grid-template-columns: auto auto;
+  }
+
+  .outputs {
+    grid-column: 1 / -1;
+  }
+
+  .node-head {
+    grid-template-columns: 3rem minmax(0, 1fr);
+  }
+}
+
+.mobile {
+  padding: 1rem clamp(1rem, 4vw, 3rem) 3rem;
+}
+
+@media (max-width: 30rem) {
+  .server {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .server .state {
+    grid-column: 1 / -1;
+  }
+}
