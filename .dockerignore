@@ -1,0 +1,8 @@
+# Files Docker never sends to a build: the context is the repository root, and images copy only what they name.
+.git
+**/node_modules
+**/.env
+**/.env.*
+docs
+.claude
+CLAUDE.local.md

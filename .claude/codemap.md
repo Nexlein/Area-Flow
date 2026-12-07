@@ -5,6 +5,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## (root)
 
+- `.dockerignore` (8): Files Docker never sends to a build: the context is the repository root, and images copy only what they name.
 - `.gitattributes` (14): LF everywhere, also on Windows checkouts: hooks and scripts break with CRLF.
 - `.gitignore` (91): Files git never tracks: secrets, dependencies, build output, local settings.
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
@@ -12,6 +13,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `CLAUDE.md` (56): Area-Flow
 - `HOWTOCONTRIBUTE.md` (114): How to contribute
 - `README.md` (76): Area-Flow
+- `compose.yaml` (48): Local stack: the server on 8080, PostgreSQL, and Mailpit, which catches outgoing mail (web inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
 ## .claude
@@ -139,6 +141,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server
 
+- `Dockerfile` (16): Server image: Node 26 runs the TypeScript sources directly, with production dependencies only.
 - `eslint.config.ts` (22): ESLint configuration of the server: JavaScript's recommended rules plus typescript-eslint's type-aware ones.
 - Also: `package.json`, `tsconfig.json`
 
