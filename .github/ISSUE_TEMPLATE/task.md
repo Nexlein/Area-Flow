@@ -6,7 +6,11 @@ labels: ''
 assignees: ''
 ---
 
-<!-- One actionable task of the task breakdown: goal, done criteria, planning and blocking issues. -->
+<!-- One actionable task of the task breakdown: user story, goal, done criteria, planning and blocking issues. Title: functional and concise, e.g. "Workflow builder on the web" (the closing PR uses Conventional Commits). -->
+
+## User story
+
+<!-- As a <user, operator, team member, evaluator...>, I want <capability>, so that <benefit>. -->
 
 ## Goal
 
@@ -19,10 +23,10 @@ assignees: ''
 ## Planning
 
 - **Owner:** <!-- assign the issue too -->
-- **Milestone:** Plan | MVP | Final <!-- set the GitHub milestone too -->
+- **Milestone:** <!-- Plan, or one MVP phase (MVP 1 · Contracts … MVP 5 · Release); set the GitHub milestone too -->
 - **Due:** YYYY-MM-DD
-- **Estimate:** S | M | L
-- **Epic:** <!-- one epic of docs/plan/task-breakdown.md -->
+- **Estimate:** S | M | L <!-- S ≤ 4 h, M 4.5–7 h, L 7.5–10 h; split anything bigger -->
+- **Epic:** <!-- one epic of docs/plan/task-breakdown.md; add the functional labels (front, back, mobile, Sys-admin, Security, AI, Architecture) -->
 
 ## Depends on
 
