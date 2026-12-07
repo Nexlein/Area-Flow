@@ -3,11 +3,11 @@
 [![CI](https://github.com/Nexlein/Area-Flow/actions/workflows/ci.yml/badge.svg)](https://github.com/Nexlein/Area-Flow/actions/workflows/ci.yml)
 [![Epitech Mirror](https://github.com/Nexlein/Area-Flow/actions/workflows/mirror.yml/badge.svg)](https://github.com/Nexlein/Area-Flow/actions/workflows/mirror.yml)
 
-> Development, pull requests and CI live on [Nexlein/Area-Flow](https://github.com/Nexlein/Area-Flow) (badges above). The Epitech repository is a mirror of its `main` branch, updated after each release; GitHub Actions cannot run there, so our workflow runs show as skipped (the "Dependabot Updates" runs there are managed by GitHub).
+> Development, pull requests and CI live on [Nexlein/Area-Flow](https://github.com/Nexlein/Area-Flow) (badges above). The Epitech repository mirrors its `main` branch after each release. GitHub Actions cannot run there: our workflow runs show as skipped (GitHub manages the "Dependabot Updates" runs).
 
 Epitech Tek3 AREA project: an automation platform inspired by IFTTT and Zapier. Users connect their accounts on third-party Services; an Action detected in one Service triggers REActions in others.
 
-**Status:** Milestone 1 (Plan), stack being chosen: [`docs/plan/`](docs/plan/README.md).
+**Status:** Milestone 1 (Plan), stack accepted ([ADRs 0001 to 0004](docs/adr/README.md)): [`docs/plan/`](docs/plan/README.md).
 
 ```mermaid
 flowchart LR
@@ -33,15 +33,22 @@ flowchart LR
 
 ## Setup
 
-To be written with the stack. Target: one Docker Compose command builds and runs everything.
+Needs Docker Compose v2. From the repository root:
 
-| Endpoint or artifact             | Where |
-| -------------------------------- | ----- |
-| Server API                       | TBD   |
-| OpenAPI description and UI       | TBD   |
-| Service catalogue (`about.json`) | TBD   |
-| Web client                       | TBD   |
-| Android APK                      | TBD   |
+```bash
+docker compose up --build
+```
+
+It starts the server, PostgreSQL and Mailpit (catches outgoing mail). Developer setup: [`HOWTOCONTRIBUTE.md`](HOWTOCONTRIBUTE.md#1-setup).
+
+| Endpoint or artifact             | Where                                        |
+| -------------------------------- | -------------------------------------------- |
+| Server API                       | http://localhost:8080 (`GET /health` so far) |
+| Mail inbox (Mailpit)             | http://localhost:8025                        |
+| OpenAPI description and UI       | TBD                                          |
+| Service catalogue (`about.json`) | TBD                                          |
+| Web client                       | TBD                                          |
+| Android APK                      | TBD                                          |
 
 ## Operation
 

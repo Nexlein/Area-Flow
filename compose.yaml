@@ -1,0 +1,46 @@
+# Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
+name: area-flow
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      PORT: '8080'
+      DATABASE_URL: postgres://area:${POSTGRES_PASSWORD:-local-only}@db:5432/area
+    ports:
+      - '8080:8080'
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/health']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: area
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
+      POSTGRES_DB: area
+    # No published port (ADR 0003)
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U area -d area']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - '127.0.0.1:8025:8025'
+
+volumes:
+  db-data:
