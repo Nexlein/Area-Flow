@@ -10,9 +10,9 @@ Milestone 1 deliverables ([subject](../subject/SUBJECT.md#1-plan)), then the pla
 | Back-end technology selection                             | [`tech-backend.md`](tech-backend.md)                     | TeddyBertrand | Draft, ADR 0001 proposed           |
 | Back-end language comparison (evidence only, no decision) | [`tech-backend-languages.md`](tech-backend-languages.md) | TeddyBertrand | Draft, no ADR                      |
 | Persistence technology selection                          | [`tech-persistence.md`](tech-persistence.md)             | Nexlein       | Draft, ADRs 0003 and 0004 proposed |
-| Features selection, rationale and ownership               | [`features-selection.md`](features-selection.md)         |               | To do                              |
+| Features selection, rationale and ownership               | [`features-selection.md`](features-selection.md)         |               | Draft, 14 proposed, D = 27         |
 | One architecture question per member                      | [`architecture-questions.md`](architecture-questions.md) |               | 1 of 4 (Nexlein)                   |
-| Task breakdown                                            | [`task-breakdown.md`](task-breakdown.md), GitHub issues  |               | To do                              |
+| Task breakdown                                            | [`task-breakdown.md`](task-breakdown.md), GitHub issues  |               | MVP roadmap drafted, no issues yet |
 | Management method and tools                               | [`management.md`](management.md)                         |               | To do                              |
 
 ### Before the stack ADRs are accepted
