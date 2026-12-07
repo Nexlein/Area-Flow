@@ -10,9 +10,9 @@ Milestone 1 deliverables ([subject](../subject/SUBJECT.md#1-plan)), then the pla
 | Back-end technology selection                             | [`tech-backend.md`](tech-backend.md)                     | TeddyBertrand | Draft, ADR 0001 accepted           |
 | Back-end language comparison (evidence only, no decision) | [`tech-backend-languages.md`](tech-backend-languages.md) | TeddyBertrand | Draft, no ADR                      |
 | Persistence technology selection                          | [`tech-persistence.md`](tech-persistence.md)             | Nexlein       | Draft, ADRs 0003 and 0004 proposed |
-| Features selection, rationale and ownership               | [`features-selection.md`](features-selection.md)         |               | Draft, 14 proposed, D = 27         |
+| Features selection, rationale and ownership               | [`features-selection.md`](features-selection.md)         |               | Proposed, 8 features, D = 12       |
 | One architecture question per member                      | [`architecture-questions.md`](architecture-questions.md) |               | 1 of 4 (Nexlein)                   |
-| Task breakdown                                            | [`task-breakdown.md`](task-breakdown.md), GitHub issues  |               | MVP roadmap drafted, no issues yet |
+| Task breakdown                                            | [`task-breakdown.md`](task-breakdown.md), GitHub issues  |               | MVP roadmap reworked, 20 tasks     |
 | Management method and tools                               | [`management.md`](management.md)                         |               | To do                              |
 
 ### Before the stack ADRs are accepted
@@ -51,5 +51,7 @@ Evaluators check:
 
 Filled at the MVP and the Final.
 
-| Date | Change | Evidence | Cost | ADR |
-| ---- | ------ | -------- | ---- | --- |
+| Date       | Change                                                                                                                                                                                                                        | Evidence                                                                                                                                   | Cost                                                                                                                                 | ADR |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | --- |
+| 2026-12-07 | MVP roadmap reworked ([task breakdown](task-breakdown.md#mvp-roadmap)): 48 tasks by layer in 5 phases → 20 tasks in 3 phases, architecture first then one full-stack slice per member; MVP scope cut to what the subject asks | The old roadmap needed ≈ 306 h against ≈ 240 h of capacity at 6 h a day; the layer split made most tasks wait on another member's contract | OIDC, mobile screens, four Services and most features move to the Final; the 45 old MVP issues are replaced                          | —   |
+| 2026-12-07 | Feature selection proposed down from D = 27 to D = 12 ([selection](features-selection.md)), team to confirm                                                                                                                   | ⅓ of 27 points at the MVP meant 9 points of feature work on top of the common base                                                         | Six features dropped (ENG-ASYNC, ENG-ADMIN, ENG-TEMPLATES, SYS-OBS, SYS-BACKUP, SYS-RELEASE); margin over D ≥ 8 shrinks from 19 to 4 | —   |
