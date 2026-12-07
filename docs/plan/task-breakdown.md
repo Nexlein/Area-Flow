@@ -59,19 +59,19 @@ flowchart LR
 
 ## Labels
 
-Each issue has one `epic:`, one `size:` and one `phase:` label, plus flags when they apply. The type (feat, fix, docs…) is in the Conventional Commits title, not in a label.
+Each issue has one `epic:`, one `size:` and one `phase:` label, plus `feature:` labels and flags when they apply. The type (feat, fix, docs…) is in the Conventional Commits title, not in a label.
 
-| Family     | Labels                                                                                                                                                                                                       | Rule                                  |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
-| `epic:`    | `plan`, `tooling`, `server-core`, `engine`, `services`, `web`, `mobile`, `features`, `docs`                                                                                                                  | Exactly one, from the epics above     |
-| `size:`    | `S` ≤ 1.5 h · `M` 2–2.5 h · `L` 3–4 h (AI-assisted, review not included)                                                                                                                                     | Exactly one; a task over 4 h is split |
-| `phase:`   | `1 contracts`, `2 build`, `3 integrate`, `4 proof`, `5 release`                                                                                                                                              | Exactly one for an MVP issue          |
-| `feature:` | One per selected feature, e.g. `feature: ENG-RETRY`                                                                                                                                                          | With `epic: features`                 |
-| Flags      | `critical-path` (zero float: if it slips, the MVP slips) · `contract` (changes a shared shape: schema, interface, OpenAPI) · `slip-first` (first to move to the Final when behind) · `bug` · `accessibility` | Zero or more                          |
+| Family     | Labels                                                                                                                                                                                                       | Rule                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `epic:`    | `plan`, `tooling`, `server-core`, `engine`, `services`, `web`, `mobile`, `features`, `docs`                                                                                                                  | Exactly one, from the epics above                           |
+| `size:`    | `S` ≤ 4 h · `M` 4.5–7 h · `L` 7.5–10 h (AI-assisted, review not included)                                                                                                                                    | Exactly one; a task over 10 h is split                      |
+| `phase:`   | `1 contracts`, `2 build`, `3 integrate`, `4 proof`, `5 release`                                                                                                                                              | Exactly one for an MVP issue                                |
+| `feature:` | One per selected feature, e.g. `feature: ENG-RETRY`                                                                                                                                                          | On every issue that delivers part of that feature, any epic |
+| Flags      | `critical-path` (zero float: if it slips, the MVP slips) · `contract` (changes a shared shape: schema, interface, OpenAPI) · `slip-first` (first to move to the Final when behind) · `bug` · `accessibility` | Zero or more                                                |
 
 ## MVP roadmap
 
-Tasks of half a day or less (bootstrap rule), with predecessors. Owners: to assign by the team. Hours are AI-assisted estimates: ×0.5 for boilerplate, ×0.7 for core logic, ×0.8–1 for external systems and devices.
+48 tasks, each one deliverable a reviewer checks as a whole, with predecessors. Feature work that touches the same code as a common base task is part of that task and carries its `feature:` label. Owners: to assign by the team. Hours are AI-assisted estimates: ×0.5 for boilerplate, ×0.7 for core logic, ×0.8–1 for external systems and devices.
 
 ### Capacity
 
@@ -92,195 +92,112 @@ xychart-beta
   bar [306, 240, 320]
 ```
 
-The plan holds only at about 8 h per person per day, weekend included. If behind, the `slip-first` tasks move to the start of the Final: the architecture they depend on is already in place.
+The plan holds only at about 8 h per person per day, weekend included. Phases 1 and 2 hold more work than their days (≈ 68 h and ≈ 109 h against ≈ 56 h and ≈ 84 h at 7 h of tasks per person per day) and borrow from phases 3 and 4. If behind, the `slip-first` tasks move to the start of the Final: the architecture they depend on is already in place.
 
 ### Critical path
 
-The longest chain of dependent tasks: a delay on a thick-bordered task delays the first end-to-end run (IN1, 12 Dec), then the MVP. Dashed arrows are the chains that join it; the OAuth2 chain depends on third parties, so it is the next most at risk.
+The longest chain of dependent tasks: a delay on a thick-bordered task delays the first end-to-end run (S6, 12 Dec), then the MVP. Dashed arrows are the chains that join it; the OAuth2 chain depends on third parties, so it is the next most at risk.
 
 ```mermaid
 flowchart LR
-  G1[G1 stack accepted] --> CT4[CT4 workflow format] --> EN2[EN2 validation] --> EN9[EN9 workflow endpoints] --> EN10[EN10 enable and runs] --> HK1[HK1 scheduler] --> HK2[HK2 exactly once] --> HK3[HK3 hook to executor] --> IN1([IN1 first end-to-end run])
-  G1 --> CT6[CT6 OpenAPI workflows] --> EN9
-  EN2 -.-> EN6[EN6 executor] -.-> EN7[EN7 run recording] -.-> HK3
-  G1 --> ADR3[ADR3 job queue] -.-> ASY1[ASY1 queue and worker] -.-> ASY2[ASY2 runs in the worker]
-  EN6 -.-> ASY2
-  OA4[OA4 OAuth apps] -.-> OA1[OA1 OAuth2 flow] -.-> OA2[OA2 token storage] -.-> SV2[SV2 Service 2] -.-> IN1
-  CRY1[CRY1 token encryption] -.-> OA2
+  G1[G1 stack accepted] --> T1[T1 server scaffold] --> E1[E1 node interface and format] --> E3[E3 substitution and conditions] --> E5[E5 executor in the worker] --> E6[E6 run recording] --> S2[S2 hooks] --> S6([S6 first end-to-end run])
+  T1 -.-> F3[F3 job queue and worker] -.-> E5
+  E1 -.-> E2[E2 validation at save] -.-> E4[E4 workflow endpoints] -.-> S2
+  C2[C2 OpenAPI contract] -.-> E4
+  C1[C1 database schema] -.-> S1[S1 OAuth2 flow] -.-> S3[S3 subscriptions] -.-> S4[S4 Service 2] -.-> S6
+  F4[F4 token encryption] -.-> S3
   classDef critical stroke:#d73a4a,stroke-width:3px
-  class G1,CT4,EN2,EN9,EN10,HK1,HK2,HK3,IN1 critical
+  class G1,T1,E1,E3,E5,E6,S2,S6 critical
 ```
 
 ### Ordering rules
 
-- "Before" evidence first: CRY0 (database dump before encryption) and AUTH0 (attack loop before rate limiting) are captured before the protection is merged.
-- ENG-EXT is proven by history: the commits adding SV4 and SV5 touch only that node and its registration.
-- One store of run records for SYS-OBS, ENG-ADMIN and ENG-RETRY; one redaction helper (SECR2) for SYS-SECRETS and SEC-CRYPTO.
+- "Before" evidence first: inside S3, the database dump is taken before token encryption is switched on; inside C5, the attack loop is recorded before rate limiting exists.
+- ENG-EXT is proven by history: in S7, each new Service is committed alone, touching only that node and its registration.
+- One store of run records (E6) for SYS-OBS, ENG-ADMIN and ENG-RETRY; one redaction helper (F1) for SYS-SECRETS and SEC-CRYPTO.
 
-### Phase 1: contracts (07–08 Dec)
+### Phase 1: contracts (07–08 Dec, ≈ 68 h)
 
-| ID    | Task                                                                                   | Epic        | h   | Blocked by |
-| ----- | -------------------------------------------------------------------------------------- | ----------- | --- | ---------- |
-| G1    | Accept the stack ADRs ([#37](https://github.com/Nexlein/Area-Flow/issues/37))          | plan        | 1×4 | —          |
-| TL1   | Server scaffold: Fastify, TypeScript, lint, tests                                      | tooling     | 2   | G1         |
-| TL2   | Client scaffold: Solid, Vite, router, lint, tests                                      | tooling     | 2   | G1         |
-| TL3   | Capacitor Android entry point, local APK build                                         | tooling     | 2   | TL2        |
-| TL4   | CI: server lint, tests, build                                                          | tooling     | 1   | TL1        |
-| TL5   | CI: client lint, tests, build                                                          | tooling     | 1   | TL2        |
-| TL6   | Compose: Postgres, server image, Mailpit                                               | tooling     | 2   | TL1        |
-| CT1   | Schema: users, identities, sessions                                                    | server-core | 1.5 | TL1        |
-| CT2   | Schema: subscriptions, workflows, nodes, runs, hook state                              | engine      | 2   | TL1        |
-| CT3   | Node type and Service interfaces: parameters, published keys, poll, execute            | engine      | 2   | TL1        |
-| CT4   | Workflow definition format, in `workflow-model.md`                                     | engine      | 1   | —          |
-| CT5   | OpenAPI: auth endpoints                                                                | server-core | 1.5 | TL1        |
-| CT6   | OpenAPI: workflows, runs, services, subscriptions                                      | server-core | 2   | TL1        |
-| CT7   | Error format and contract test harness                                                 | server-core | 2   | CT5        |
-| EN1   | Node registry: load the Services                                                       | engine      | 1.5 | CT3        |
-| EN2   | Validation at save: structure bounds (linear, one condition, two branches, no merge)   | engine      | 2.5 | CT4        |
-| EN4   | Key path substitution and the missing-value rule                                       | engine      | 2   | CT4        |
-| SV1   | Timer Service: Action                                                                  | services    | 1   | CT3        |
-| OA4   | Register the OAuth apps (3 providers) and the OIDC provider                            | services    | 2   | —          |
-| OA1   | OAuth2 flow: authorization URL, state, callback                                        | services    | 3   | CT2        |
-| WB1   | Web shell, API client from OpenAPI, English and French set up                          | web         | 2   | TL2        |
-| WB2   | Register, confirm and login screens                                                    | web         | 2   | WB1, CT5   |
-| WB4   | Services list, connect and disconnect                                                  | web         | 2   | CT6        |
-| SECR1 | `.env.example` with every variable; secrets only through the environment in Compose    | features    | 1.5 | TL6        |
-| SECR2 | Log redaction of tokens and passwords                                                  | features    | 2.5 | TL1        |
-| DEPS1 | Dependency scan blocking PRs at high severity, server and client                       | features    | 1.5 | TL4, TL5   |
-| DEPS2 | Accepted-findings file; how a new vulnerability reaches us                             | features    | 1.5 | DEPS1      |
-| ADR3  | ADR: job queue for asynchronous execution                                              | features    | 2.5 | G1         |
-| ADR1  | ADR: workflow engine model                                                             | features    | 2.5 | CT4        |
-| ADR2  | ADR: hooks and exactly-once detection                                                  | features    | 1.5 | CT2        |
-| EXT1  | Node interface covers validation and execution; registration at startup                | features    | 1.5 | CT3        |
-| ASY1  | Job queue and a separate worker process in Compose                                     | features    | 3.5 | ADR3, TL6  |
-| CRY1  | Token encryption module: authenticated cipher, key id, key from the environment        | features    | 2.5 | TL1        |
-| REL1  | On merge into `main`: build the images, tag them with the commit, push to the registry | features    | 2.5 | TL6        |
-| REL2  | Status badge in the README                                                             | features    | 1.5 | —          |
+| ID  | Task                                                                                                 | Epic        | h   | Blocked by | Feature               |
+| --- | ---------------------------------------------------------------------------------------------------- | ----------- | --- | ---------- | --------------------- |
+| G1  | Accept the stack ADRs ([#37](https://github.com/Nexlein/Area-Flow/issues/37))                        | plan        | 1×4 | —          |                       |
+| T1  | Server scaffold (Fastify, TypeScript, lint, tests), its CI job, Compose with Postgres and Mailpit    | tooling     | 5   | G1         |                       |
+| T2  | Client scaffold (Solid, Vite) with web and Android entry points, its CI job                          | tooling     | 5   | G1         |                       |
+| C1  | Database schema for every MVP entity: users, identities, subscriptions, workflows, runs, hook state  | server-core | 3.5 | T1         |                       |
+| C2  | OpenAPI contract for every MVP endpoint, error format, contract test                                 | server-core | 5.5 | T1         |                       |
+| E1  | Node type interface, registry at startup, workflow format, Timer Action                              | engine      | 7   | T1         | ENG-EXT               |
+| F1  | Secrets and dependencies: `.env.example`, log redaction, blocking dependency scan, accepted findings | features    | 7   | T1, T2     | SYS-SECRETS, SEC-DEPS |
+| F2  | ADRs: workflow engine, hooks and exactly-once detection                                              | features    | 4   | E1         | ENG-ADR               |
+| F3  | Job queue: ADR, then the queue and a separate worker in Compose, concurrency by configuration        | features    | 7.5 | G1, T1     | ENG-ASYNC, ENG-ADR    |
+| F4  | Token encryption: authenticated cipher, key from the environment, rotation, tampered token refused   | features    | 4   | T1         | SEC-CRYPTO            |
+| F5  | Image pipeline: build, tag by commit, push to the registry; README status badge                      | features    | 4   | T1         | SYS-RELEASE           |
+| S1  | OAuth apps registered with the providers; generic OAuth2 flow (authorization URL, state, callback)   | services    | 5   | C1         |                       |
+| W1  | Web shell, API client from OpenAPI, two languages, auth and services screens                         | web         | 6   | T2, C2     |                       |
 
-### Phase 2: build (09–11 Dec)
+### Phase 2: build (09–11 Dec, ≈ 109 h)
 
-| ID    | Task                                                                                    | Epic        | h   | Blocked by    |
-| ----- | --------------------------------------------------------------------------------------- | ----------- | --- | ------------- |
-| AU1   | Registration with password hashing                                                      | server-core | 2   | CT1           |
-| AU2   | Email confirmation: token and mail through Mailpit                                      | server-core | 2   | AU1, TL6      |
-| AU3   | Login, session, auth middleware                                                         | server-core | 2   | AU1           |
-| AU4   | OIDC on the server: authorization code with PKCE                                        | server-core | 3   | AU3, OA4      |
-| AU5   | OIDC identity linking to local users                                                    | server-core | 2   | AU4           |
-| EN3   | Validation at save: key paths and parameters against declarations                       | engine      | 2   | EN1, EN2      |
-| EN5   | Condition evaluator                                                                     | engine      | 1.5 | CT4           |
-| EN6   | Executor: walk the chain and the branches                                               | engine      | 3   | EN2, EN4, EN5 |
-| EN7   | Run recording: run and step status, errors                                              | engine      | 2   | EN6, CT2      |
-| EN8   | Failure semantics: stop, record, document                                               | engine      | 1.5 | EN7           |
-| EN9   | Workflow endpoints: create, read, update, delete, with validation                       | engine      | 2   | EN2, CT6      |
-| EN10  | Enable, disable and run list endpoints                                                  | engine      | 1.5 | EN9           |
-| HK1   | Scheduler loop polling the enabled triggers                                             | services    | 2   | EN10          |
-| HK2   | Exactly-once detection: occurrence id, unique constraint, stored cursor                 | services    | 2.5 | HK1, CT2      |
-| OA2   | Token storage on the server, encrypted, and refresh                                     | services    | 2   | OA1, CRY1     |
-| OA3   | Subscription endpoints: list, connect, disconnect                                       | services    | 1.5 | OA2           |
-| SV0   | `about.json` from the node registry                                                     | services    | 1.5 | EN1           |
-| SV2a  | Service 2 (OAuth2): Action                                                              | services    | 2   | OA2           |
-| SV2b  | Service 2 (OAuth2): REAction                                                            | services    | 2   | OA2           |
-| SV3a  | Service 3 (OAuth2): Action                                                              | services    | 2   | OA2           |
-| SV3b  | Service 3 (OAuth2): REAction                                                            | services    | 2   | OA2           |
-| TL7   | Compose: web build served                                                               | tooling     | 2   | TL2           |
-| WB3   | OIDC login button and callback                                                          | web         | 1.5 | AU4           |
-| WB5   | Builder: trigger and its parameter form from `about.json`                               | web         | 2.5 | SV0           |
-| WB6   | Builder: reaction chain (add, remove, reorder)                                          | web         | 2.5 | WB5           |
-| WB7   | Builder: condition with two branches                                                    | web         | 2.5 | WB6           |
-| WB8   | Builder: key path helper and display of save errors                                     | web         | 2   | WB7, EN3      |
-| WB9   | Workflow list and on/off switch                                                         | web         | 1.5 | EN10          |
-| WB10  | Run history                                                                             | web         | 1.5 | EN7           |
-| DC4   | `auth.md`: identity linking, lifecycle of delegated credentials                         | docs        | 1   | AU5, OA2      |
-| ASY2  | The API and the hooks enqueue runs; the worker executes them                            | features    | 2.5 | ASY1, EN6     |
-| ASY3  | Documented timeouts on every third-party call                                           | features    | 1.5 | SV2a          |
-| ASY4  | Worker concurrency set by configuration                                                 | features    | 1.5 | ASY1          |
-| RTY1  | Bounded retries with growing delays, set by configuration                               | features    | 2.5 | EN8           |
-| RTY2  | Idempotency keys so a retried REAction never repeats its side effect                    | features    | 2.5 | RTY1          |
-| RTY3  | Dead-letter store and replay endpoint                                                   | features    | 3.5 | RTY1          |
-| OBS1  | Finished run records cannot be rewritten, enforced in the database                      | features    | 2.5 | EN7           |
-| HLT1  | Health endpoint: database, auth providers, worker, each separately, under one second    | features    | 2.5 | ASY1, AU4     |
-| AUTH0 | Record the attack loop on login before rate limiting exists                             | features    | 1.5 | AU3           |
-| AUTH1 | Exact redirect allow list; replayed callbacks rejected                                  | features    | 2.5 | AU4           |
-| AUTH2 | Rate-limited registration and login (429 and a retry signal); attempts recorded         | features    | 2.5 | AUTH0         |
-| CRY0  | Dump the database before encryption is switched on                                      | features    | 1.5 | OA1           |
-| ADM1  | Admin role, guard, user endpoints (inspect, disable)                                    | features    | 2.5 | AU3           |
-| ADM2  | Disable a Service so its workflows stop triggering; inspect workflows without tokens    | features    | 2.5 | ADM1, HK1     |
-| ADM3  | Audit trail of admin actions: actor and time                                            | features    | 1.5 | ADM1          |
-| TPL1  | Template format v1, documented and versioned; export endpoint                           | features    | 2.5 | EN2           |
-| TPL2  | Import binds to the user's subscriptions; a missing one is named and nothing is created | features    | 2.5 | TPL1, OA3     |
-| TPL3  | Tampered or invalid templates rejected at import                                        | features    | 2.5 | TPL2          |
+| ID  | Task                                                                                                      | Epic        | h   | Blocked by | Feature       |
+| --- | --------------------------------------------------------------------------------------------------------- | ----------- | --- | ---------- | ------------- |
+| C3  | Local auth: registration, email confirmation, login, auth middleware                                      | server-core | 6   | C1         |               |
+| C4  | OIDC login with PKCE, identity linking, redirect allow list, replayed callbacks rejected, `auth.md`       | server-core | 8.5 | C3, S1     | SEC-AUTH      |
+| C5  | Rate limiting on registration and login, the attack loop recorded before it                               | server-core | 4   | C3         | SEC-AUTH      |
+| E2  | Validation at save: structure bounds, key paths, parameters                                               | engine      | 4.5 | E1, C1     |               |
+| E3  | Key path substitution, missing-value rule, condition evaluator                                            | engine      | 3.5 | E1         |               |
+| E4  | Workflow endpoints: create, edit, enable, disable, list runs                                              | engine      | 3.5 | E2, C2     |               |
+| E5  | Executor in the worker: chain, branches, failure semantics                                                | engine      | 7   | E2, E3, F3 | ENG-ASYNC     |
+| E6  | Run recording, finished runs immutable in the database                                                    | engine      | 4.5 | E5         | SYS-OBS       |
+| S2  | Hooks: scheduler, exactly-once detection, restart-safe dispatch to the executor                           | services    | 6   | E4, E6     |               |
+| S3  | Subscriptions: encrypted token storage, refresh, endpoints, `about.json`; database dump before encryption | services    | 6.5 | S1, F4     | SEC-CRYPTO    |
+| S4  | Service 2 (OAuth2): Action, REAction, timeouts on its calls                                               | services    | 5.5 | S3         | ENG-ASYNC     |
+| S5  | Service 3 (OAuth2): Action, REAction                                                                      | services    | 4   | S3         |               |
+| F6  | Retries: growing delays, idempotency keys, dead-letter store and replay endpoint                          | features    | 8.5 | E6         | ENG-RETRY     |
+| F7  | Health endpoint per dependency, under one second; stop-the-database demo                                  | features    | 4   | F3, C4     | SYS-HEALTH    |
+| F8  | Admin back end: role, disable users and Services, inspect workflows without tokens, audit trail           | features    | 6.5 | C3, S2     | ENG-ADMIN     |
+| F9  | Templates back end: versioned format, export, import bound to subscriptions, tampered file rejected       | features    | 7.5 | E2, S3     | ENG-TEMPLATES |
+| W2  | Builder: trigger, reactions, one condition, key paths, save errors                                        | web         | 9.5 | W1, E4, S3 |               |
+| W3  | Web workflow list with on/off switch, run history, OIDC button                                            | web         | 4.5 | E4, C4     |               |
+| T3  | Compose: web build served, Android APK built                                                              | tooling     | 5   | T1, T2     |               |
 
-### Phase 3: integrate (12–14 Dec)
+### Phase 3: integrate (12–14 Dec, ≈ 72 h)
 
-| ID    | Task                                                                                                | Epic     | h   | Blocked by           |
-| ----- | --------------------------------------------------------------------------------------------------- | -------- | --- | -------------------- |
-| HK3   | Hook → executor, restart-safe test                                                                  | services | 1.5 | HK2, EN7             |
-| IN1   | **First end-to-end workflow**: trigger, two reactions, one condition (12 Dec)                       | services | 4   | HK3, SV1, SV2a, SV2b |
-| IN2   | End-to-end test on Compose                                                                          | tooling  | 2   | IN1, TL8             |
-| TL8   | Compose: Android APK builder image and artifact                                                     | tooling  | 3   | TL3                  |
-| SV4a  | Service 4 (OAuth2): Action, committed alone (ENG-EXT proof)                                         | services | 2   | OA2                  |
-| SV4b  | Service 4 (OAuth2): REAction, committed alone                                                       | services | 2   | OA2                  |
-| SV5a  | Service 5 (no auth): Action, committed alone                                                        | services | 1   | CT3                  |
-| SV5b  | Service 5 (no auth): REAction, committed alone                                                      | services | 1   | CT3                  |
-| MB1   | Server address setting, saved on the device                                                         | mobile   | 1.5 | TL3                  |
-| MB2   | Local login                                                                                         | mobile   | 1.5 | MB1, AU3             |
-| MB3   | OIDC redirect on Android (app link)                                                                 | mobile   | 2.5 | MB2, AU5             |
-| MB4   | Workflow list and on/off switch                                                                     | mobile   | 1.5 | MB2, EN10            |
-| MB5   | Run history                                                                                         | mobile   | 1.5 | MB4                  |
-| MB6   | Device install, TalkBack, WCAG AA pass                                                              | mobile   | 2   | MB5                  |
-| WB11  | WCAG AA pass on the web: axe, keyboard, contrast                                                    | web      | 2.5 | WB2–WB10             |
-| WB12  | Translations complete over the main flow                                                            | web      | 1   | WB2–WB10             |
-| DC2   | `persistence-model.md`                                                                              | docs     | 1   | CT1, CT2             |
-| DC3   | `hooks.md`                                                                                          | docs     | 1   | HK3                  |
-| DC5   | README: setup, operation, API                                                                       | docs     | 1.5 | TL8                  |
-| DC6   | HOWTOCONTRIBUTE: adding a Service, Action, REAction or node type                                    | docs     | 1.5 | CT3                  |
-| DC8   | First accessibility audit notes                                                                     | docs     | 1   | WB11                 |
-| OBS2  | Metrics over HTTP in Prometheus format: runs, failure rate, duration                                | features | 2.5 | OBS1                 |
-| OBS3  | Prometheus and a provisioned Grafana dashboard come up with Compose (`slip-first`)                  | features | 3.5 | OBS2, TL6            |
-| OBS4  | Web view: runs over a period, the workflow that fails most                                          | features | 2.5 | OBS1                 |
-| ADM4  | Web admin screens, linking to run records (`slip-first`)                                            | features | 3.5 | ADM2, ADM3           |
-| TPL4  | Web export and import screens (`slip-first`)                                                        | features | 2.5 | TPL3                 |
-| RTY4  | Web dead-letter list with a replay button                                                           | features | 2.5 | RTY3                 |
-| BAK1  | Scheduled, timestamped backups stored outside the database container                                | features | 2.5 | TL6                  |
-| BAK2  | One-command restore; worst-case data loss stated                                                    | features | 2.5 | BAK1                 |
-| REL3  | A version tag creates a release with the APK and a generated changelog                              | features | 2.5 | REL1, TL8            |
-| REL4  | Deployment pulls the published images; the server reports its version                               | features | 2.5 | REL1                 |
-| REL5  | Failed post-deploy check rolls back automatically; one command redeploys any release (`slip-first`) | features | 3.5 | REL4                 |
-| CRY2  | Key rotation command and doc; a tampered token is refused                                           | features | 1.5 | CRY1                 |
-| AUTH3 | The same protections on the mobile login                                                            | features | 1.5 | MB3, AUTH1           |
-| SECR3 | Test: no secret or token in the logs of a full run                                                  | features | 1.5 | IN1, SECR2           |
+| ID  | Task                                                                                                               | Epic     | h   | Blocked by | Feature                  |
+| --- | ------------------------------------------------------------------------------------------------------------------ | -------- | --- | ---------- | ------------------------ |
+| S6  | **First end-to-end workflow** (12 Dec): trigger, two reactions, one condition; Compose test; no secret in its logs | services | 7.5 | S2, S4, T3 | SYS-SECRETS              |
+| S7  | Services 4 (OAuth2) and 5 (no auth), each committed alone                                                          | services | 6   | S3         | ENG-EXT                  |
+| M1  | Mobile: server address setting, local and OIDC login with the same protections as the web                          | mobile   | 7   | T2, C4     | SEC-AUTH                 |
+| M2  | Mobile: workflow list with on/off switch, run history, device and TalkBack check                                   | mobile   | 5   | M1, E4     |                          |
+| W4  | Web: WCAG AA pass, translations over the main flow, first audit notes                                              | web      | 4.5 | W2, W3     |                          |
+| F10 | Metrics in Prometheus format; web views of run stats and dead letters                                              | features | 7.5 | E6, F6     | SYS-OBS, ENG-RETRY       |
+| F11 | Grafana dashboard provisioned with Compose (`slip-first`)                                                          | features | 3.5 | F10        | SYS-OBS                  |
+| F12 | Web admin and template screens (`slip-first`)                                                                      | features | 6   | F8, F9     | ENG-ADMIN, ENG-TEMPLATES |
+| F13 | Scheduled backups outside the database container, one-command restore, destroy-and-restore demo                    | features | 6.5 | T1         | SYS-BACKUP               |
+| F14 | Tagged releases with the APK and a changelog; deployment from the published images, version reported               | features | 5   | F5, T3     | SYS-RELEASE              |
+| F15 | Automatic rollback on a failed check; one command redeploys any release (`slip-first`)                             | features | 3.5 | F14        | SYS-RELEASE              |
+| D1  | Architecture docs: workflow model and failure semantics, persistence model, hooks                                  | docs     | 4   | E5, S2     |                          |
+| D2  | README; HOWTOCONTRIBUTE procedure, rehearsed by adding a trivial node type                                         | docs     | 5.5 | S7         | ENG-EXT                  |
 
-### Phase 4: proof (15 Dec, code freeze at 18:00)
+### Phase 4: proof (15 Dec, code freeze at 18:00, ≈ 13 h)
 
-| ID   | Task                                                                                             | Epic     | h   | Blocked by          |
-| ---- | ------------------------------------------------------------------------------------------------ | -------- | --- | ------------------- |
-| DC1  | `workflow-model.md`: model, failure semantics, missing-value rule                                | docs     | 2   | EN8                 |
-| EV1  | SEC-DEPS evidence note                                                                           | features | 2.5 | DEPS2               |
-| EV2  | SEC-CRYPTO evidence note                                                                         | features | 2.5 | CRY0, CRY2, SECR3   |
-| EV3  | SEC-AUTH evidence note                                                                           | features | 2.5 | AUTH0, AUTH2, AUTH3 |
-| EXT2 | HOWTOCONTRIBUTE procedure, rehearsed by adding a trivial node type                               | features | 2.5 | DC6, SV5b           |
-| ASY5 | Demo: stop the worker, queue work, restart, nothing lost                                         | features | 1.5 | ASY2                |
-| RTY5 | Doc: how retry, persistence and idempotency depend on each other                                 | features | 1.5 | RTY2, RTY3          |
-| HLT2 | Demo and doc: stop the database, see it named in the health check                                | features | 1.5 | HLT1                |
-| BAK3 | Demo: destroy data, restore it                                                                   | features | 1.5 | BAK2                |
-| FEAT | One row per feature in [`../features/`](../features/README.md): where each criterion is observed | features | 2.5 | all features        |
+| ID  | Task                                                                                                            | Epic     | h   | Blocked by     | Feature                        |
+| --- | --------------------------------------------------------------------------------------------------------------- | -------- | --- | -------------- | ------------------------------ |
+| F16 | SEC evidence notes: SEC-DEPS, SEC-CRYPTO, SEC-AUTH                                                              | features | 7.5 | F1, S3, C5, M1 | SEC-DEPS, SEC-CRYPTO, SEC-AUTH |
+| F17 | Feature demos (worker restart, retry replay) and one row per feature in [`../features/`](../features/README.md) | features | 5.5 | all features   | all                            |
 
-### Phase 5: release (16 Dec)
+### Phase 5: release (16 Dec, ≈ 7.5 h)
 
-| ID  | Task                                                                                       | Epic | h     | Blocked by |
-| --- | ------------------------------------------------------------------------------------------ | ---- | ----- | ---------- |
-| DC7 | Plan update and analysis of what changed ([`README.md`](README.md#changes-since-the-plan)) | docs | 1.5   | —          |
-| RLS | Release PR `dev` → `main`, demo rehearsal, fallback recording                              | docs | 1.5×4 | everything |
+| ID  | Task                                                                                                                                                         | Epic | h   | Blocked by |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- | --- | ---------- |
+| D3  | Plan update and analysis of what changed ([`README.md`](README.md#changes-since-the-plan)); release PR `dev` → `main`; demo rehearsal and fallback recording | docs | 7.5 | everything |
 
 ### Open decisions blocking tasks
 
-| Decision                                                                             | Blocks                  | Where it is recorded                             |
-| ------------------------------------------------------------------------------------ | ----------------------- | ------------------------------------------------ |
-| Stack ADRs 0001 to 0004                                                              | Everything              | #37                                              |
-| Job queue: Postgres-backed or Redis-backed                                           | ASY1 and after          | ADR3                                             |
-| The five Services, and whether one calls user-typed URLs (then SEC-SSRF is selected) | OA4, SV2–SV5            | [`features-selection.md`](features-selection.md) |
-| Deploy target and image registry                                                     | REL1, REL4, REL5        | An ADR                                           |
-| New dependencies: queue library, rate limiting, Prometheus client, Grafana           | ASY1, AUTH2, OBS2, OBS3 | Their ADR or PR                                  |
+| Decision                                                                             | Blocks           | Where it is recorded                             |
+| ------------------------------------------------------------------------------------ | ---------------- | ------------------------------------------------ |
+| Stack ADRs 0001 to 0004                                                              | Everything       | #37                                              |
+| Job queue: Postgres-backed or Redis-backed                                           | F3, E5           | The ADR of F3                                    |
+| The five Services, and whether one calls user-typed URLs (then SEC-SSRF is selected) | S1, S4, S5, S7   | [`features-selection.md`](features-selection.md) |
+| Deploy target and image registry                                                     | F5, F14, F15     | An ADR                                           |
+| New dependencies: queue library, rate limiting, Prometheus client, Grafana           | F3, C5, F10, F11 | Their ADR or PR                                  |
 
 ## Balance
 
