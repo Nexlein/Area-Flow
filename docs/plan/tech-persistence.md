@@ -1,6 +1,6 @@
 # Technology selection: persistence
 
-**Status:** Draft · **Owner:** Nexlein (the team confirms) · **Decision:** PostgreSQL 18 ([ADR 0003](../adr/0003-persistence-postgresql.md)) with Prisma 7 ([ADR 0004](../adr/0004-access-layer-prisma.md)), proposed
+**Status:** Draft · **Owner:** Nexlein (the team confirms) · **Decision:** PostgreSQL 18 ([ADR 0003](../adr/0003-persistence-postgresql.md)) with Prisma 7 ([ADR 0004](../adr/0004-access-layer-prisma.md)), accepted
 
 **Scope:** the database, its access layer (ORM, query builder, plain SQL), migrations, any other store (cache, queue).
 
@@ -124,7 +124,7 @@ Proposed: **Prisma 7**, against `pg`'s 1-point lead.
 
 ## Decision
 
-**Proposed choice: PostgreSQL 18 with Prisma 7**, by the owner, pending the team's acceptance of [ADR 0003](../adr/0003-persistence-postgresql.md) and [ADR 0004](../adr/0004-access-layer-prisma.md).
+**Choice: PostgreSQL 18 with Prisma 7**, proposed by the owner and accepted by the team on 2026-12-07 ([ADR 0003](../adr/0003-persistence-postgresql.md), [ADR 0004](../adr/0004-access-layer-prisma.md), #37).
 
 - **What decided it:** no single criterion; PostgreSQL leads alone on four of the eight, ties on two, and is never last. The largest gaps: security against MongoDB (164 server flaws in two years, 5 rated 9 or more, MongoBleed exploited before authentication) and several server instances against SQLite (one file on one host rules out replicas, such as SYS-K8S if selected).
 - **Version:** `postgres:18.7-alpine` (304 MB, supported until 2030-11-14) rather than 19.0, released five days before the spike; the tests pass on both.

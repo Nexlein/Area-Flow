@@ -1,6 +1,6 @@
 # Technology selection: back-end
 
-**Status:** Draft · **Owner:** TeddyBertrand (the team confirms) · **Decision:** Fastify, proposed ([ADR 0001](../adr/0001-backend-fastify.md))
+**Status:** Draft · **Owner:** TeddyBertrand (the team confirms) · **Decision:** Fastify, accepted ([ADR 0001](../adr/0001-backend-fastify.md))
 
 **Scope:** the application server: language, HTTP framework, OpenAPI tooling, what runs the hooks.
 
@@ -114,7 +114,7 @@ Each cell: none, tried, or shipped.
 
 ## Decision
 
-**Proposed choice: Fastify (TypeScript)**, by the owner, pending the team's acceptance of [ADR 0001](../adr/0001-backend-fastify.md).
+**Choice: Fastify (TypeScript)**, proposed by the owner and accepted by the team on 2026-12-07 ([ADR 0001](../adr/0001-backend-fastify.md), #37).
 
 - **The two criteria that decided it:** the learning curve and oral defense (plain code every member can explain, where Effect asks the team to learn a new model on a two-month-old major version) and speed and weight (it leads every runtime measure).
 - **Trade-off we accept:** the most security advisories, nine of them validation bypasses, and no built-in scheduler. To survive it: pin a recent version (at least 5.12.6) and let Dependabot track it, keep an application-level check behind the schema (as the save-time probe did), and write the hook scheduler ourselves with deduplication stored in the database, not in memory.
