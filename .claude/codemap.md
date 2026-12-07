@@ -5,7 +5,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## (root)
 
-- `.dockerignore` (8): Files kept out of Docker builds.
+- `.dockerignore` (12): Files kept out of Docker builds.
 - `.gitattributes` (14): LF everywhere, also on Windows checkouts: hooks and scripts break with CRLF.
 - `.gitignore` (91): Files git never tracks: secrets, dependencies, build output, local settings.
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
@@ -53,6 +53,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client
 
+- `Dockerfile.android` (51): Debug APK of the Android client, built with no local JDK or SDK: `npm run apk -w client` writes it to client/build/apk.
 - `capacitor.config.ts` (10): Capacitor configuration: the Android app wraps the mobile build (dist/mobile), never the web one.
 - `eslint.config.ts` (18): ESLint configuration of the client: the server's type-aware rules, plus Solid's reactivity rules.
 - `index.html` (13): Web entry point: the page Vite builds into dist/web, where the workflow builder will live.
