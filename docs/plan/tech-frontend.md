@@ -1,6 +1,6 @@
 # Technology selection: front-end
 
-**Status:** Draft · **Owner:** TeddyBertrand (the team confirms) · **Decision:** Solid with Capacitor, proposed ([ADR 0002](../adr/0002-frontend-solid-capacitor.md))
+**Status:** Draft · **Owner:** TeddyBertrand (the team confirms) · **Decision:** Solid with Capacitor, accepted ([ADR 0002](../adr/0002-frontend-solid-capacitor.md))
 
 **Scope:** the web client and the Android client: frameworks, shared code or not, UI and i18n libraries, how the builder is drawn.
 
@@ -86,10 +86,10 @@ Learning curve, weight 3 as in the back-end matrix:
 
 ## Decision
 
-**Proposed choice: Solid (TypeScript, Vite single-page app) with Capacitor for Android**, the winner among the three tested candidates (the untested estimate for React with Capacitor scores 87 and would lead, see the matrix note), pending the team's acceptance of [ADR 0002](../adr/0002-frontend-solid-capacitor.md).
+**Choice: Solid (TypeScript, Vite single-page app) with Capacitor for Android**, the winner among the three tested candidates (the untested estimate for React with Capacitor scores 87 and would lead, see the matrix note), accepted by the team on 2026-12-07 ([ADR 0002](../adr/0002-frontend-solid-capacitor.md), #37).
 
 - **The criteria that decided it:** against React, the Android build in Docker with the web code reused (a 4.1 MB APK built in 82 seconds on Capacitor 8, 3.8 MB in 92 seconds on Capacitor 6, three mobile packages); against Svelte, security (its recent XSS advisories), weight (12 kB of JavaScript) and fewer fixes (9 against 12). Leveling any of these three hands the lead to Svelte.
 - **Trade-off we accept:** a smaller ecosystem, Solid 1.9 rather than 2.0 (released 2026-11-17 with a new Vite plugin, untested; the web probes are rerun on it before the MVP), and a WebView app with untested native feel. To survive it: keep mobile screens small (list, toggle, history); run a TalkBack check and a 200-workflow scroll test before the MVP.
 - **Capacitor version:** Capacitor 8, the current major (never below 8.5.1, the critical advisory's fix), on a Docker image with JDK 21 (required) and Android SDK 36 (its default); its command-line tool needs Node 22 or later, the repository uses 26. The spike built Capacitor 6; F6 was rerun with Capacitor 8.6.2 on 2026-11-25, TypeScript configuration included, and passed ([`runs.md`](spikes/frontend/runs.md)), so the Capacitor 6 fallback is not needed. Capacitor 9 is a release candidate (9.0.0-rc.0, 2026-11-12).
 - **Runner-up: Svelte with Capacitor** (82 against 83): a better builder, easier templates, but the most security advisories and fixes.
-- **Team disagreement, open:** the owner prefers React with Expo (75) for the team's React experience (now scored) and a native mobile app (not tested, not required by the subject). Native quality at weight 3 would make React win (see how fragile it is). The team settles it when each member scores the matrix.
+- **Team disagreement, settled:** the owner preferred React with Expo (75) for the team's React experience (now scored) and a native mobile app (not tested, not required by the subject). Native quality at weight 3 would make React win (see how fragile it is). On 2026-12-07 the team kept Solid with Capacitor (#37).

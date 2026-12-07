@@ -62,10 +62,10 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## docs/adr
 
 - `0000-template.md` (38): ADR 0000: Template
-- `0001-backend-fastify.md` (60): ADR 0001: Back-end framework: Fastify
-- `0002-frontend-solid-capacitor.md` (64): ADR 0002: Front-end: Solid and Capacitor
-- `0003-persistence-postgresql.md` (58): ADR 0003: Persistence: PostgreSQL
-- `0004-access-layer-prisma.md` (55): ADR 0004: Database access layer: Prisma
+- `0001-backend-fastify.md` (61): ADR 0001: Back-end framework: Fastify
+- `0002-frontend-solid-capacitor.md` (65): ADR 0002: Front-end: Solid and Capacitor
+- `0003-persistence-postgresql.md` (59): ADR 0003: Persistence: PostgreSQL
+- `0004-access-layer-prisma.md` (56): ADR 0004: Database access layer: Prisma
 - `README.md` (22): Architecture Decision Records
 
 ## docs/architecture
@@ -83,7 +83,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/plan
 
-- `README.md` (53): Plan
+- `README.md` (55): Plan
 - `architecture-questions.md` (10): Architecture questions
 - `features-overview.md` (88): Working overview of the 24 additional features, one line each by domain, to prepare the selection in features-selection.md.
 - `features-selection.md` (93): Additional features selection

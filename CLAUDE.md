@@ -4,7 +4,7 @@ Epitech Tek3 AREA (G-YEP-500): an IFTTT-like automation platform. Server (all bu
 
 ## Current state
 
-Milestone 1 (Plan; dates: [`docs/plan/task-breakdown.md`](docs/plan/task-breakdown.md#timeline)). **Stack proposed, not accepted:** Fastify ([ADR 0001](docs/adr/0001-backend-fastify.md)), Solid with Capacitor ([ADR 0002](docs/adr/0002-frontend-solid-capacitor.md)), PostgreSQL ([ADR 0003](docs/adr/0003-persistence-postgresql.md)) with Prisma ([ADR 0004](docs/adr/0004-access-layer-prisma.md)). Write "proposed", never "chosen". No server, web or mobile code until the team accepts them; what is left before that: [`docs/plan/README.md`](docs/plan/README.md).
+Milestone 1 (Plan; dates: [`docs/plan/task-breakdown.md`](docs/plan/task-breakdown.md#timeline)). **Stack accepted** (2026-12-07, #37): Fastify ([ADR 0001](docs/adr/0001-backend-fastify.md)), Solid with Capacitor ([ADR 0002](docs/adr/0002-frontend-solid-capacitor.md)), PostgreSQL ([ADR 0003](docs/adr/0003-persistence-postgresql.md)) with Prisma ([ADR 0004](docs/adr/0004-access-layer-prisma.md)). Server, web and mobile code start from the MVP issues ([`docs/plan/task-breakdown.md`](docs/plan/task-breakdown.md)).
 
 ## Read when needed
 
