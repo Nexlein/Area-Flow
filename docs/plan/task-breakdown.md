@@ -1,6 +1,6 @@
 # Task breakdown
 
-One GitHub issue per task ([Nexlein/Area-Flow](https://github.com/Nexlein/Area-Flow/issues), "Task" template): goal, "Done when", owner, due date, estimate, dependencies as "blocked by". Each issue gets a GitHub milestone (Plan, MVP, Final), one epic and the labels below. This file is the overview; the issues hold the detail.
+One GitHub issue per task ([Nexlein/Area-Flow](https://github.com/Nexlein/Area-Flow/issues), "Task" template): goal, "Done when", owner, due date, estimate, dependencies as "blocked by". Each issue gets a GitHub milestone (Plan, then one per MVP phase below; the Final ones are created after the MVP), a user story, a functional title and the labels below. This file is the overview; the issues hold the detail.
 
 ## Timeline
 
@@ -26,6 +26,8 @@ gantt
 ```
 
 Final date: to set (the bar above is a placeholder).
+
+Each phase is a GitHub milestone, `MVP 1 · Contracts` to `MVP 5 · Release`, due on its last day.
 
 | Phase        | Dates     | Done means                                                                                    |
 | ------------ | --------- | --------------------------------------------------------------------------------------------- |
@@ -59,19 +61,29 @@ flowchart LR
 
 ## Labels
 
-Each issue has one `epic:`, one `size:` and one `phase:` label, plus `feature:` labels and flags when they apply. The type (feat, fix, docs…) is in the Conventional Commits title, not in a label.
+Labels carry no prefix: the color tells the family. Issue titles are functional and concise (e.g. "Workflow builder on the web"); the pull request that closes an issue uses a Conventional Commits title.
 
-| Family     | Labels                                                                                                                                                                                                       | Rule                                                        |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| `epic:`    | `plan`, `tooling`, `server-core`, `engine`, `services`, `web`, `mobile`, `features`, `docs`                                                                                                                  | Exactly one, from the epics above                           |
-| `size:`    | `S` ≤ 4 h · `M` 4.5–7 h · `L` 7.5–10 h (AI-assisted, review not included)                                                                                                                                    | Exactly one; a task over 10 h is split                      |
-| `phase:`   | `1 contracts`, `2 build`, `3 integrate`, `4 proof`, `5 release`                                                                                                                                              | Exactly one for an MVP issue                                |
-| `feature:` | One per selected feature, e.g. `feature: ENG-RETRY`                                                                                                                                                          | On every issue that delivers part of that feature, any epic |
-| Flags      | `critical-path` (zero float: if it slips, the MVP slips) · `contract` (changes a shared shape: schema, interface, OpenAPI) · `slip-first` (first to move to the Final when behind) · `bug` · `accessibility` | Zero or more                                                |
+| Family (color)      | Labels                                                                                                                                                                                                       | Rule                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| Functional (orange) | `front`, `back`, `mobile`, `Sys-admin`, `Security`, `AI`, `Architecture`                                                                                                                                     | One or more: the parts of the product the task touches      |
+| Epic (purple)       | `plan`, `tooling`, `server-core`, `engine`, `services`, `web`, `features`, `docs` (the mobile epic is the `mobile` label)                                                                                    | Exactly one, from the epics above                           |
+| Size (light blue)   | `S` ≤ 4 h · `M` 4.5–7 h · `L` 7.5–10 h (AI-assisted, review not included)                                                                                                                                    | Exactly one; a task over 10 h is split                      |
+| Feature (by domain) | One per selected feature, e.g. `ENG-RETRY`: blue ENG, green SYS, red SEC                                                                                                                                     | On every issue that delivers part of that feature, any epic |
+| Flags               | `critical-path` (zero float: if it slips, the MVP slips) · `contract` (changes a shared shape: schema, interface, OpenAPI) · `slip-first` (first to move to the Final when behind) · `bug` · `accessibility` | Zero or more                                                |
+
+```mermaid
+flowchart LR
+  I([Issue]) --> MS[Milestone: its MVP phase]
+  I --> FN[Functional: front, back, mobile, Sys-admin, Security, AI, Architecture]
+  I --> EP[Epic: one]
+  I --> SZ[Size: S, M or L]
+  I -.-> FT[Feature: the selected features it delivers]
+  I -.-> FL[Flags: critical-path, contract, slip-first]
+```
 
 ## MVP roadmap
 
-48 tasks, each one deliverable a reviewer checks as a whole, with predecessors. Feature work that touches the same code as a common base task is part of that task and carries its `feature:` label. Owners: to assign by the team. Hours are AI-assisted estimates: ×0.5 for boilerplate, ×0.7 for core logic, ×0.8–1 for external systems and devices.
+48 tasks, each one deliverable a reviewer checks as a whole, with predecessors. Feature work that touches the same code as a common base task is part of that task and carries that feature's label. Owners: to assign by the team. Hours are AI-assisted estimates: ×0.5 for boilerplate, ×0.7 for core logic, ×0.8–1 for external systems and devices.
 
 ### Capacity
 

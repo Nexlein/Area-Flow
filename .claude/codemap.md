@@ -30,7 +30,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## .github/ISSUE_TEMPLATE
 
-- `task.md` (29): One actionable task of the task breakdown: goal, done criteria, planning and blocking issues.
+- `task.md` (33): One actionable task of the task breakdown: user story, goal, done criteria, planning and blocking issues.
 
 ## .github/workflows
 
@@ -89,7 +89,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `features-selection.md` (93): Additional features selection
 - `management.md` (31): Project management: method and tools
 - `scores.md` (83): Each member's own scores of the four technology matrices, filled alone before comparing, and the gaps the team discussed.
-- `task-breakdown.md` (211): Task breakdown
+- `task-breakdown.md` (223): Task breakdown
 - `tech-backend-languages.md` (48): Technology selection: back-end language (Go, Rust, C++)
 - `tech-backend.md` (122): Technology selection: back-end
 - `tech-frontend.md` (95): Technology selection: front-end
