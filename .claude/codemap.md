@@ -51,6 +51,37 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - Also: `extensions.json`, `settings.json`
 
+## client
+
+- `capacitor.config.ts` (10): Capacitor configuration: the Android app wraps the mobile build (dist/mobile), never the web one.
+- `eslint.config.ts` (18): ESLint configuration of the client: the server's type-aware rules, plus Solid's reactivity rules.
+- `index.html` (13): Web entry point: the page Vite builds into dist/web, where the workflow builder will live.
+- `vite.config.ts` (21): Vite and Vitest configuration: the default mode builds the web entry, `--mode mobile` the Android one.
+- Also: `package.json`, `tsconfig.json`
+
+## client/mobile
+
+- `index.html` (13): Android entry point: the page Vite builds into dist/mobile, which Capacitor wraps in the APK (never the builder).
+
+## client/src/mobile
+
+- `App.tsx` (9): Root component of the Android client; the server address setting and the workflow list (M1, M2) hang from it.
+- `main.tsx` (6): Starts the Android client: mounts its root component into the page the WebView loads.
+
+## client/src/shared
+
+- `mount.ts` (7): Finds the element both entry points render into; code under src/shared is used by the web and Android clients alike.
+
+## client/src/web
+
+- `App.tsx` (9): Root component of the web client; the screens of W1 and the builder hang from it.
+- `main.tsx` (6): Starts the web client: mounts its root component into the page.
+
+## client/test
+
+- `app.test.tsx` (21): Tests of the two entry points' root components: each renders its own page, with a named main heading.
+- `mount.test.ts` (17): Tests of the shared mount helper: it returns the root element, and fails loudly when the page has none.
+
 ## docs
 
 - `README.md` (29): Documentation
