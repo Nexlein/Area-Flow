@@ -33,15 +33,22 @@ flowchart LR
 
 ## Setup
 
-To be written with the stack. Target: one Docker Compose command builds and runs everything.
+Needs Docker Compose v2. From the repository root:
 
-| Endpoint or artifact             | Where |
-| -------------------------------- | ----- |
-| Server API                       | TBD   |
-| OpenAPI description and UI       | TBD   |
-| Service catalogue (`about.json`) | TBD   |
-| Web client                       | TBD   |
-| Android APK                      | TBD   |
+```bash
+docker compose up --build
+```
+
+It starts the server, PostgreSQL and Mailpit (catches outgoing mail). Developer setup: [`HOWTOCONTRIBUTE.md`](HOWTOCONTRIBUTE.md#1-setup).
+
+| Endpoint or artifact             | Where                                        |
+| -------------------------------- | -------------------------------------------- |
+| Server API                       | http://localhost:8080 (`GET /health` so far) |
+| Mail inbox (Mailpit)             | http://localhost:8025                        |
+| OpenAPI description and UI       | TBD                                          |
+| Service catalogue (`about.json`) | TBD                                          |
+| Web client                       | TBD                                          |
+| Android APK                      | TBD                                          |
 
 ## Operation
 
