@@ -1,4 +1,4 @@
-# Local stack: the server on 8080, PostgreSQL, and Mailpit, which catches outgoing mail (web inbox on 8025). Run: docker compose up --build
+# Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 name: area-flow
 
 services:
@@ -8,7 +8,6 @@ services:
       dockerfile: server/Dockerfile
     environment:
       PORT: '8080'
-      # Local-only default password; set POSTGRES_PASSWORD in your shell to change it
       DATABASE_URL: postgres://area:${POSTGRES_PASSWORD:-local-only}@db:5432/area
     ports:
       - '8080:8080'
@@ -29,7 +28,7 @@ services:
       POSTGRES_USER: area
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
       POSTGRES_DB: area
-    # No published port: only the services of this stack reach the database (ADR 0003)
+    # No published port (ADR 0003)
     volumes:
       - db-data:/var/lib/postgresql
     healthcheck:
@@ -40,7 +39,6 @@ services:
 
   mailpit:
     image: axllent/mailpit:v1.34.1
-    # Web inbox on localhost only; SMTP (1025) stays inside the stack
     ports:
       - '127.0.0.1:8025:8025'
 

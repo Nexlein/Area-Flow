@@ -1,4 +1,4 @@
-# Files Docker never sends to a build: the context is the repository root, and images copy only what they name.
+# Files kept out of Docker builds.
 .git
 **/node_modules
 **/.env

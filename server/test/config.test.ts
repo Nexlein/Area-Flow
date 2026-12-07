@@ -1,4 +1,4 @@
-// Tests of the environment configuration: defaults, accepted values, and the errors that stop the server at startup.
+// Tests of the environment configuration.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ConfigError, loadConfig } from '../src/config.ts';

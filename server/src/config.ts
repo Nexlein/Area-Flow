@@ -1,13 +1,11 @@
-// Reads and validates the server's settings from the environment, so a missing or invalid value stops the server at startup.
+// Reads and validates the server's settings from the environment.
 
 export interface Config {
-  /** HTTP port the server listens on (the subject requires 8080 in Docker Compose). */
   port: number;
-  /** PostgreSQL connection URL. It holds a password: never log it whole. */
   databaseUrl: string;
 }
 
-/** A setting is missing or invalid. The message names the variable, never its value, which may be a secret. */
+/** Names the variable, never its value: it may hold a password. */
 export class ConfigError extends Error {
   constructor(message: string) {
     super(message);
@@ -17,7 +15,6 @@ export class ConfigError extends Error {
 
 const DEFAULT_PORT = 8080;
 
-/** Builds the configuration from `env` (the process environment by default), or throws a ConfigError. */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return { port: readPort(env.PORT), databaseUrl: readDatabaseUrl(env.DATABASE_URL) };
 }

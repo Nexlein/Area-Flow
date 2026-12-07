@@ -1,5 +1,5 @@
 {
-  // Server: Node 26 runs the TypeScript sources directly (type stripping), so tsc only checks types and emits nothing.
+  // Server: Node runs the sources directly, so tsc only type-checks.
   "compilerOptions": {
     "target": "esnext",
     "module": "nodenext",

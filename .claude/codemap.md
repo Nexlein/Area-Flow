@@ -5,7 +5,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## (root)
 
-- `.dockerignore` (8): Files Docker never sends to a build: the context is the repository root, and images copy only what they name.
+- `.dockerignore` (8): Files kept out of Docker builds.
 - `.gitattributes` (14): LF everywhere, also on Windows checkouts: hooks and scripts break with CRLF.
 - `.gitignore` (91): Files git never tracks: secrets, dependencies, build output, local settings.
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
@@ -13,7 +13,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `CLAUDE.md` (56): Area-Flow
 - `HOWTOCONTRIBUTE.md` (121): How to contribute
 - `README.md` (83): Area-Flow
-- `compose.yaml` (48): Local stack: the server on 8080, PostgreSQL, and Mailpit, which catches outgoing mail (web inbox on 8025).
+- `compose.yaml` (46): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
 ## .claude
@@ -141,17 +141,17 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server
 
-- `Dockerfile` (16): Server image: Node 26 runs the TypeScript sources directly, with production dependencies only.
-- `eslint.config.ts` (22): ESLint configuration of the server: JavaScript's recommended rules plus typescript-eslint's type-aware ones.
+- `Dockerfile` (15): Server image, built from the repository root (the workspaces share its lockfile).
+- `eslint.config.ts` (21): ESLint configuration of the server, with type-aware rules.
 - Also: `package.json`, `tsconfig.json`
 
 ## server/src
 
-- `app.ts` (25): Builds the Fastify application without listening on a port, so tests can send it requests in memory with inject().
-- `config.ts` (42): Reads and validates the server's settings from the environment, so a missing or invalid value stops the server at startup.
-- `server.ts` (28): Entry point: loads the configuration from the environment, then serves the HTTP API on PORT until SIGINT or SIGTERM.
+- `app.ts` (24): Builds the Fastify application without listening, so tests can use inject().
+- `config.ts` (39): Reads and validates the server's settings from the environment.
+- `server.ts` (27): Server entry point: loads the configuration and serves the HTTP API.
 
 ## server/test
 
-- `app.test.ts` (23): Tests of the HTTP application through Fastify's inject(): requests run in memory, no port is opened.
-- `config.test.ts` (50): Tests of the environment configuration: defaults, accepted values, and the errors that stop the server at startup.
+- `app.test.ts` (23): Tests of the HTTP routes.
+- `config.test.ts` (50): Tests of the environment configuration.

@@ -1,4 +1,4 @@
-// Tests of the HTTP application through Fastify's inject(): requests run in memory, no port is opened.
+// Tests of the HTTP routes.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildApp } from '../src/app.ts';

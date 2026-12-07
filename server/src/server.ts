@@ -1,4 +1,4 @@
-// Entry point: loads the configuration from the environment, then serves the HTTP API on PORT until SIGINT or SIGTERM.
+// Server entry point: loads the configuration and serves the HTTP API.
 import { buildApp } from './app.ts';
 import { ConfigError, loadConfig, type Config } from './config.ts';
 
@@ -14,15 +14,14 @@ try {
 }
 
 const app = buildApp({ logger: true });
-// Only the host is logged: the full URL carries the database password
+// Host only: the full URL holds the password
 app.log.info({ databaseHost: new URL(config.databaseUrl).host }, 'configuration loaded');
 
-// 0.0.0.0, not localhost: inside a container, localhost is unreachable from the other services
+// Not localhost: other containers could not reach it
 await app.listen({ port: config.port, host: '0.0.0.0' });
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
-    // Finishes the requests in flight, then the process exits on its own
     void app.close();
   });
 }
