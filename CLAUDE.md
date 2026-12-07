@@ -51,6 +51,6 @@ Personal preferences for your own agent (style, level of detail) go in `CLAUDE.l
 
 ## Commands
 
-`npm run check` (format, typecheck, tests; pre-push and CI run it) · `npm run format` · `npm run codemap` · `npm test`
+`npm run check` (format, typecheck, tests, then each workspace's lint, typecheck and tests; pre-push and CI run it) · `npm run format` · `npm run codemap` · `npm test` · `npm run check -w server` · `docker compose up --build`
 
 Done = the issue's "Done when" is met, `npm run check` passes, and the docs and ADRs the change touches are updated.

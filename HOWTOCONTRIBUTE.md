@@ -4,13 +4,20 @@ Developer setup, git flow, and how to extend the product. Running the product: [
 
 ## 1. Setup
 
-Needs Git, Node.js 26 and, once the stack exists, Docker Compose v2. [mise](https://mise.jdx.dev) installs the tools of `mise.toml` (Node 26, exact versions of gitleaks, actionlint and shellcheck); without gitleaks, the pre-commit hook falls back to a short regex list.
+Needs Git, Node.js 26 and Docker Compose v2. [mise](https://mise.jdx.dev) installs the tools of `mise.toml` (Node 26, exact versions of gitleaks, actionlint and shellcheck); without gitleaks, the pre-commit hook falls back to a short regex list.
 
 ```bash
 git clone git@github.com:Nexlein/Area-Flow.git && cd Area-Flow
 mise install   # optional
-npm install    # repo tooling; points git at the hooks in .husky/
+npm install    # repo tooling and the server workspace; points git at the hooks in .husky/
+docker compose up --build   # server on http://localhost:8080, PostgreSQL, Mailpit inbox on http://localhost:8025
 ```
+
+| Workspace | Folder    | Commands (from the root)                                                                          |
+| --------- | --------- | ------------------------------------------------------------------------------------------------- |
+| Server    | `server/` | `npm start -w server` (needs `DATABASE_URL`) · `npm run check -w server` (lint, typecheck, tests) |
+
+The server reads `PORT` (default 8080) and `DATABASE_URL` (required, `postgres://`) from the environment and refuses to start without a valid value. Docker Compose sets both.
 
 In a new git worktree, run `npm ci` once: the hooks already run there, but `pre-commit` stops until the dependencies exist.
 
@@ -45,14 +52,14 @@ flowchart LR
 | `pre-commit`                        | each commit                                  | Secret scan (gitleaks with `.gitleaks.toml`, `.env` blocked), Prettier on staged files, code map                                                                                      |
 | `commit-msg`                        | each commit                                  | Conventional Commits check                                                                                                                                                            |
 | `pre-push`                          | each push                                    | `npm run check`                                                                                                                                                                       |
-| `npm run check`                     | pre-push, CI                                 | Formatting of tracked files, typecheck, tests                                                                                                                                         |
+| `npm run check`                     | pre-push, CI                                 | Formatting of tracked files, typecheck, tests, then each workspace's `check` (server: ESLint, typecheck, tests)                                                                       |
 | `npm run format`                    | by hand                                      | Prettier on tracked files (untracked ones are left alone)                                                                                                                             |
 | `npm run codemap`                   | pre-commit, by hand                          | Regenerates `.claude/codemap.md` from the git index                                                                                                                                   |
 | `npm test`                          | `check`                                      | Tests of the repo scripts, the secret scan and the `commit-msg` hook (`node --test`, TypeScript run by Node)                                                                          |
 | CI (`ci.yml`)                       | each PR, push to `main`                      | PR title and commit messages, PR into `main` only from `dev` or Dependabot, gitleaks over the full history, actionlint, shellcheck on the hooks, `npm run check`, code map up to date |
 | Project board (`project-board.yml`) | issue and PR events, push to `dev` or `main` | Moves the issue's card on the board (flow in section 2); closes the issue when it reaches `main`                                                                                      |
 
-Repo tooling is TypeScript only, run by Node 26 without a build. Server, web and mobile commands come with the stack.
+Repo tooling and the server are TypeScript only, run by Node 26 without a build. Each app is an npm workspace with its own `check` script, which the root `check` runs; web and mobile join as they are created.
 
 On GitHub's side (repository settings): secret scanning with push protection, Dependabot alerts and security updates, CodeQL code scanning (default setup: TypeScript and workflows), actions required to be pinned by commit SHA, and private vulnerability reporting. The board token `PROJECT_TOKEN` (classic, scope `project` only) is a secret of the `project-board` environment, which only deploys from `main` and `dev`.
 

@@ -5,13 +5,15 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## (root)
 
+- `.dockerignore` (8): Files kept out of Docker builds.
 - `.gitattributes` (14): LF everywhere, also on Windows checkouts: hooks and scripts break with CRLF.
 - `.gitignore` (91): Files git never tracks: secrets, dependencies, build output, local settings.
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
 - `.prettierignore` (5): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (114): How to contribute
-- `README.md` (76): Area-Flow
+- `HOWTOCONTRIBUTE.md` (121): How to contribute
+- `README.md` (83): Area-Flow
+- `compose.yaml` (46): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
 ## .claude
@@ -137,3 +139,20 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `hooks.test.ts` (215): Tests for the git hooks: the secret scan blocks .env files and private keys, commit-msg enforces Conventional Commits.
 - `project-board.test.ts` (379): Tests for the project board script: card moves per event, closing only on main, and the GitHub API callers.
 - `project-board.ts` (552): Moves the cards of the GitHub Project board when issues and pull requests change, and closes issues released to main.
+
+## server
+
+- `Dockerfile` (15): Server image, built from the repository root (the workspaces share its lockfile).
+- `eslint.config.ts` (21): ESLint configuration of the server, with type-aware rules.
+- Also: `package.json`, `tsconfig.json`
+
+## server/src
+
+- `app.ts` (24): Builds the Fastify application without listening, so tests can use inject().
+- `config.ts` (39): Reads and validates the server's settings from the environment.
+- `server.ts` (27): Server entry point: loads the configuration and serves the HTTP API.
+
+## server/test
+
+- `app.test.ts` (23): Tests of the HTTP routes.
+- `config.test.ts` (50): Tests of the environment configuration.
