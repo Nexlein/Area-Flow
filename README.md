@@ -7,7 +7,7 @@
 
 Epitech Tek3 AREA project: an automation platform inspired by IFTTT and Zapier. Users connect their accounts on third-party Services; an Action detected in one Service triggers REActions in others.
 
-**Status:** Milestone 1 (Plan), stack being chosen: [`docs/plan/`](docs/plan/README.md).
+**Status:** Milestone 1 (Plan), stack accepted ([ADRs 0001 to 0004](docs/adr/README.md)): [`docs/plan/`](docs/plan/README.md).
 
 ```mermaid
 flowchart LR
