@@ -136,3 +136,19 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `hooks.test.ts` (215): Tests for the git hooks: the secret scan blocks .env files and private keys, commit-msg enforces Conventional Commits.
 - `project-board.test.ts` (379): Tests for the project board script: card moves per event, closing only on main, and the GitHub API callers.
 - `project-board.ts` (552): Moves the cards of the GitHub Project board when issues and pull requests change, and closes issues released to main.
+
+## server
+
+- `eslint.config.ts` (22): ESLint configuration of the server: JavaScript's recommended rules plus typescript-eslint's type-aware ones.
+- Also: `package.json`, `tsconfig.json`
+
+## server/src
+
+- `app.ts` (25): Builds the Fastify application without listening on a port, so tests can send it requests in memory with inject().
+- `config.ts` (42): Reads and validates the server's settings from the environment, so a missing or invalid value stops the server at startup.
+- `server.ts` (28): Entry point: loads the configuration from the environment, then serves the HTTP API on PORT until SIGINT or SIGTERM.
+
+## server/test
+
+- `app.test.ts` (23): Tests of the HTTP application through Fastify's inject(): requests run in memory, no port is opened.
+- `config.test.ts` (50): Tests of the environment configuration: defaults, accepted values, and the errors that stop the server at startup.

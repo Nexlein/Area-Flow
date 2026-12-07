@@ -1,6 +1,6 @@
 {
   // Repo tooling only (scripts/, .claude/hooks/), run by Node 26 without a build: type checking, no output.
-  // Server, web and mobile get their own tsconfig with the stack.
+  // Each workspace (server/, later web and mobile) has its own tsconfig.
   "compilerOptions": {
     "target": "esnext",
     "module": "nodenext",
