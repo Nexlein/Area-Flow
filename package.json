@@ -7,20 +7,22 @@
   "engines": {
     "node": ">=26"
   },
+  "workspaces": [
+    "server"
+  ],
   "scripts": {
-    "prepare": "husky",
+    "prepare": "git config core.hooksPath .husky || exit 0",
     "codemap": "node scripts/codemap.ts",
     "format": "node scripts/format.ts --write",
     "format:check": "node scripts/format.ts --check",
     "typecheck": "tsc",
     "test": "node --test \"scripts/*.test.ts\"",
-    "check": "npm run -s format:check && npm run -s typecheck && npm run -s test"
+    "check": "npm run -s format:check && npm run -s typecheck && npm run -s test && npm run -s check --workspaces"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.6.2",
-    "prettier": "^3.10.1",
+    "@types/node": "^26.6.11",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.2",
     "typescript": "^6.0.3"
   },
   "dependencies": {

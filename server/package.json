@@ -1,0 +1,27 @@
+{
+  "name": "@area-flow/server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Application server: Fastify HTTP API holding all business logic",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "lint": "eslint --flag unstable_native_nodejs_ts_config .",
+    "typecheck": "tsc",
+    "test": "node --test \"test/*.test.ts\"",
+    "check": "npm run -s lint && npm run -s typecheck && npm run -s test"
+  },
+  "dependencies": {
+    "fastify": "5.12.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "10.16.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

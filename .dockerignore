@@ -1,0 +1,8 @@
+# Files kept out of Docker builds.
+.git
+**/node_modules
+**/.env
+**/.env.*
+docs
+.claude
+CLAUDE.local.md
