@@ -86,7 +86,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `README.md` (53): Plan
 - `architecture-questions.md` (10): Architecture questions
 - `features-overview.md` (88): Working overview of the 24 additional features, one line each by domain, to prepare the selection in features-selection.md.
-- `features-selection.md` (29): Additional features selection
+- `features-selection.md` (93): Additional features selection
 - `management.md` (31): Project management: method and tools
 - `scores.md` (83): Each member's own scores of the four technology matrices, filled alone before comparing, and the gaps the team discussed.
 - `task-breakdown.md` (57): Task breakdown
