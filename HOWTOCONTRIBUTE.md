@@ -123,9 +123,79 @@ To replace the key:
 
 Written once the engine exists, reproducible as is: if ENG-EXT is selected, a trivial node type is added from it during the defense.
 
-| Add a…             | To write: files, interface, registration, published keys, tests    |
-| ------------------ | ------------------------------------------------------------------ |
-| Service            | TBD (including its OAuth2 subscription and its `about.json` entry) |
-| Action             | TBD (including how its hook detects and identifies occurrences)    |
-| REAction           | TBD (including parameters, side effects, retries)                  |
-| Workflow node type | TBD (validation and execution; what must not change in the engine) |
+| Add a…             | To write: files, interface, registration, published keys, tests                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Service            | [Server: add a workflow node type](#server-add-a-workflow-node-type), step 1; its OAuth2 settings: TBD (#112) |
+| Action             | Same guide, `kind: 'trigger'`; how its hook detects and identifies occurrences: TBD (#114)                    |
+| REAction           | Same guide, `kind: 'reaction'`; retries: TBD (ENG-RETRY)                                                      |
+| Workflow node type | [Server: add a workflow node type](#server-add-a-workflow-node-type)                                          |
+
+### Server: add a workflow node type
+
+A node type is an Action (`kind: 'trigger'`) or a REAction (`kind: 'reaction'`), declared by its Service. The contract: [`server/src/engine/contract.ts`](server/src/engine/contract.ts); why it looks like this: [ADR 0005](docs/adr/0005-workflow-engine-node-contract.md); where it sits: [Server internals](docs/architecture/README.md#server-internals).
+
+The commit touches only `server/src/services/<service>/`, its tests and, for a new Service, one line of `server/src/services/index.ts`. Nothing under `server/src/engine/` changes: if it seems to need to, ask the engine owner first.
+
+1. **New Service only:** create `server/src/services/<service>/index.ts` declaring it, and add it to the list of [`server/src/services/index.ts`](server/src/services/index.ts):
+
+   ```ts
+   // Discord: post messages and watch channels for the user's account.
+   import type { ServiceDefinition } from '../../engine/contract.ts';
+   import { sendMessage } from './send_message.ts';
+
+   export const discord: ServiceDefinition = {
+     id: 'discord', // lowercase; prefix of its node type ids
+     name: 'Discord',
+     description: 'Chat platform',
+     auth: { kind: 'oauth2' }, // { kind: 'none' } for a Service without an account
+     nodes: [sendMessage],
+   };
+   ```
+
+2. Create `server/src/services/<service>/<name>.ts`, starting with a comment saying what it does:
+
+   ```ts
+   // REAction that posts a message in a Discord channel.
+   import type { ReactionType } from '../../engine/contract.ts';
+
+   export const sendMessage: ReactionType = {
+     kind: 'reaction',
+     name: 'send_message', // node type id: discord.send_message
+     description: 'Post a message in a channel',
+     params: {
+       channel: { type: 'string', required: true, description: 'Channel id' },
+       message: { type: 'string', required: true, description: 'Text to post' },
+     },
+     outputs: { message_id: { type: 'string', description: 'Id of the posted message' } },
+     run: async (ctx, params) => {
+       const response = await ctx.fetch(
+         `https://discord.com/api/v10/channels/${String(params.channel)}/messages`,
+         {
+           method: 'POST',
+           headers: { 'content-type': 'application/json' },
+           body: JSON.stringify({ content: params.message }),
+           signal: ctx.signal,
+         },
+       );
+       const posted = (await response.json()) as { id: string };
+       return { message_id: posted.id }; // every key declared in outputs
+     },
+   };
+   ```
+
+   An Action has `kind: 'trigger'` and `poll(ctx, params, cursor)` instead of `run`: it returns the events after `cursor`, each with an id unique for this trigger and every declared output, and the cursor to store for the next poll.
+
+3. Add the node to its Service's `nodes`.
+4. Test it in `server/test/`: `run` (or `poll`) with a fake `ctx.fetch`, returning every declared output.
+5. Run `npm run check`. The registry refuses a declaration (name not lowercase, a name used twice) by stopping the server with the node's id; the linter refuses an import from anything but `engine/contract.ts`.
+
+Rules the engine relies on:
+
+| Rule                                                           | Why                                                              |
+| -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Return every key declared in `outputs`, and only those         | Later nodes were accepted at save on that declaration            |
+| Keys are flat: `file_name`, not an object `file` with a `name` | Key paths are one level deep (`{{ node_2.file_name }}`)          |
+| Call the Service through `ctx.fetch`, with `ctx.signal`        | Credentials are added for you; the engine's timeout applies      |
+| Pass `ctx.idempotencyKey` when the Service accepts one         | A retried step must not post or create twice                     |
+| Never read the database, the workflow or other nodes           | The node gets its parameters and returns values, nothing else    |
+| Never log or return a token or a whole response                | Third-party tokens never reach a client, a log or the repository |
