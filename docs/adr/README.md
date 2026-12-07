@@ -16,7 +16,7 @@ One short file per significant choice: why it deserved a record, context, altern
 
 | ADR                                      | Topic                 | Status   | Decision                                       | Questions it answers                                                      |
 | ---------------------------------------- | --------------------- | -------- | ---------------------------------------------- | ------------------------------------------------------------------------- |
-| [0001](0001-backend-fastify.md)          | Back-end framework    | Proposed | Fastify 5.12.x, TypeScript                     | Why this server framework, and what do we accept with it?                 |
-| [0002](0002-frontend-solid-capacitor.md) | Front-end             | Proposed | Solid 1.9.x and Capacitor 8.x (6.2.x fallback) | Why this UI framework and mobile approach, and what do we accept with it? |
-| [0003](0003-persistence-postgresql.md)   | Persistence           | Proposed | PostgreSQL 18.x                                | Why this database, and what do we accept with it?                         |
-| [0004](0004-access-layer-prisma.md)      | Database access layer | Proposed | Prisma 7.10.x                                  | Why this ORM over plain SQL, and what do we accept with it?               |
+| [0001](0001-backend-fastify.md)          | Back-end framework    | Accepted | Fastify 5.12.x, TypeScript                     | Why this server framework, and what do we accept with it?                 |
+| [0002](0002-frontend-solid-capacitor.md) | Front-end             | Accepted | Solid 1.9.x and Capacitor 8.x (6.2.x fallback) | Why this UI framework and mobile approach, and what do we accept with it? |
+| [0003](0003-persistence-postgresql.md)   | Persistence           | Accepted | PostgreSQL 18.x                                | Why this database, and what do we accept with it?                         |
+| [0004](0004-access-layer-prisma.md)      | Database access layer | Accepted | Prisma 7.10.x                                  | Why this ORM over plain SQL, and what do we accept with it?               |

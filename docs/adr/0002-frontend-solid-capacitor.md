@@ -1,6 +1,6 @@
 # ADR 0002: Front-end: Solid and Capacitor
 
-**Status:** Proposed · **Date:** 2026-11-23 · **Owner:** TeddyBertrand · **Issues:** #26
+**Status:** Accepted · **Date:** 2026-11-23 · **Owner:** TeddyBertrand · **Issues:** #26, #37
 
 ## Why a record
 
@@ -62,3 +62,4 @@ The weighted matrix, its weights and how fragile the ranking is are in [`../plan
 - 2026-11-24: the whole team has used React, so React scores 5 on the learning curve (React 75, Solid and Svelte unchanged). The owner's preference for React is recorded as an open team disagreement in [`../plan/tech-frontend.md`](../plan/tech-frontend.md#decision).
 - 2026-11-24: the Capacitor 6 fallback moved from Decision to Consequences, and the chosen option renamed "proposed". Decision unchanged.
 - 2026-11-25: F6 rerun on Capacitor 8.6.2 (JDK 21, SDK 36, Docker): debug APK built for Solid (4.13 MB, 82 s, `INTERNET` only) and for React with Capacitor (4.20 MB, 76 s), and the TypeScript configuration file loads under TypeScript 7. Capacitor 8 stays; the Capacitor 6 fallback is not needed. Not installed on a device. [`tech-frontend.md`](../plan/tech-frontend.md#weighted-matrix) now holds an estimated React + Capacitor column (87 of 115, against Solid's 83), which the team must settle before accepting this ADR. Results in [`../plan/spikes/frontend/`](../plan/spikes/frontend/runs.md) (#35).
+- 2026-12-07: `Accepted` by the team (#37): the front-end disagreement is settled for Solid with Capacitor, over React with Expo and React with Capacitor. Decision unchanged.
