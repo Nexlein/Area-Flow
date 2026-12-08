@@ -1,10 +1,11 @@
-// Tests of the HTTP routes.
+// Tests of the public routes and the not-found answer.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildApp } from '../src/app.ts';
+import type { ApiError } from '../src/api/errors.ts';
 
 test('GET /health answers 200 with status ok', async (t) => {
-  const app = buildApp();
+  const app = await buildApp();
   t.after(() => app.close());
 
   const response = await app.inject({ method: 'GET', url: '/health' });
@@ -13,11 +14,12 @@ test('GET /health answers 200 with status ok', async (t) => {
   assert.deepEqual(response.json(), { status: 'ok' });
 });
 
-test('an unknown route answers 404', async (t) => {
-  const app = buildApp();
+test('an unknown route answers 404 in the error shape', async (t) => {
+  const app = await buildApp();
   t.after(() => app.close());
 
   const response = await app.inject({ method: 'GET', url: '/nope' });
 
   assert.equal(response.statusCode, 404);
+  assert.equal(response.json<ApiError>().code, 'NOT_FOUND');
 });

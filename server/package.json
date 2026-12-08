@@ -9,13 +9,18 @@
   },
   "scripts": {
     "start": "node src/server.ts",
+    "openapi": "node scripts/openapi.ts",
     "lint": "eslint --flag unstable_native_nodejs_ts_config .",
     "typecheck": "tsc",
     "test": "node --test \"test/*.test.ts\"",
     "check": "npm run -s lint && npm run -s typecheck && npm run -s test"
   },
   "dependencies": {
-    "fastify": "5.12.8"
+    "@fastify/swagger": "9.9.6",
+    "@fastify/swagger-ui": "6.1.5",
+    "@fastify/type-provider-typebox": "6.3.1",
+    "fastify": "5.12.8",
+    "typebox": "1.4.8"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
