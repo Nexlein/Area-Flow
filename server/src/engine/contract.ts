@@ -1,5 +1,9 @@
 // The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
-// Services import this file only; the engine never imports a Service.
+// Services import this file only; the engine never imports a Service. The rules behind each field are stated once, in
+// docs/architecture/workflow-model.md; comments here only point to them.
+
+/** A Service id, node name, parameter, published key or node instance id: a lowercase letter, then lowercase letters, digits or `_`. */
+export const NAME = /^[a-z][a-z0-9_]*$/;
 
 /** The two languages of the clients (F2, #106); every text a user reads is given in both. */
 export const LANGUAGES = ['en', 'fr'] as const;
@@ -27,26 +31,22 @@ export interface ParamSpec {
 export interface OutputSpec {
   type: ValueType;
   label: Text;
-  /**
-   * The node may leave it out (an email without CC). A later node referencing it then follows the missing-value
-   * rule: it fails and the run stops.
-   */
+  /** The node may leave it out (an email without CC); see the missing-value rule in workflow-model.md. */
   optional?: boolean;
 }
 
-/** A problem found by a node's own check of its parameters, shown to the user at save. */
+/**
+ * A problem found by a node's own check of its parameters. It goes in the save error's `fields` (#127) as
+ * `param → code`; clients translate the code, so it is stable, lowercase, e.g. `in_past`.
+ */
 export interface ParamProblem {
   param: string;
-  message: Text;
+  code: string;
 }
 
 /** What every node receives from the engine besides its parameters. */
 export interface NodeContext {
-  /**
-   * Calls the node's Service. Refuses any URL outside the Service's `origins` and follows no redirect to another
-   * origin; adds the workflow owner's credentials for an OAuth2 Service, refreshed when needed (S1, #112).
-   * The node never sees the token, so it cannot log or return it.
-   */
+  /** Calls the node's Service with the owner's credentials; rules: workflow-model.md, "Node types". The node never sees the token. */
   fetch(url: string, init?: RequestInit): Promise<Response>;
   /** Aborted when the engine's timeout for this call expires. */
   signal: AbortSignal;
@@ -56,7 +56,7 @@ export interface NodeContext {
 
 /** A REAction also gets a key that is the same on every retry of the same step, so the Service can refuse a duplicate. */
 export interface ReactionContext extends NodeContext {
-  /** `<run id>:<node id>`. A retry or a replay continues the same run, so the key does not change. */
+  /** `<run id>:<node id>`; a retry or a replay continues the same run, so it does not change. */
   idempotencyKey: string;
 }
 
@@ -84,11 +84,7 @@ export interface TriggerEvent {
 /** An Action: the hook runner polls it, with no client open. */
 export interface TriggerType extends NodeTypeBase {
   kind: 'trigger';
-  /**
-   * With `cursor` null (first poll after the workflow is enabled, re-enabled or its trigger edited): returns no
-   * event, only the cursor marking "now", so nothing that happened before fires the workflow.
-   * Otherwise: returns the events after `cursor` and the cursor to store for the next poll.
-   */
+  /** Returns the events after `cursor` and the next cursor; with `cursor` null, no event (first poll, workflow-model.md). */
   poll(
     ctx: NodeContext,
     params: Readonly<Record<string, Value>>,

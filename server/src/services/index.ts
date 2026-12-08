@@ -1,7 +1,4 @@
-// The Services the server offers: adding one is one import and one entry in this list.
+// The Services the server offers: adding one is an import and an entry in this list. src/server.ts checks it at startup.
 import type { ServiceDefinition } from '../engine/contract.ts';
-import { createRegistry } from '../engine/registry.ts';
 
-const services: readonly ServiceDefinition[] = [];
-
-export const registry = createRegistry(services);
+export const services: readonly ServiceDefinition[] = [];

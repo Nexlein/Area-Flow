@@ -1,8 +1,8 @@
 // Server entry point: loads the configuration and serves the HTTP API.
 import { buildApp } from './app.ts';
 import { ConfigError, loadConfig, type Config } from './config.ts';
-// Checks every Service declaration now: a broken one stops the server here, naming it (ADR 0005)
-import { registry } from './services/index.ts';
+import { createRegistry } from './engine/registry.ts';
+import { services } from './services/index.ts';
 
 let config: Config;
 try {
@@ -15,7 +15,10 @@ try {
   throw error;
 }
 
-const app = buildApp({ logger: true });
+// Before anything listens: a broken Service declaration stops the server here, naming it (ADR 0005)
+const registry = createRegistry(services);
+
+const app = await buildApp({ logger: true });
 // Host only: the full URL holds the password
 app.log.info({ databaseHost: new URL(config.databaseUrl).host }, 'configuration loaded');
 app.log.info({ services: registry.services().map((service) => service.id) }, 'services registered');

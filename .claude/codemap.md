@@ -9,9 +9,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `.gitattributes` (14): LF everywhere, also on Windows checkouts: hooks and scripts break with CRLF.
 - `.gitignore` (91): Files git never tracks: secrets, dependencies, build output, local settings.
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
-- `.prettierignore` (5): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
+- `.prettierignore` (7): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (236): How to contribute
+- `HOWTOCONTRIBUTE.md` (266): How to contribute
 - `README.md` (83): Area-Flow
 - `compose.yaml` (46): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
@@ -100,17 +100,17 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `0002-frontend-solid-capacitor.md` (65): ADR 0002: Front-end: Solid and Capacitor
 - `0003-persistence-postgresql.md` (59): ADR 0003: Persistence: PostgreSQL
 - `0004-access-layer-prisma.md` (56): ADR 0004: Database access layer: Prisma
-- `0005-workflow-engine-node-contract.md` (65): ADR 0005: Workflow engine: our interpreter behind one Service contract
+- `0005-workflow-engine-node-contract.md` (71): ADR 0005: Workflow engine: our own interpreter behind one Service contract
 - `README.md` (23): Architecture Decision Records
 
 ## docs/architecture
 
-- `README.md` (106): Architecture
-- `auth.md` (38): Authentication and delegated access
+- `README.md` (105): Architecture
+- `auth.md` (61): Authentication and delegated access
 - `hooks.md` (19): Hooks
 - `persistence-model.md` (31): Persistence model and data structures
 - `service-discovery.md` (13): Service discovery (`about.json`)
-- `workflow-model.md` (95): Workflow model and failure semantics
+- `workflow-model.md` (113): Workflow model and failure semantics
 
 ## docs/backend
 
@@ -122,7 +122,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/plan
 
-- `README.md` (57): Plan
+- `README.md` (58): Plan
 - `architecture-questions.md` (10): Architecture questions
 - `features-overview.md` (88): Working overview of the 24 additional features, one line each by domain, to prepare the selection in features-selection.md.
 - `features-selection.md` (86): Additional features selection
@@ -158,7 +158,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## docs/security
 
 - `0000-template.md` (38): SEC-XXX: Template
-- `README.md` (8): Security evidence
+- `README.md` (10): Security evidence
+- `dependency-findings.md` (10): Accepted dependency findings
 
 ## docs/subject
 
@@ -180,28 +181,44 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## server
 
 - `Dockerfile` (15): Server image, built from the repository root (the workspaces share its lockfile).
-- `eslint.config.ts` (68): ESLint configuration of the server, with type-aware rules.
-- Also: `package.json`, `tsconfig.json`
+- `eslint.config.ts` (83): ESLint configuration of the server, with type-aware rules.
+- Also: `openapi.json`, `package.json`, `tsconfig.json`
+
+## server/scripts
+
+- `openapi.ts` (13): Writes server/openapi.json from the route schemas: npm run openapi -w server.
 
 ## server/src
 
-- `app.ts` (24): Builds the Fastify application without listening, so tests can use inject().
+- `app.ts` (29): Builds the Fastify application without listening, so tests can use inject().
 - `config.ts` (39): Reads and validates the server's settings from the environment.
-- `server.ts` (30): Server entry point: loads the configuration and serves the HTTP API.
+- `server.ts` (33): Server entry point: loads the configuration and serves the HTTP API.
+
+## server/src/api
+
+- `auth.ts` (62): Bearer session guard: every route is protected unless it sets `config: { public: true }`.
+- `errors.ts` (107): The one error shape every endpoint answers with, and the handler that produces it.
+- `health.ts` (21): Liveness probe for Docker Compose: public, no dependency checked.
+- `me.ts` (24): Example endpoint to copy: the caller's session.
+- `openapi.ts` (46): Generates the OpenAPI description from the route schemas and serves it with a browsable UI.
 
 ## server/src/engine
 
-- `contract.ts` (125): The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
-- `format.ts` (79): The stored shape of a workflow: a trigger, a linear chain, then at most one two-branch condition.
-- `registry.ts` (108): Checks the Service declarations once at startup and answers lookups: the one catalogue about.json, the save checks and the executor read.
+- `contract.ts` (121): The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
+- `format.ts` (86): The stored shape of a workflow, as one TypeBox schema: the route schemas validate requests with it, the OpenAPI publishes it, and the Typ...
+- `registry.ts` (120): Checks the Service declarations once and answers lookups: the one catalogue about.json, the save checks and the executor read.
 
 ## server/src/services
 
-- `index.ts` (7): The Services the server offers: adding one is one import and one entry in this list.
+- `index.ts` (4): The Services the server offers: adding one is an import and an entry in this list.
 
 ## server/test
 
-- `app.test.ts` (23): Tests of the HTTP routes.
+- `app.test.ts` (25): Tests of the public routes and the not-found answer.
+- `auth.test.ts` (65): Tests of the bearer session guard.
+- `boundaries.test.ts` (71): Tests of the dependency rules of ADR 0005: ESLint refuses each forbidden import, and every Service is a flat folder.
 - `config.test.ts` (50): Tests of the environment configuration.
-- `format.test.ts` (39): Tests of the key path syntax of the workflow format: what the save check reads, and what it must reject.
-- `registry.test.ts` (110): Tests of the registry: which Service declarations start the server and which stop it.
+- `errors.test.ts` (104): Tests that every failure answers in the one error shape.
+- `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
+- `openapi.test.ts` (52): Tests that the committed OpenAPI description matches the routes, and that it is served.
+- `registry.test.ts` (143): Tests of the registry: which Service declarations start the server and which stop it.

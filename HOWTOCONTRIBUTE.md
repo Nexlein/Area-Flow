@@ -125,14 +125,137 @@ Each guide is written by the architecture task that builds the part ([task break
 
 ### Server
 
-| Add a…             | To write: files, interface, registration, published keys, tests                                                 | Written by |
-| ------------------ | --------------------------------------------------------------------------------------------------------------- | ---------- |
-| Endpoint           | TBD (domain folder, route schema, OpenAPI, error format, auth guard)                                            | B2         |
-| Table or column    | TBD (Prisma schema, migration, test database)                                                                   | B1         |
-| Service            | [Server: add a workflow node type](#server-add-a-workflow-node-type), step 1; OAuth2 settings: TBD              | B3, S1     |
-| Action             | [Server: add a workflow node type](#server-add-a-workflow-node-type), `kind: 'trigger'`; how hooks poll it: TBD | B3, B4     |
-| REAction           | [Server: add a workflow node type](#server-add-a-workflow-node-type), `kind: 'reaction'`; retries: TBD          | B3, B4     |
-| Workflow node type | [Server: add a workflow node type](#server-add-a-workflow-node-type)                                            | B3         |
+| Add a…             | To write: files, interface, registration, published keys, tests                                                      | Written by |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Endpoint           | [Server: add an endpoint](#server-add-an-endpoint)                                                                   | B2         |
+| Table or column    | TBD (Prisma schema, migration, test database)                                                                        | B1         |
+| Service            | [Server: add a workflow node type](#server-add-a-workflow-node-type), steps 1 and 5; OAuth2 settings: TBD (S1)       | B3         |
+| Action             | [Server: add a workflow node type](#server-add-a-workflow-node-type), `kind: 'trigger'`; how hooks poll it: TBD (B4) | B3, B4     |
+| REAction           | [Server: add a workflow node type](#server-add-a-workflow-node-type), `kind: 'reaction'`; retries: TBD (ENG-RETRY)   | B3, B4     |
+| Workflow node type | [Server: add a workflow node type](#server-add-a-workflow-node-type)                                                 | B3         |
+
+#### Server: add an endpoint
+
+Copy [`server/src/api/me.ts`](server/src/api/me.ts).
+
+1. One file per domain in `server/src/api/`, exporting `xxxRoutes(app)`; call it in `server/src/app.ts`.
+2. Use `app.withTypeProvider<TypeBoxTypeProvider>()` and describe `params`, `querystring`, `body` and every `response` with TypeBox: the same schema validates, types the handler and writes the OpenAPI.
+3. Routes are protected by default; read the caller with `sessionOf(request)`. Only a route anyone may call sets `config: { public: true }`.
+4. To fail, `throw new HttpError(status, 'CODE', 'message')` and declare the status with `...errorResponses(status)`; an undeclared status answers 500. 400, 401 and 500 are declared for you.
+5. Test with `app.inject()`: the success and each error, in `server/test/`.
+6. `npm run openapi -w server` and commit `server/openapi.json`; the test fails until you do.
+
+```ts
+app.get(
+  '/workflows/:id',
+  {
+    schema: {
+      params: Type.Object({ id: Type.String() }),
+      response: { 200: Workflow, ...errorResponses(404) },
+    },
+  },
+  async (request) => {
+    const workflow = await findWorkflow(sessionOf(request).userId, request.params.id);
+    if (!workflow) throw new HttpError(404, 'WORKFLOW_NOT_FOUND', 'No such workflow');
+    return workflow;
+  },
+);
+```
+
+#### Server: add a workflow node type
+
+A node type is an Action (`kind: 'trigger'`) or a REAction (`kind: 'reaction'`), declared by its Service. The contract: [`server/src/engine/contract.ts`](server/src/engine/contract.ts); the rules it follows: [`workflow-model.md`](docs/architecture/workflow-model.md#node-types); why it looks like this: [ADR 0005](docs/adr/0005-workflow-engine-node-contract.md).
+
+The commit touches only `server/src/services/<service>/`, its tests and, for a new Service, `server/src/services/index.ts`. Nothing under `server/src/engine/` changes: if it seems to need to, ask the engine owner first. The example is ntfy, push notifications with no account, so it runs with no OAuth2 setup.
+
+1. Create the folder `server/src/services/<service>/`. A Service is a folder of files, with no subfolder; a test checks it.
+2. Create `server/src/services/<service>/<name>.ts`, starting with a comment saying what it does:
+
+   ```ts
+   // REAction that sends a push notification to an ntfy topic.
+   import type { ReactionType } from '../../engine/contract.ts';
+
+   export const sendNotification: ReactionType = {
+     kind: 'reaction',
+     name: 'send_notification', // node type id: ntfy.send_notification
+     label: { en: 'Send a notification', fr: 'Envoyer une notification' },
+     description: {
+       en: 'Push a message to the phones subscribed to a topic',
+       fr: 'Envoie un message aux téléphones abonnés à un sujet',
+     },
+     params: {
+       topic: {
+         type: 'string',
+         required: true,
+         label: { en: 'Topic', fr: 'Sujet' },
+         description: { en: 'Letters, digits, - and _', fr: 'Lettres, chiffres, - et _' },
+       },
+       message: {
+         type: 'string',
+         required: true,
+         label: { en: 'Message', fr: 'Message' },
+         description: { en: 'Text of the notification', fr: 'Texte de la notification' },
+       },
+     },
+     outputs: {
+       message_id: {
+         type: 'string',
+         label: { en: 'Notification id', fr: 'Identifiant de la notification' },
+       },
+     },
+     // Checked at save when the topic is a constant; the code goes to the client, which translates it
+     validate: (params) =>
+       typeof params.topic === 'string' && !/^[-\w]{1,64}$/.test(params.topic)
+         ? [{ param: 'topic', code: 'invalid_topic' }]
+         : [],
+     run: async (ctx, params) => {
+       // A substituted value is data: encode it, so it can never change the path
+       const topic = encodeURIComponent(String(params.topic));
+       const response = await ctx.fetch(`https://ntfy.sh/${topic}`, {
+         method: 'POST',
+         body: String(params.message),
+         signal: ctx.signal,
+       });
+       // A refusal (400, 429…) fails the step instead of returning an empty output
+       if (!response.ok) throw new Error(`ntfy answered ${response.status}`);
+       const sent = (await response.json()) as { id?: unknown };
+       if (typeof sent.id !== 'string') throw new Error('ntfy answered without a message id');
+       return { message_id: sent.id }; // every declared output, optional ones excepted
+     },
+   };
+   ```
+
+   An Action has `kind: 'trigger'` and `poll(ctx, params, cursor)` instead of `run`: it returns the events after `cursor`, each with an id unique for this trigger, and the next cursor; with `cursor` null it returns no event ([first poll](docs/architecture/workflow-model.md#our-decisions)).
+
+   Optional: `choices` and `default` on a parameter the builder offers as a list; `optional: true` on an output the Service sometimes leaves out.
+
+3. **New Service only:** declare it in `server/src/services/<service>/index.ts`:
+
+   ```ts
+   // ntfy: push notifications to phones, no account needed.
+   import type { ServiceDefinition } from '../../engine/contract.ts';
+   import { sendNotification } from './send_notification.ts';
+
+   export const ntfy: ServiceDefinition = {
+     id: 'ntfy', // lowercase; prefix of its node type ids
+     name: 'ntfy', // a brand name, not translated
+     description: {
+       en: 'Push notifications to your phone',
+       fr: 'Notifications sur votre téléphone',
+     },
+     auth: { kind: 'none' }, // { kind: 'oauth2' } for a Service the user connects (S1)
+     origins: ['https://ntfy.sh'], // the only hosts ctx.fetch reaches
+     nodes: [sendNotification],
+   };
+   ```
+
+   For an existing Service, add the node to its `nodes`.
+
+4. Test it in `server/test/` with a fake `ctx.fetch`: `run` returns every declared output and throws on a refusal; `poll` returns no event when `cursor` is null; `validate` returns its code.
+5. **New Service only:** add an import and an entry to the list in [`server/src/services/index.ts`](server/src/services/index.ts).
+6. Run `npm run check`. The registry stops the server and names a wrong declaration (a name not lowercase or used twice, a text missing in one language, an origin that is not `https://host`, wrong choices or default); the linter refuses an import leaving the Service's folder except the contract, a database client and `process.env`.
+
+What a node must do, and why: [`workflow-model.md`, Node types](docs/architecture/workflow-model.md#node-types).
 
 ### Client
 
@@ -141,96 +264,3 @@ Each guide is written by the architecture task that builds the part ([task break
 | Screen    | TBD (route, layout, typed API client, loading and error states)  | F1         |
 | Component | TBD (shared components, styles, accessibility check)             | F2         |
 | Text      | TBD (translation keys, both languages)                           | F2         |
-
-### Server: add a workflow node type
-
-A node type is an Action (`kind: 'trigger'`) or a REAction (`kind: 'reaction'`), declared by its Service. The contract: [`server/src/engine/contract.ts`](server/src/engine/contract.ts); why it looks like this: [ADR 0005](docs/adr/0005-workflow-engine-node-contract.md); where it sits: [Server internals](docs/architecture/README.md#server-internals).
-
-The commit touches only `server/src/services/<service>/`, its tests and, for a new Service, one line of `server/src/services/index.ts`. Nothing under `server/src/engine/` changes: if it seems to need to, ask the engine owner first.
-
-1. **New Service only:** create `server/src/services/<service>/index.ts` declaring it, and add it to the list of [`server/src/services/index.ts`](server/src/services/index.ts):
-
-   ```ts
-   // Discord: post messages and watch channels for the user's account.
-   import type { ServiceDefinition } from '../../engine/contract.ts';
-   import { sendMessage } from './send_message.ts';
-
-   export const discord: ServiceDefinition = {
-     id: 'discord', // lowercase; prefix of its node type ids
-     name: 'Discord', // a brand name, not translated
-     description: { en: 'Chat platform', fr: 'Plateforme de discussion' },
-     auth: { kind: 'oauth2' }, // { kind: 'none' } for a Service without an account
-     origins: ['https://discord.com'], // the only hosts ctx.fetch reaches
-     nodes: [sendMessage],
-   };
-   ```
-
-2. Create `server/src/services/<service>/<name>.ts`, starting with a comment saying what it does:
-
-   ```ts
-   // REAction that posts a message in a Discord channel.
-   import type { ReactionType } from '../../engine/contract.ts';
-
-   export const sendMessage: ReactionType = {
-     kind: 'reaction',
-     name: 'send_message', // node type id: discord.send_message
-     label: { en: 'Send a message', fr: 'Envoyer un message' },
-     description: { en: 'Post a message in a channel', fr: 'Publie un message dans un salon' },
-     params: {
-       channel: {
-         type: 'string',
-         required: true,
-         label: { en: 'Channel', fr: 'Salon' },
-         description: { en: 'Channel id', fr: 'Identifiant du salon' },
-       },
-       message: {
-         type: 'string',
-         required: true,
-         label: { en: 'Message', fr: 'Message' },
-         description: { en: 'Text to post', fr: 'Texte à publier' },
-       },
-     },
-     outputs: {
-       message_id: { type: 'string', label: { en: 'Message id', fr: 'Identifiant du message' } },
-     },
-     run: async (ctx, params) => {
-       // A substituted value is data: encode it, so it can never change the path
-       const channel = encodeURIComponent(String(params.channel));
-       const response = await ctx.fetch(
-         `https://discord.com/api/v10/channels/${channel}/messages`,
-         {
-           method: 'POST',
-           headers: { 'content-type': 'application/json' },
-           body: JSON.stringify({ content: params.message }),
-           signal: ctx.signal,
-         },
-       );
-       // A refusal (401, 403, 429…) fails the step instead of returning an empty output
-       if (!response.ok) throw new Error(`Discord answered ${response.status}`);
-       const posted = (await response.json()) as { id?: unknown };
-       if (typeof posted.id !== 'string') throw new Error('Discord answered without a message id');
-       return { message_id: posted.id }; // every declared output, optional ones excepted
-     },
-   };
-   ```
-
-   An Action has `kind: 'trigger'` and `poll(ctx, params, cursor)` instead of `run`. With `cursor` null it returns **no event**, only a cursor marking "now". Otherwise it returns the events after `cursor`, each with an id unique for this trigger and its outputs, and the next cursor.
-
-   Optional, both kinds: `choices` and `default` on a parameter the builder should offer as a list; `optional: true` on an output the Service sometimes leaves out; `validate(params)` for a check types cannot express (a date in the future), returning one problem per parameter with a message in both languages.
-
-3. Add the node to its Service's `nodes`.
-4. Test it in `server/test/` with a fake `ctx.fetch`: `run` returns every declared output and throws on a refusal; `poll` returns no event when `cursor` is null.
-5. Run `npm run check`. The registry stops the server and names the declaration when it is wrong (a name not lowercase or used twice, a text missing in one language, an origin that is not `https://host`, a default outside its choices); the linter refuses an import leaving the Service's folder, except `engine/contract.ts`.
-
-Rules the engine relies on:
-
-| Rule                                                                    | Why                                                              |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Return every declared output (optional ones excepted), and only those   | Later nodes were accepted at save on that declaration            |
-| Keys are flat: `file_name`, not an object `file` with a `name`          | Key paths are one level deep (`{{ node_2.file_name }}`)          |
-| Throw when the Service refuses (`!response.ok`) or answers unexpectedly | The step fails visibly instead of passing empty values on        |
-| Encode every parameter put in a URL (`encodeURIComponent`)              | A substituted value must never change the path or the host       |
-| Call the Service through `ctx.fetch`, with `ctx.signal`                 | Only declared origins, credentials added; the timeout applies    |
-| Pass `ctx.idempotencyKey` when the Service accepts one                  | A retried step must not post or create twice                     |
-| Never read the database, the workflow or other nodes                    | The node gets its parameters and returns values, nothing else    |
-| Never log or return a token or a whole response                         | Third-party tokens never reach a client, a log or the repository |

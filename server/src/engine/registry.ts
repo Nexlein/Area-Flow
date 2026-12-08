@@ -1,7 +1,8 @@
-// Checks the Service declarations once at startup and answers lookups: the one catalogue about.json, the save checks
-// and the executor read. It is built by the entry point and passed to them, so they never import a Service.
+// Checks the Service declarations once and answers lookups: the one catalogue about.json, the save checks and the
+// executor read. src/server.ts builds it at startup and passes it on, so no other file imports a Service.
 import {
   LANGUAGES,
+  NAME,
   type NodeType,
   type ParamSpec,
   type ServiceDefinition,
@@ -9,9 +10,6 @@ import {
   type Value,
   type ValueType,
 } from './contract.ts';
-
-/** A Service id, node name, parameter, published key or node instance id: a lowercase letter, then lowercase letters, digits or `_`. */
-export const NAME = /^[a-z][a-z0-9_]*$/;
 
 export class RegistryError extends Error {
   constructor(message: string) {
@@ -50,7 +48,8 @@ export function createRegistry(services: readonly ServiceDefinition[]): Registry
 }
 
 function checkService(service: ServiceDefinition): void {
-  if (!NAME.test(service.id)) fail(`Service id ${service.id} must be lowercase`);
+  checkName(service.id, `Service id ${service.id}`);
+  if (!service.name.trim()) fail(`${service.id}: name is empty`);
   checkText(service.id, 'description', service.description);
   for (const origin of service.origins) {
     // An origin only: no path, so ctx.fetch compares origins and never a prefix that `https://discord.com.evil` passes
@@ -65,15 +64,15 @@ function checkService(service: ServiceDefinition): void {
 }
 
 function checkNode(id: string, node: NodeType): void {
-  if (!NAME.test(node.name)) fail(`${id}: node name must be lowercase`);
+  checkName(node.name, `${id}: node name`);
   checkText(id, 'label', node.label);
   checkText(id, 'description', node.description);
   for (const [key, param] of Object.entries(node.params)) {
-    if (!NAME.test(key)) fail(`${id}: parameter ${key} must be lowercase`);
+    checkName(key, `${id}: parameter ${key}`);
     checkParam(`${id}.params.${key}`, param);
   }
   for (const [key, output] of Object.entries(node.outputs)) {
-    if (!NAME.test(key)) fail(`${id}: output ${key} must be lowercase`);
+    checkName(key, `${id}: output ${key}`);
     checkText(`${id}.outputs.${key}`, 'label', output.label);
   }
 }
@@ -81,16 +80,29 @@ function checkNode(id: string, node: NodeType): void {
 function checkParam(where: string, param: ParamSpec): void {
   checkText(where, 'label', param.label);
   checkText(where, 'description', param.description);
-  for (const choice of param.choices ?? []) {
-    if (!isOfType(choice.value, param.type))
-      fail(`${where}: choice ${String(choice.value)} is not a ${param.type}`);
-    checkText(where, 'choice label', choice.label);
+  if (param.choices) {
+    if (param.choices.length === 0) fail(`${where}: choices is empty`);
+    const values = new Set<Value>();
+    for (const choice of param.choices) {
+      if (!isOfType(choice.value, param.type))
+        fail(`${where}: choice ${String(choice.value)} is not a ${param.type}`);
+      if (values.has(choice.value))
+        fail(`${where}: choice ${String(choice.value)} is listed twice`);
+      values.add(choice.value);
+      checkText(where, 'choice label', choice.label);
+    }
   }
   if (param.default === undefined) return;
   if (!isOfType(param.default, param.type)) fail(`${where}: default is not a ${param.type}`);
   if (param.choices && !param.choices.some((choice) => choice.value === param.default)) {
     fail(`${where}: default is not one of its choices`);
   }
+}
+
+/** Lowercase, and not a name every object already has (`constructor`), which a lookup could mistake for a key. */
+function checkName(name: string, what: string): void {
+  if (!NAME.test(name)) fail(`${what} must be lowercase`);
+  if (name in Object.prototype) fail(`${what} is reserved`);
 }
 
 function checkText(where: string, field: string, text: Text): void {
