@@ -106,12 +106,14 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## client/src/web/screens
 
 - `ComponentGallery.module.css` (25): Styles of the component gallery: sections stacked on the page rhythm, buttons wrapping on narrow screens.
-- `ComponentGallery.tsx` (125): Example screen of the web client: every shared component in use, the pattern a slice copies for its own screens.
+- `ComponentGallery.tsx` (113): Example screen of the web client: every shared component in use, the pattern a slice copies for its own screens.
+- `galleryApi.ts` (15): Stand-in for the profile endpoint the component gallery calls: a module of its own, so tests replace it the way they will replace the rea...
 
 ## client/test
 
 - `app.test.tsx` (19): Tests of the two entry points' root components: each renders its own page, with a named main heading.
-- `gallery.test.tsx` (80): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
+- `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
+- `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
 - `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
 - `mount.test.ts` (17): Tests of the shared mount helper: it returns the root element, and fails loudly when the page has none.
 - `setup.ts` (11): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.

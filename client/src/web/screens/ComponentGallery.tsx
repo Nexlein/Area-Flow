@@ -10,19 +10,7 @@ import { SelectField } from '../../shared/ui/SelectField.tsx';
 import { TextField } from '../../shared/ui/TextField.tsx';
 import { Toggle } from '../../shared/ui/Toggle.tsx';
 import styles from './ComponentGallery.module.css';
-
-/** The answer of the stand-in server: error codes, which the screen turns into texts in the current language. */
-interface SaveAnswer {
-  errors: { field: 'name'; code: 'nameMissing' }[];
-}
-
-const SERVER_DELAY_MS = 400;
-
-/** Stands in for the profile endpoint: validation belongs to the server; this only shows the busy and error states. */
-async function saveProfile(profile: { name: string }): Promise<SaveAnswer> {
-  await new Promise((resolve) => setTimeout(resolve, SERVER_DELAY_MS));
-  return { errors: profile.name.trim() === '' ? [{ field: 'name', code: 'nameMissing' }] : [] };
-}
+import { saveProfile, type SaveAnswer } from './galleryApi.ts';
 
 export function ComponentGallery() {
   const { t } = useI18n();
