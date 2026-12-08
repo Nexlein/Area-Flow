@@ -1,23 +1,39 @@
-// Tests of the key path syntax of the workflow format.
+// Tests of the key path syntax of the workflow format: what the save check reads, and what it must reject.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { keyPathsIn } from '../src/engine/format.ts';
+import { parseTemplate } from '../src/engine/format.ts';
 
-test('key paths are found with or without spaces inside the braces', () => {
-  assert.deepEqual(keyPathsIn('Mail from {{ trigger.from }} about {{node_2.subject}}'), [
-    { node: 'trigger', key: 'from' },
-    { node: 'node_2', key: 'subject' },
-  ]);
+test('text and key paths are split in order, with or without spaces inside the braces', () => {
+  assert.deepEqual(parseTemplate('Mail from {{ trigger.from }} about {{node_2.subject}}!'), {
+    ok: true,
+    parts: [
+      { text: 'Mail from ' },
+      { ref: { node: 'trigger', key: 'from' } },
+      { text: ' about ' },
+      { ref: { node: 'node_2', key: 'subject' } },
+      { text: '!' },
+    ],
+  });
 });
 
-test('text that is not a key path is left as plain text', () => {
+test('text without braces is one plain part, and an empty text has no part', () => {
+  assert.deepEqual(parseTemplate('no key path }} here'), {
+    ok: true,
+    parts: [{ text: 'no key path }} here' }],
+  });
+  assert.deepEqual(parseTemplate(''), { ok: true, parts: [] });
+});
+
+test('a malformed key path is an error, never plain text', () => {
   for (const text of [
-    '{{ trigger }}',
+    'a {{ trigger }}',
     '{{ trigger.from.name }}',
     '{{ Trigger.from }}',
     '{{ 1 + 1 }}',
-    'no braces',
+    '{{}}',
+    'open {{ trigger.from',
+    '{{ trigger.from }',
   ]) {
-    assert.deepEqual(keyPathsIn(text), [], text);
+    assert.equal(parseTemplate(text).ok, false, text);
   }
 });

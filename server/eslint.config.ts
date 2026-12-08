@@ -4,17 +4,20 @@ import type { Linter } from 'eslint';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-// Dependency direction (ADR 0005): the engine never knows a Service, a Service knows only the contract.
-const engineBoundary: Linter.Config = {
-  files: ['src/engine/**/*.ts'],
+// Dependency direction (ADR 0005). Only the entry point imports the list of Services and passes the registry on,
+// so no other file depends on a Service.
+const onlyEntryImportsServices: Linter.Config = {
+  files: ['src/**/*.ts'],
+  ignores: ['src/server.ts', 'src/services/**'],
   rules: {
     'no-restricted-imports': [
       'error',
       {
         patterns: [
           {
-            group: ['**/services', '**/services/**', '**/api', '**/api/**'],
-            message: 'The engine depends on the contract only, never on a Service or a route.',
+            group: ['**/services', '**/services/**'],
+            message:
+              'Only src/server.ts imports the Services; receive the Registry as a parameter.',
           },
         ],
       },
@@ -22,16 +25,18 @@ const engineBoundary: Linter.Config = {
   },
 };
 
-const serviceBoundary: Linter.Config = {
-  files: ['src/services/*/**/*.ts'],
+// A Service reaches outside its own folder for the contract only: not another Service, the database or the config.
+const serviceStaysInItsFolder: Linter.Config = {
+  files: ['src/services/*/*.ts'],
   rules: {
     'no-restricted-imports': [
       'error',
       {
         patterns: [
           {
-            group: ['**/engine/**', '!**/engine/contract.ts', '**/api', '**/api/**'],
-            message: 'A Service imports only engine/contract.ts.',
+            // Any path leaving the folder, except the contract
+            regex: /^\.\.\/(?!\.\.\/engine\/contract\.ts$)/.source,
+            message: 'A Service imports only its own files and ../../engine/contract.ts.',
           },
         ],
       },
@@ -42,8 +47,8 @@ const serviceBoundary: Linter.Config = {
 export default defineConfig(
   js.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
-  engineBoundary,
-  serviceBoundary,
+  onlyEntryImportsServices,
+  serviceStaysInItsFolder,
   {
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },

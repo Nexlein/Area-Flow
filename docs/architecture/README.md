@@ -24,37 +24,41 @@ flowchart LR
 
 How the server is split, so each slice knows where its code goes and four people add Services without touching the engine. Why: [ADR 0005](../adr/0005-workflow-engine-node-contract.md) (proposed). Workflow format and rules: [`workflow-model.md`](workflow-model.md).
 
-| Rule                                      | In practice                                                                                                   | Checked by                                        |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Dependencies point to the contract        | Routes and engine import the contract; a Service imports only `engine/contract.ts`; nothing imports a Service | ESLint `no-restricted-imports` in `npm run check` |
-| Pure core, effects at the edges           | Checks at save, `{{ }}` substitution and the condition are plain functions: no database, no HTTP              | Unit tests without a database                     |
-| A run is a database row before it is work | A hook stores the event and a pending run in one transaction; the executor takes pending runs                 | Restart and duplicate tests (#114)                |
-| A node never sees a token                 | It calls its Service through `ctx.fetch`, which adds the owner's credentials                                  | The contract has no token field                   |
+| Rule                                    | In practice                                                                                                                               | Checked by                                        |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Only the entry point knows the Services | `server.ts` imports the list of Services, builds the registry and passes it to the routes and the engine; no other file imports a Service | ESLint `no-restricted-imports` in `npm run check` |
+| A Service stays in its folder           | It imports its own files and `engine/contract.ts`, nothing else of the server: not another Service, the database or the config            | Same lint rule                                    |
+| Pure core, effects at the edges         | Checks at save, `{{ }}` substitution and the condition are plain functions: no database, no HTTP                                          | Unit tests without a database                     |
+| A node never sees a token               | It calls its Service through `ctx.fetch`, which reaches only the Service's declared origins and adds the owner's credentials there        | The contract has no token field                   |
 
 ```mermaid
 flowchart TB
-  API[api/<br/>routes: auth, workflows, runs, about.json] --> ENG[engine/<br/>save checks, executor, hooks runner]
-  API --> C[engine/contract.ts + registry]
+  E[server.ts<br/>entry point] --> IDX[services/index.ts<br/>the list of Services]
+  IDX --> SV[services/&lt;id&gt;/<br/>one folder per Service]
+  E -->|passes the Registry| D[domain folders<br/>routes: workflows, runs, about.json]
+  E -->|passes the Registry| ENG[engine/<br/>save checks, executor, hook runner]
+  D --> ENG
+  SV --> C[engine/contract.ts]
   ENG --> C
-  SV[services/&lt;id&gt;/<br/>one folder per Service] --> C
-  IDX[services/index.ts<br/>the list of Services] --> SV
 ```
 
-| Folder or file       | Holds                                                                | Issue            |
-| -------------------- | -------------------------------------------------------------------- | ---------------- |
-| `engine/contract.ts` | What a Service, an Action and a REAction declare and receive         | #105             |
-| `engine/registry.ts` | Checks the declarations at startup; the one catalogue everyone reads | #105             |
-| `engine/format.ts`   | The workflow document and the key path syntax                        | #105             |
-| `engine/` (to come)  | Save checks; substitution and condition; executor; hooks runner      | #113, #108, #114 |
-| `services/index.ts`  | The list of Services: one line each                                  | #105             |
-| `services/<id>/`     | One Service: its declaration, Actions and REActions                  | #114, #116       |
-| `api/` (to come)     | Routes, one folder per slice; pattern set by #107                    | #107             |
+| Folder or file           | Holds                                                                | Task, issue               |
+| ------------------------ | -------------------------------------------------------------------- | ------------------------- |
+| `engine/contract.ts`     | What a Service, an Action and a REAction declare and receive         | B3, #105                  |
+| `engine/registry.ts`     | Checks the declarations at startup; the one catalogue everyone reads | B3, #105                  |
+| `engine/format.ts`       | The workflow document and the key path parser                        | B3, #105                  |
+| `engine/` (to come)      | Substitution and condition; executor; hook runner; save checks       | B4 #108, H1 #114, W1 #113 |
+| `services/index.ts`      | The list of Services: one line each                                  | B3, #105                  |
+| `services/<id>/`         | One Service: its declaration, Actions and REActions                  | H1 #114, S2 #116          |
+| Domain folders (to come) | Routes, service and repository per domain; pattern set by B2         | B2, #107                  |
 
 ### Life of an event
 
+How the hook runner and the executor of B4 and H1 are planned to use the contract; their ADR decides the details.
+
 ```mermaid
 sequenceDiagram
-  participant H as Hooks runner
+  participant H as Hook runner
   participant T as Action (poll)
   participant DB as PostgreSQL
   participant X as Executor
@@ -77,7 +81,8 @@ sequenceDiagram
 | after the transaction | The run is pending in the database; the executor takes it after the restart                          |
 | during a step         | The step is retried (ENG-RETRY) with the same idempotency key, so the Service can refuse a duplicate |
 
-The database's unique key on (workflow, event id) decides whether an event is new, so the same event never starts two runs, even with two server processes. At the MVP the executor runs inside the server process; ENG-ASYNC moves the same code to a separate worker container. Which queue carries the pending runs is the job queue ADR (task F3).
+- The database's unique key on (workflow, event id) decides whether an event is new, so the same event never starts two runs, even with two server processes.
+- The cursor and the seen events belong to the trigger as it is configured: enabling, re-enabling or editing the trigger (its type or parameters) resets both, and the first poll only marks "now" ([`workflow-model.md`](workflow-model.md#our-decisions)).
 
 ## API contract
 

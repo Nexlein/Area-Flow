@@ -123,12 +123,24 @@ To replace the key:
 
 Each guide is written by the architecture task that builds the part ([task breakdown](docs/plan/task-breakdown.md#mvp-roadmap)), then followed by every slice. Reproducible as is: for ENG-EXT, a trivial node type is added from it during the defense.
 
-| Add a…             | To write: files, interface, registration, published keys, tests                                               |
-| ------------------ | ------------------------------------------------------------------------------------------------------------- |
-| Service            | [Server: add a workflow node type](#server-add-a-workflow-node-type), step 1; its OAuth2 settings: TBD (#112) |
-| Action             | Same guide, `kind: 'trigger'`; how its hook detects and identifies occurrences: TBD (#114)                    |
-| REAction           | Same guide, `kind: 'reaction'`; retries: TBD (ENG-RETRY)                                                      |
-| Workflow node type | [Server: add a workflow node type](#server-add-a-workflow-node-type)                                          |
+### Server
+
+| Add a…             | To write: files, interface, registration, published keys, tests                                                 | Written by |
+| ------------------ | --------------------------------------------------------------------------------------------------------------- | ---------- |
+| Endpoint           | TBD (domain folder, route schema, OpenAPI, error format, auth guard)                                            | B2         |
+| Table or column    | TBD (Prisma schema, migration, test database)                                                                   | B1         |
+| Service            | [Server: add a workflow node type](#server-add-a-workflow-node-type), step 1; OAuth2 settings: TBD              | B3, S1     |
+| Action             | [Server: add a workflow node type](#server-add-a-workflow-node-type), `kind: 'trigger'`; how hooks poll it: TBD | B3, B4     |
+| REAction           | [Server: add a workflow node type](#server-add-a-workflow-node-type), `kind: 'reaction'`; retries: TBD          | B3, B4     |
+| Workflow node type | [Server: add a workflow node type](#server-add-a-workflow-node-type)                                            | B3         |
+
+### Client
+
+| Add a…    | To write: files, routing, API calls, texts, accessibility, tests | Written by |
+| --------- | ---------------------------------------------------------------- | ---------- |
+| Screen    | TBD (route, layout, typed API client, loading and error states)  | F1         |
+| Component | TBD (shared components, styles, accessibility check)             | F2         |
+| Text      | TBD (translation keys, both languages)                           | F2         |
 
 ### Server: add a workflow node type
 
@@ -145,9 +157,10 @@ The commit touches only `server/src/services/<service>/`, its tests and, for a n
 
    export const discord: ServiceDefinition = {
      id: 'discord', // lowercase; prefix of its node type ids
-     name: 'Discord',
-     description: 'Chat platform',
+     name: 'Discord', // a brand name, not translated
+     description: { en: 'Chat platform', fr: 'Plateforme de discussion' },
      auth: { kind: 'oauth2' }, // { kind: 'none' } for a Service without an account
+     origins: ['https://discord.com'], // the only hosts ctx.fetch reaches
      nodes: [sendMessage],
    };
    ```
@@ -161,15 +174,30 @@ The commit touches only `server/src/services/<service>/`, its tests and, for a n
    export const sendMessage: ReactionType = {
      kind: 'reaction',
      name: 'send_message', // node type id: discord.send_message
-     description: 'Post a message in a channel',
+     label: { en: 'Send a message', fr: 'Envoyer un message' },
+     description: { en: 'Post a message in a channel', fr: 'Publie un message dans un salon' },
      params: {
-       channel: { type: 'string', required: true, description: 'Channel id' },
-       message: { type: 'string', required: true, description: 'Text to post' },
+       channel: {
+         type: 'string',
+         required: true,
+         label: { en: 'Channel', fr: 'Salon' },
+         description: { en: 'Channel id', fr: 'Identifiant du salon' },
+       },
+       message: {
+         type: 'string',
+         required: true,
+         label: { en: 'Message', fr: 'Message' },
+         description: { en: 'Text to post', fr: 'Texte à publier' },
+       },
      },
-     outputs: { message_id: { type: 'string', description: 'Id of the posted message' } },
+     outputs: {
+       message_id: { type: 'string', label: { en: 'Message id', fr: 'Identifiant du message' } },
+     },
      run: async (ctx, params) => {
+       // A substituted value is data: encode it, so it can never change the path
+       const channel = encodeURIComponent(String(params.channel));
        const response = await ctx.fetch(
-         `https://discord.com/api/v10/channels/${String(params.channel)}/messages`,
+         `https://discord.com/api/v10/channels/${channel}/messages`,
          {
            method: 'POST',
            headers: { 'content-type': 'application/json' },
@@ -177,25 +205,32 @@ The commit touches only `server/src/services/<service>/`, its tests and, for a n
            signal: ctx.signal,
          },
        );
-       const posted = (await response.json()) as { id: string };
-       return { message_id: posted.id }; // every key declared in outputs
+       // A refusal (401, 403, 429…) fails the step instead of returning an empty output
+       if (!response.ok) throw new Error(`Discord answered ${response.status}`);
+       const posted = (await response.json()) as { id?: unknown };
+       if (typeof posted.id !== 'string') throw new Error('Discord answered without a message id');
+       return { message_id: posted.id }; // every declared output, optional ones excepted
      },
    };
    ```
 
-   An Action has `kind: 'trigger'` and `poll(ctx, params, cursor)` instead of `run`: it returns the events after `cursor`, each with an id unique for this trigger and every declared output, and the cursor to store for the next poll.
+   An Action has `kind: 'trigger'` and `poll(ctx, params, cursor)` instead of `run`. With `cursor` null it returns **no event**, only a cursor marking "now". Otherwise it returns the events after `cursor`, each with an id unique for this trigger and its outputs, and the next cursor.
+
+   Optional, both kinds: `choices` and `default` on a parameter the builder should offer as a list; `optional: true` on an output the Service sometimes leaves out; `validate(params)` for a check types cannot express (a date in the future), returning one problem per parameter with a message in both languages.
 
 3. Add the node to its Service's `nodes`.
-4. Test it in `server/test/`: `run` (or `poll`) with a fake `ctx.fetch`, returning every declared output.
-5. Run `npm run check`. The registry refuses a declaration (name not lowercase, a name used twice) by stopping the server with the node's id; the linter refuses an import from anything but `engine/contract.ts`.
+4. Test it in `server/test/` with a fake `ctx.fetch`: `run` returns every declared output and throws on a refusal; `poll` returns no event when `cursor` is null.
+5. Run `npm run check`. The registry stops the server and names the declaration when it is wrong (a name not lowercase or used twice, a text missing in one language, an origin that is not `https://host`, a default outside its choices); the linter refuses an import leaving the Service's folder, except `engine/contract.ts`.
 
 Rules the engine relies on:
 
-| Rule                                                           | Why                                                              |
-| -------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Return every key declared in `outputs`, and only those         | Later nodes were accepted at save on that declaration            |
-| Keys are flat: `file_name`, not an object `file` with a `name` | Key paths are one level deep (`{{ node_2.file_name }}`)          |
-| Call the Service through `ctx.fetch`, with `ctx.signal`        | Credentials are added for you; the engine's timeout applies      |
-| Pass `ctx.idempotencyKey` when the Service accepts one         | A retried step must not post or create twice                     |
-| Never read the database, the workflow or other nodes           | The node gets its parameters and returns values, nothing else    |
-| Never log or return a token or a whole response                | Third-party tokens never reach a client, a log or the repository |
+| Rule                                                                    | Why                                                              |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Return every declared output (optional ones excepted), and only those   | Later nodes were accepted at save on that declaration            |
+| Keys are flat: `file_name`, not an object `file` with a `name`          | Key paths are one level deep (`{{ node_2.file_name }}`)          |
+| Throw when the Service refuses (`!response.ok`) or answers unexpectedly | The step fails visibly instead of passing empty values on        |
+| Encode every parameter put in a URL (`encodeURIComponent`)              | A substituted value must never change the path or the host       |
+| Call the Service through `ctx.fetch`, with `ctx.signal`                 | Only declared origins, credentials added; the timeout applies    |
+| Pass `ctx.idempotencyKey` when the Service accepts one                  | A retried step must not post or create twice                     |
+| Never read the database, the workflow or other nodes                    | The node gets its parameters and returns values, nothing else    |
+| Never log or return a token or a whole response                         | Third-party tokens never reach a client, a log or the repository |

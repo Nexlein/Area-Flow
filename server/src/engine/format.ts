@@ -1,7 +1,7 @@
 // The stored shape of a workflow: a trigger, a linear chain, then at most one two-branch condition.
 // The shape itself enforces the subject's bounds: no merge, no second or nested condition, nothing after a branch.
 // Stored as one JSON document; each run keeps a copy of the version it started with. It never holds a credential:
-// a node uses its owner's account for the node's Service, so the document can be shared as a template.
+// a node uses its owner's account for the node's Service.
 import type { Value } from './contract.ts';
 
 /**
@@ -46,13 +46,34 @@ export interface Workflow {
   condition: Condition | null;
 }
 
-/**
- * `{{ <node id>.<key> }}`; spaces inside the braces are optional. Substitution copies the value, never evaluates it:
- * inside text, a number becomes its decimal text and a boolean `true` or `false`.
- */
-export const KEY_PATH = /\{\{\s*([a-z][a-z0-9_]*)\.([a-z][a-z0-9_]*)\s*\}\}/g;
+/** A text parameter cut into plain text and key paths, e.g. `Mail from {{ trigger.from }}` → text, key path. */
+export type TemplatePart = { text: string } | { ref: KeyRef };
 
-/** The key paths a text references, in order of appearance. */
-export function keyPathsIn(text: string): KeyRef[] {
-  return [...text.matchAll(KEY_PATH)].map(([, node = '', key = '']) => ({ node, key }));
+export type ParsedTemplate = { ok: true; parts: TemplatePart[] } | { ok: false; error: string };
+
+const REF = /^([a-z][a-z0-9_]*)\.([a-z][a-z0-9_]*)$/;
+
+/**
+ * Reads the key paths of a parameter. Every `{{` opens a key path, `{{ <node id>.<key> }}`, spaces optional inside
+ * the braces; anything else between `{{` and `}}`, or a `{{` never closed, is an error, so the save check rejects a
+ * typo instead of sending it as text. A literal `{{` cannot be written.
+ * Substitution joins the parts and copies each value as data, never evaluating it: inside text, a number becomes its
+ * decimal text and a boolean `true` or `false`.
+ */
+export function parseTemplate(text: string): ParsedTemplate {
+  const parts: TemplatePart[] = [];
+  let rest = text;
+  for (let open = rest.indexOf('{{'); open !== -1; open = rest.indexOf('{{')) {
+    const close = rest.indexOf('}}', open + 2);
+    if (close === -1)
+      return { ok: false, error: `"{{" at "${rest.slice(open, open + 20)}" is never closed` };
+    const inside = rest.slice(open + 2, close).trim();
+    const match = REF.exec(inside);
+    if (!match) return { ok: false, error: `"{{ ${inside} }}" is not {{ <node id>.<key> }}` };
+    if (open > 0) parts.push({ text: rest.slice(0, open) });
+    parts.push({ ref: { node: match[1] ?? '', key: match[2] ?? '' } });
+    rest = rest.slice(close + 2);
+  }
+  if (rest !== '') parts.push({ text: rest });
+  return { ok: true, parts };
 }
