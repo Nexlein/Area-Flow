@@ -139,5 +139,42 @@ Each guide is written by the architecture task that builds the part ([task break
 | Add a…    | To write: files, routing, API calls, texts, accessibility, tests | Written by |
 | --------- | ---------------------------------------------------------------- | ---------- |
 | Screen    | TBD (route, layout, typed API client, loading and error states)  | F1         |
-| Component | TBD (shared components, styles, accessibility check)             | F2         |
-| Text      | TBD (translation keys, both languages)                           | F2         |
+| Component | [Add a component](#add-a-component)                              | F2         |
+| Text      | [Add a text](#add-a-text)                                        | F2         |
+
+#### Add a component
+
+Shared components live in `client/src/shared/ui/`, so the Android client can reuse them; the web client uses them today. The [component gallery](client/src/web/screens/ComponentGallery.tsx) shows each one in use: copy from it.
+
+| Component                  | Use it for                                                                        | Accessibility it gives you                                                                                                        |
+| -------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `Page`                     | Every screen, with its translated `title`                                         | The `main` landmark, the screen's one `h1`, the browser tab title                                                                 |
+| `Form`                     | Every form: an async `onSubmit` that calls the API and sets the server's `errors` | Busy until `onSubmit` settles, so no double submission; no reload; an error summary that then takes focus and links to each field |
+| `TextField`, `SelectField` | One value: `label`, `hint`, `required`, `name` (unique in its Form)               | Label, hint and error read with the control; inside a `Form`, the error for its `name` shows on it                                |
+| `Toggle`                   | On or off: `checked`, `onChange`                                                  | A switch operable with the keyboard; it moves only once `checked` follows, so a refused change shows                              |
+| `Button`                   | An action: `variant` `primary` (one per screen), `secondary` or `danger`          | Never submits unless `type="submit"`; `busy` keeps focus and ignores presses                                                      |
+| `Alert`                    | A message: `tone` `info`, `success`, `warning` or `error`                         | Its kind read aloud and shown by an icon, not only by colour; only errors interrupt                                               |
+| `LanguageSwitcher`         | The language picker                                                               | Each language in its own name and `lang`                                                                                          |
+
+1. Extend a component with a prop before adding a new one. A new one starts from a native element (`button`, `input`, `select`, `dialog`): keyboard and screen reader support come with it.
+2. Write `client/src/shared/ui/Name.tsx` and `Name.module.css`. Colours, spacing and type come only from the variables of [`theme.css`](client/src/shared/ui/theme.css); a new colour gets its contrast pair in `client/test/theme.test.ts`.
+3. Texts the component shows by itself, not passed by the screen, are `ui.*` keys ([Add a text](#add-a-text)).
+4. Test it in `client/test/ui/name.test.tsx`: find elements by role and accessible name, drive them with `userEvent`, keyboard included, and end with `await expectAccessible(container)`.
+5. Show it in the gallery, so reviewers see it.
+
+`npm run check` then runs ESLint with `jsx-a11y-x` (strict) and Vitest with axe-core (WCAG 2.2 A and AA) on every component test. jsdom has no layout, so axe skips contrast there; `theme.test.ts` checks the colour tokens instead.
+
+#### Add a text
+
+Every text a user sees comes from `client/src/shared/i18n/`: `en.ts` is the reference dictionary, `fr.ts` must match it.
+
+| Rule                                                                                   | Why                                                                                 |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Key `area.name`: `ui.*` for shared components, then one area per screen (`services.*`) | A text is found from its screen                                                     |
+| Add the key to `en.ts` and `fr.ts` in the same commit                                  | A key missing from `fr.ts`, or unknown to `en.ts`, fails the typecheck              |
+| Placeholders as `{name}`, filled by `t('gallery.saved', { name })`                     | A missing value fails the typecheck; a test checks both languages use the same ones |
+| Whole sentences, never pieces joined in code                                           | Word order differs between languages                                                |
+| Call `t(...)` inside JSX or a function, never once into a variable at setup            | Only then does the text follow a language switch                                    |
+| Build error messages from keys at render time, as the gallery does                     | Errors already on screen change language too                                        |
+
+Another language: a dictionary typed `Messages`, added to `dictionaries` and `localeNames` in `i18n.tsx`.
