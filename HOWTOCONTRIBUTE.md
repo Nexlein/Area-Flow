@@ -69,7 +69,7 @@ flowchart LR
 | CI (`ci.yml`)                       | each PR, push to `main`                      | PR title and commit messages, PR into `main` only from `dev` or Dependabot, gitleaks over the full history, actionlint, shellcheck on the hooks, `npm run check`, code map up to date |
 | Project board (`project-board.yml`) | issue and PR events, push to `dev` or `main` | Moves the issue's card on the board (flow in section 2); closes the issue when it reaches `main`                                                                                      |
 
-Repo tooling and the server are TypeScript only, run by Node 26 without a build; the client is built by Vite and tested with Vitest, which reuse the same Solid transform. Each app is an npm workspace with its own `check` script, which the root `check` runs, so CI checks the client's lint, typecheck, tests and both builds on every pull request. The APK's Gradle build is not in CI: it runs with `npm run apk -w client`, and in Docker Compose once T3 adds it.
+Repo tooling and the server are TypeScript only, run by Node 26 without a build; the client is built by Vite and tested with Vitest, which reuse the same Solid transform. Each app is an npm workspace with its own `check` script, which the root `check` runs, so CI checks the client's lint, typecheck, tests and both builds on every pull request. The APK's Gradle build is not in CI: it runs with `npm run apk -w client`, and in Docker Compose once the Final adds it ([backlog](docs/plan/task-breakdown.md#final-backlog)).
 
 On GitHub's side (repository settings): secret scanning with push protection, Dependabot alerts and security updates, CodeQL code scanning (default setup: TypeScript and workflows), actions required to be pinned by commit SHA, and private vulnerability reporting. The board token `PROJECT_TOKEN` (classic, scope `project` only) is a secret of the `project-board` environment, which only deploys from `main` and `dev`.
 
@@ -121,11 +121,23 @@ To replace the key:
 
 ## 6. Extending the product
 
-Written once the engine exists, reproducible as is: if ENG-EXT is selected, a trivial node type is added from it during the defense.
+Each guide is written by the architecture task that builds the part ([task breakdown](docs/plan/task-breakdown.md#mvp-roadmap)), then followed by every slice. Reproducible as is: for ENG-EXT, a trivial node type is added from it during the defense.
 
-| Add a…             | To write: files, interface, registration, published keys, tests    |
-| ------------------ | ------------------------------------------------------------------ |
-| Service            | TBD (including its OAuth2 subscription and its `about.json` entry) |
-| Action             | TBD (including how its hook detects and identifies occurrences)    |
-| REAction           | TBD (including parameters, side effects, retries)                  |
-| Workflow node type | TBD (validation and execution; what must not change in the engine) |
+### Server
+
+| Add a…             | To write: files, interface, registration, published keys, tests      | Written by |
+| ------------------ | -------------------------------------------------------------------- | ---------- |
+| Endpoint           | TBD (domain folder, route schema, OpenAPI, error format, auth guard) | B2         |
+| Table or column    | TBD (Prisma schema, migration, test database)                        | B1         |
+| Service            | TBD (including its OAuth2 subscription and its `about.json` entry)   | B4         |
+| Action             | TBD (including how its hook detects and identifies occurrences)      | B4         |
+| REAction           | TBD (including parameters, side effects, retries)                    | B4         |
+| Workflow node type | TBD (validation and execution; what must not change in the engine)   | B3         |
+
+### Client
+
+| Add a…    | To write: files, routing, API calls, texts, accessibility, tests | Written by |
+| --------- | ---------------------------------------------------------------- | ---------- |
+| Screen    | TBD (route, layout, typed API client, loading and error states)  | F1         |
+| Component | TBD (shared components, styles, accessibility check)             | F2         |
+| Text      | TBD (translation keys, both languages)                           | F2         |

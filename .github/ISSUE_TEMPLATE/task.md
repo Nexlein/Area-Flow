@@ -23,10 +23,10 @@ assignees: ''
 ## Planning
 
 - **Owner:** <!-- assign the issue too -->
-- **Milestone:** <!-- Plan, or one MVP phase (MVP 1 · Contracts … MVP 5 · Release); set the GitHub milestone too -->
+- **Milestone:** <!-- Plan, or one MVP phase (MVP 1 · Architecture, MVP 2 · Slices, MVP 3 · Release); set the GitHub milestone too -->
 - **Due:** YYYY-MM-DD
 - **Estimate:** S | M | L <!-- S ≤ 4 h, M 4.5–7 h, L 7.5–10 h; split anything bigger -->
-- **Epic:** <!-- one epic of docs/plan/task-breakdown.md; add the functional labels (front, back, mobile, Sys-admin, Security, AI, Architecture) -->
+- **Slice:** <!-- one slice label of docs/plan/task-breakdown.md; add the functional labels (front, back, mobile, Sys-admin, Security, AI, Architecture) -->
 
 ## Depends on
 
