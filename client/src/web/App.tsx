@@ -1,9 +1,11 @@
-// Root component of the web client; the screens of W1 and the builder hang from it.
+// Root component of the web client: the translations around every screen; it shows the component gallery until F1's router (#109) lands.
+import { I18nProvider } from '../shared/i18n/i18n.tsx';
+import { ComponentGallery } from './screens/ComponentGallery.tsx';
+
 export function App() {
   return (
-    <main>
-      <h1>Area-Flow</h1>
-      <p>Build workflows that connect your services.</p>
-    </main>
+    <I18nProvider>
+      <ComponentGallery />
+    </I18nProvider>
   );
 }

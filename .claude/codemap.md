@@ -100,12 +100,18 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/src/web
 
-- `App.tsx` (9): Root component of the web client; the screens of W1 and the builder hang from it.
-- `main.tsx` (6): Starts the web client: mounts its root component into the page.
+- `App.tsx` (11): Root component of the web client: the translations around every screen; it shows the component gallery until F1's router (#109) lands.
+- `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
+
+## client/src/web/screens
+
+- `ComponentGallery.module.css` (25): Styles of the component gallery: sections stacked on the page rhythm, buttons wrapping on narrow screens.
+- `ComponentGallery.tsx` (125): Example screen of the web client: every shared component in use, the pattern a slice copies for its own screens.
 
 ## client/test
 
-- `app.test.tsx` (21): Tests of the two entry points' root components: each renders its own page, with a named main heading.
+- `app.test.tsx` (19): Tests of the two entry points' root components: each renders its own page, with a named main heading.
+- `gallery.test.tsx` (80): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
 - `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
 - `mount.test.ts` (17): Tests of the shared mount helper: it returns the root element, and fails loudly when the page has none.
 - `setup.ts` (11): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
