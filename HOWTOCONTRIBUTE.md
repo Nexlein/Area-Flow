@@ -113,9 +113,49 @@ To replace the key:
 
 Written once the engine exists, reproducible as is: if ENG-EXT is selected, a trivial node type is added from it during the defense.
 
-| Add a…             | To write: files, interface, registration, published keys, tests    |
-| ------------------ | ------------------------------------------------------------------ |
-| Service            | TBD (including its OAuth2 subscription and its `about.json` entry) |
-| Action             | TBD (including how its hook detects and identifies occurrences)    |
-| REAction           | TBD (including parameters, side effects, retries)                  |
-| Workflow node type | TBD (validation and execution; what must not change in the engine) |
+### Server
+
+| Add a…             | To write: files, interface, registration, published keys, tests    | Written by |
+| ------------------ | ------------------------------------------------------------------ | ---------- |
+| Endpoint           | [Server: add an endpoint](#server-add-an-endpoint)                 | B2         |
+| Table or column    | TBD (Prisma schema, migration, test database)                      | B1         |
+| Service            | TBD (including its OAuth2 subscription and its `about.json` entry) | B4         |
+| Action             | TBD (including how its hook detects and identifies occurrences)    | B4         |
+| REAction           | TBD (including parameters, side effects, retries)                  | B4         |
+| Workflow node type | TBD (validation and execution; what must not change in the engine) | B3         |
+
+#### Server: add an endpoint
+
+Copy [`server/src/api/me.ts`](server/src/api/me.ts).
+
+1. One file per domain in `server/src/api/`, exporting `xxxRoutes(app)`; call it in `server/src/app.ts`.
+2. Use `app.withTypeProvider<TypeBoxTypeProvider>()` and describe `params`, `querystring`, `body` and every `response` with TypeBox: the same schema validates, types the handler and writes the OpenAPI.
+3. Routes are protected by default; read the caller with `sessionOf(request)`. Only a route anyone may call sets `config: { public: true }`.
+4. To fail, `throw new HttpError(status, 'CODE', 'message')` and declare the status with `...errorResponses(status)`; an undeclared status answers 500. 400, 401 and 500 are declared for you.
+5. Test with `app.inject()`: the success and each error, in `server/test/`.
+6. `npm run openapi -w server` and commit `server/openapi.json`; the test fails until you do.
+
+```ts
+app.get(
+  '/workflows/:id',
+  {
+    schema: {
+      params: Type.Object({ id: Type.String() }),
+      response: { 200: Workflow, ...errorResponses(404) },
+    },
+  },
+  async (request) => {
+    const workflow = await findWorkflow(sessionOf(request).userId, request.params.id);
+    if (!workflow) throw new HttpError(404, 'WORKFLOW_NOT_FOUND', 'No such workflow');
+    return workflow;
+  },
+);
+```
+
+### Client
+
+| Add a…    | To write: files, routing, API calls, texts, accessibility, tests | Written by |
+| --------- | ---------------------------------------------------------------- | ---------- |
+| Screen    | TBD (route, layout, typed API client, loading and error states)  | F1         |
+| Component | TBD (shared components, styles, accessibility check)             | F2         |
+| Text      | TBD (translation keys, both languages)                           | F2         |
