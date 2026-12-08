@@ -1,29 +1,31 @@
-/* Design tokens and base styles of the clients: components read colours, type and spacing only from these variables. */
+/* Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables. */
 
 :root {
   color-scheme: light;
 
-  /* Colours. Every text, border and focus pair is checked against WCAG AA by test/theme.test.ts */
-  --color-bg: #f6f7f5;
+  /* Colours: plum on mauve-tinted greys. Each role was picked in OKLCH, so the four tones share one perceived lightness.
+     Every text, border and focus pair is checked against WCAG AA by test/theme.test.ts */
+  --color-bg: #f9f7fb;
   --color-surface: #ffffff;
-  --color-text: #18211d;
-  --color-text-muted: #4b5751;
-  --color-border: #d5dbd7; /* decoration only: never the sole edge of a control */
-  --color-border-strong: #6b7872;
-  --color-primary: #0e5b55;
-  --color-primary-hover: #0a4440;
+  --color-text: #221927;
+  --color-text-muted: #615667;
+  --color-border: #e1dce4; /* decoration only: never the sole edge of a control */
+  --color-border-strong: #867c8b;
+  --color-primary: #772e82;
+  --color-primary-hover: #5e2167;
+  --color-primary-surface: #f8ebfa;
   --color-on-primary: #ffffff;
-  --color-focus: #0e5b55;
-  --color-danger: #b3261e;
-  --color-danger-hover: #8c1c16;
+  --color-focus: #772e82;
+  --color-danger: #b02a2d;
+  --color-danger-hover: #901e21;
   --color-on-danger: #ffffff;
-  --color-danger-surface: #fbeceb;
-  --color-info: #1f4f8f;
-  --color-info-surface: #eaf1f9;
-  --color-success: #1d6a3a;
-  --color-success-surface: #e7f3eb;
-  --color-warning: #7f4d00;
-  --color-warning-surface: #fcf2e0;
+  --color-danger-surface: #ffefed;
+  --color-info: #285e9f;
+  --color-info-surface: #ecf4ff;
+  --color-success: #236e44;
+  --color-success-surface: #e7f9ec;
+  --color-warning: #8a5619;
+  --color-warning-surface: #fef4df;
 
   /* Type: the platform's own face (offline on Android, familiar everywhere), on a 1.25 scale */
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
@@ -44,9 +46,27 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-12: 3rem;
-  --radius: 4px;
+  --radius: 8px; /* controls: buttons, fields */
+  --radius-lg: 12px; /* panels: alerts, error summary */
+  --shadow-sm: 0 1px 2px rgb(34 25 39 / 0.16);
+  --shadow-md: 0 3px 8px rgb(34 25 39 / 0.18);
   --control-height: 2.75rem; /* 44 px: well above the 24 px target of WCAG 2.5.8, comfortable on touch */
   --focus-ring: 3px solid var(--color-focus);
+
+  /* Motion: short feedback on what the person does, and a soft entrance for messages; off under reduced motion */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoots a little: the toggle's knob */
+  --animate-enter: area-enter var(--duration-base) var(--ease-out);
+}
+
+/* Global, so CSS modules reach it through --animate-enter without renaming it */
+@keyframes area-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
 }
 
 *,

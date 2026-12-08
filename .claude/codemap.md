@@ -81,22 +81,22 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/src/shared/ui
 
-- `Alert.module.css` (54): Styles of Alert: a tinted band with a bar and an icon in the tone's colour, so the kind never rests on colour alone.
+- `Alert.module.css` (55): Styles of Alert: a tinted panel with an icon in the tone's colour; the icon's shape and the hidden prefix, not the colour, tell the kind.
 - `Alert.tsx` (63): Message banner of the clients: its kind shown by colour, icon and a word read aloud, announced at once only for errors.
-- `Button.module.css` (70): Styles of Button: one shape for every variant, colours from the theme tokens.
+- `Button.module.css` (86): Styles of Button: one shape for every variant, colours from the theme tokens, a small lift on hover and a press on click.
 - `Button.tsx` (48): Button of the clients: a native button with a visual variant, a type that never submits by accident, and a busy state.
-- `Field.module.css` (49): Styles of Field, TextField and SelectField: label above, hint and error between label and control, a bar marking errors.
+- `Field.module.css` (59): Styles of Field, TextField and SelectField: label above, hint and error between label and control, a bar marking errors.
 - `Field.tsx` (76): Labelled form field of the clients: ties a label, a hint and an error message to one control, so they are read together.
-- `Form.module.css` (41): Styles of Form: fields stacked with even rhythm, and an error summary framed in the danger colour.
+- `Form.module.css` (42): Styles of Form: fields stacked with even rhythm, and an error summary framed in the danger colour.
 - `Form.tsx` (125): Form of the clients: submits without reloading, is busy until the submit settles, then moves focus to the errors it is given.
 - `LanguageSwitcher.tsx` (25): Language picker of the clients: each language listed in its own name and marked with its `lang`, so it is read correctly.
 - `Page.module.css` (22): Styles of Page: one readable column, generous space between sections, a title set tight and heavy.
 - `Page.tsx` (22): Screen frame of the clients: the main landmark, the screen's one h1, and the browser tab title (WCAG 2.4.2).
 - `SelectField.tsx` (64): Select field of the clients: a native select inside a labelled Field, for a choice among a short, known list.
 - `TextField.tsx` (37): Text field of the clients: a native input inside a labelled Field, for names, emails, passwords and URLs.
-- `Toggle.module.css` (65): Styles of Toggle: a track and a knob drawn on the checkbox itself, the knob moving to the right and filling when on.
+- `Toggle.module.css` (80): Styles of Toggle: a track and a knob drawn on the checkbox itself, the knob springing to the right and filling when on.
 - `Toggle.tsx` (49): On/off switch of the clients: a native checkbox exposed as a switch, showing the state its owner holds, not its own.
-- `theme.css` (94): Design tokens and base styles of the clients: components read colours, type and spacing only from these variables.
+- `theme.css` (114): Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables.
 
 ## client/src/web
 
@@ -117,7 +117,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
 - `mount.test.ts` (17): Tests of the shared mount helper: it returns the root element, and fails loudly when the page has none.
 - `setup.ts` (11): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
-- `theme.test.ts` (78): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
+- `theme.test.ts` (79): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
 
 ## client/test/support
 

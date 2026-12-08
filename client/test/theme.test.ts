@@ -44,6 +44,7 @@ const pairs: [foreground: string, background: string, minimum: number][] = [
   ['color-text-muted', 'color-surface', TEXT],
   ['color-primary', 'color-bg', TEXT],
   ['color-primary', 'color-surface', TEXT],
+  ['color-primary', 'color-primary-surface', TEXT],
   ['color-on-primary', 'color-primary', TEXT],
   ['color-on-primary', 'color-primary-hover', TEXT],
   ['color-danger', 'color-bg', TEXT],

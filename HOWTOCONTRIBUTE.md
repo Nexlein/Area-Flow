@@ -157,7 +157,7 @@ Shared components live in `client/src/shared/ui/`, so the Android client can reu
 | `LanguageSwitcher`         | The language picker                                                               | Each language in its own name and `lang`                                                                                          |
 
 1. Extend a component with a prop before adding a new one. A new one starts from a native element (`button`, `input`, `select`, `dialog`): keyboard and screen reader support come with it.
-2. Write `client/src/shared/ui/Name.tsx` and `Name.module.css`. Colours, spacing and type come only from the variables of [`theme.css`](client/src/shared/ui/theme.css); a new colour gets its contrast pair in `client/test/theme.test.ts`.
+2. Write `client/src/shared/ui/Name.tsx` and `Name.module.css`. Colours, spacing, type, shape and motion come only from the variables of [`theme.css`](client/src/shared/ui/theme.css); a new colour gets its contrast pair in `client/test/theme.test.ts`.
 3. Texts the component shows by itself, not passed by the screen, are `ui.*` keys ([Add a text](#add-a-text)).
 4. Test it in `client/test/ui/name.test.tsx`: find elements by role and accessible name, drive them with `userEvent`, keyboard included, and end with `await expectAccessible(container)`.
 5. Show it in the gallery, so reviewers see it.

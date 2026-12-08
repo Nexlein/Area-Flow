@@ -1,4 +1,4 @@
-/* Styles of Alert: a tinted band with a bar and an icon in the tone's colour, so the kind never rests on colour alone. */
+/* Styles of Alert: a tinted panel with an icon in the tone's colour; the icon's shape and the hidden prefix, not the colour, tell the kind. */
 
 .alert {
   display: grid;
@@ -6,10 +6,11 @@
   gap: var(--space-3);
   max-width: var(--measure);
   padding: var(--space-3) var(--space-4);
-  border-left: 4px solid var(--tone);
-  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--tone-surface));
+  border-radius: var(--radius-lg);
   background: var(--tone-surface);
   color: var(--color-text);
+  animation: var(--animate-enter);
 }
 
 .info {
