@@ -73,6 +73,12 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `mount.ts` (7): Finds the element both entry points render into; code under src/shared is used by the web and Android clients alike.
 
+## client/src/shared/i18n
+
+- `en.ts` (44): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (41): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `i18n.tsx` (117): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
+
 ## client/src/web
 
 - `App.tsx` (9): Root component of the web client; the screens of W1 and the builder hang from it.
@@ -81,12 +87,14 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## client/test
 
 - `app.test.tsx` (21): Tests of the two entry points' root components: each renders its own page, with a named main heading.
+- `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
 - `mount.test.ts` (17): Tests of the shared mount helper: it returns the root element, and fails loudly when the page has none.
 - `setup.ts` (11): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
 
 ## client/test/support
 
 - `axe.ts` (22): Automated accessibility check of the client tests: runs axe-core's WCAG 2.2 A and AA rules on rendered markup.
+- `render.tsx` (8): Renders a piece of UI the way the app does: inside the translations provider, so components can read their texts.
 
 ## docs
 
