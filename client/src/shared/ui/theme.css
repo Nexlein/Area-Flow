@@ -1,0 +1,94 @@
+/* Design tokens and base styles of the clients: components read colours, type and spacing only from these variables. */
+
+:root {
+  color-scheme: light;
+
+  /* Colours. Every text, border and focus pair is checked against WCAG AA by test/theme.test.ts */
+  --color-bg: #f6f7f5;
+  --color-surface: #ffffff;
+  --color-text: #18211d;
+  --color-text-muted: #4b5751;
+  --color-border: #d5dbd7; /* decoration only: never the sole edge of a control */
+  --color-border-strong: #6b7872;
+  --color-primary: #0e5b55;
+  --color-primary-hover: #0a4440;
+  --color-on-primary: #ffffff;
+  --color-focus: #0e5b55;
+  --color-danger: #b3261e;
+  --color-danger-hover: #8c1c16;
+  --color-on-danger: #ffffff;
+  --color-danger-surface: #fbeceb;
+  --color-info: #1f4f8f;
+  --color-info-surface: #eaf1f9;
+  --color-success: #1d6a3a;
+  --color-success-surface: #e7f3eb;
+  --color-warning: #7f4d00;
+  --color-warning-surface: #fcf2e0;
+
+  /* Type: the platform's own face (offline on Android, familiar everywhere), on a 1.25 scale */
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --leading: 1.5;
+  --leading-tight: 1.2;
+  --measure: 40rem;
+
+  /* Space and shape */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --radius: 4px;
+  --control-height: 2.75rem; /* 44 px: well above the 24 px target of WCAG 2.5.8, comfortable on touch */
+  --focus-ring: 3px solid var(--color-focus);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: var(--text-base) / var(--leading) var(--font-body);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Keyboard focus is always visible (WCAG 2.4.7); the offset keeps the ring clear of filled buttons */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Read by screen readers, not shown: extra context such as an alert's kind */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
