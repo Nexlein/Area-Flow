@@ -4,7 +4,7 @@ Epitech Tek3 AREA (G-YEP-500): an IFTTT-like automation platform. Server (all bu
 
 ## Current state
 
-Milestone 1 (Plan; dates: [`docs/plan/task-breakdown.md`](docs/plan/task-breakdown.md#timeline)). **Stack accepted** (2026-12-07, #37): Fastify ([ADR 0001](docs/adr/0001-backend-fastify.md)), Solid with Capacitor ([ADR 0002](docs/adr/0002-frontend-solid-capacitor.md)), PostgreSQL ([ADR 0003](docs/adr/0003-persistence-postgresql.md)) with Prisma ([ADR 0004](docs/adr/0004-access-layer-prisma.md)). Server, web and mobile code start from the MVP issues ([`docs/plan/task-breakdown.md`](docs/plan/task-breakdown.md)).
+Milestone 1 (Plan; dates: [`docs/plan/task-breakdown.md`](docs/plan/task-breakdown.md#timeline)). **Stack accepted** (2026-12-07, #37): Fastify ([ADR 0001](docs/adr/0001-backend-fastify.md)), Solid with Capacitor ([ADR 0002](docs/adr/0002-frontend-solid-capacitor.md)), PostgreSQL ([ADR 0003](docs/adr/0003-persistence-postgresql.md)) with Prisma ([ADR 0004](docs/adr/0004-access-layer-prisma.md)). MVP in three phases ([`docs/plan/task-breakdown.md`](docs/plan/task-breakdown.md#mvp-roadmap)): architecture (two members on the client, two on the server), then one full-stack slice per member (accounts, Services, workflows, runs and hooks), then release. MVP scope: local login and the web client; OIDC and mobile screens come at the Final.
 
 ## Read when needed
 

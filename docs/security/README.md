@@ -4,5 +4,7 @@ One evidence note per selected SEC feature, from [`0000-template.md`](0000-templ
 
 The reasoning expected: attack scenario, observation, protection, verification. Not a checklist claiming that protections exist.
 
+Dependency vulnerabilities we cannot fix by updating are justified in [`dependency-findings.md`](dependency-findings.md).
+
 | Feature | Claim | Note | Last verified |
 | ------- | ----- | ---- | ------------- |
