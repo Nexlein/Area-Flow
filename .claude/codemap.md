@@ -9,9 +9,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `.gitattributes` (14): LF everywhere, also on Windows checkouts: hooks and scripts break with CRLF.
 - `.gitignore` (91): Files git never tracks: secrets, dependencies, build output, local settings.
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
-- `.prettierignore` (5): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
+- `.prettierignore` (7): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (143): How to contribute
+- `HOWTOCONTRIBUTE.md` (171): How to contribute
 - `README.md` (83): Area-Flow
 - `compose.yaml` (46): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
@@ -105,7 +105,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## docs/architecture
 
 - `README.md` (42): Architecture
-- `auth.md` (38): Authentication and delegated access
+- `auth.md` (61): Authentication and delegated access
 - `hooks.md` (19): Hooks
 - `persistence-model.md` (31): Persistence model and data structures
 - `service-discovery.md` (13): Service discovery (`about.json`)
@@ -181,15 +181,30 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `Dockerfile` (15): Server image, built from the repository root (the workspaces share its lockfile).
 - `eslint.config.ts` (21): ESLint configuration of the server, with type-aware rules.
-- Also: `package.json`, `tsconfig.json`
+- Also: `openapi.json`, `package.json`, `tsconfig.json`
+
+## server/scripts
+
+- `openapi.ts` (13): Writes server/openapi.json from the route schemas: npm run openapi -w server.
 
 ## server/src
 
-- `app.ts` (24): Builds the Fastify application without listening, so tests can use inject().
+- `app.ts` (29): Builds the Fastify application without listening, so tests can use inject().
 - `config.ts` (39): Reads and validates the server's settings from the environment.
 - `server.ts` (27): Server entry point: loads the configuration and serves the HTTP API.
 
+## server/src/api
+
+- `auth.ts` (62): Bearer session guard: every route is protected unless it sets `config: { public: true }`.
+- `errors.ts` (107): The one error shape every endpoint answers with, and the handler that produces it.
+- `health.ts` (21): Liveness probe for Docker Compose: public, no dependency checked.
+- `me.ts` (24): Example endpoint to copy: the caller's session.
+- `openapi.ts` (46): Generates the OpenAPI description from the route schemas and serves it with a browsable UI.
+
 ## server/test
 
-- `app.test.ts` (23): Tests of the HTTP routes.
+- `app.test.ts` (25): Tests of the public routes and the not-found answer.
+- `auth.test.ts` (65): Tests of the bearer session guard.
 - `config.test.ts` (50): Tests of the environment configuration.
+- `errors.test.ts` (104): Tests that every failure answers in the one error shape.
+- `openapi.test.ts` (52): Tests that the committed OpenAPI description matches the routes, and that it is served.

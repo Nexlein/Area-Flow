@@ -24,12 +24,12 @@ flowchart LR
 
 The OpenAPI description is the contract between client and server members.
 
-| Question                                                  | Answer                                                                                                                |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Written first (contract-first) or generated from the code | Generated from the route schemas, which also validate requests ([ADR 0001](../adr/0001-backend-fastify.md), proposed) |
-| Served at, with its browsable interface                   |                                                                                                                       |
-| Test that fails when code and description disagree        |                                                                                                                       |
-| Error format shared by every endpoint                     |                                                                                                                       |
+| Question                                                  | Answer                                                                                                                                                                                                                                                             |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Written first (contract-first) or generated from the code | Generated from the route schemas, which also validate requests ([ADR 0001](../adr/0001-backend-fastify.md), proposed)                                                                                                                                              |
+| Served at, with its browsable interface                   | `/docs` (UI) and `/docs/json`, public; committed as [`server/openapi.json`](../../server/openapi.json) for client generation                                                                                                                                       |
+| Test that fails when code and description disagree        | `server/test/openapi.test.ts`: the committed file equals the generated one; every operation documents a success, 500, and 401 when protected. Responses are serialized by the same schemas, and an `HttpError` whose status the route does not declare answers 500 |
+| Error format shared by every endpoint                     | `ApiError` `{ code, message, fields? }` ([`errors.ts`](../../server/src/api/errors.ts)): clients translate `code`; `fields` maps a field path to the rule it broke                                                                                                 |
 
 ## Documents
 
