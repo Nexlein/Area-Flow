@@ -5,13 +5,13 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## (root)
 
-- `.dockerignore` (8): Files kept out of Docker builds.
+- `.dockerignore` (12): Files kept out of Docker builds.
 - `.gitattributes` (14): LF everywhere, also on Windows checkouts: hooks and scripts break with CRLF.
 - `.gitignore` (91): Files git never tracks: secrets, dependencies, build output, local settings.
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
 - `.prettierignore` (5): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (121): How to contribute
+- `HOWTOCONTRIBUTE.md` (143): How to contribute
 - `README.md` (83): Area-Flow
 - `compose.yaml` (46): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
@@ -51,6 +51,38 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - Also: `extensions.json`, `settings.json`
 
+## client
+
+- `Dockerfile.android` (51): Debug APK of the Android client, built with no local JDK or SDK: `npm run apk -w client` writes it to client/build/apk.
+- `capacitor.config.ts` (10): Capacitor configuration: the Android app wraps the mobile build (dist/mobile), never the web one.
+- `eslint.config.ts` (18): ESLint configuration of the client: the server's type-aware rules, plus Solid's reactivity rules.
+- `index.html` (13): Web entry point: the page Vite builds into dist/web, where the workflow builder will live.
+- `vite.config.ts` (21): Vite and Vitest configuration: the default mode builds the web entry, `--mode mobile` the Android one.
+- Also: `package.json`, `tsconfig.json`
+
+## client/mobile
+
+- `index.html` (13): Android entry point: the page Vite builds into dist/mobile, which Capacitor wraps in the APK (never the builder).
+
+## client/src/mobile
+
+- `App.tsx` (9): Root component of the Android client; the server address setting and the workflow list (M1, M2) hang from it.
+- `main.tsx` (6): Starts the Android client: mounts its root component into the page the WebView loads.
+
+## client/src/shared
+
+- `mount.ts` (7): Finds the element both entry points render into; code under src/shared is used by the web and Android clients alike.
+
+## client/src/web
+
+- `App.tsx` (9): Root component of the web client; the screens of W1 and the builder hang from it.
+- `main.tsx` (6): Starts the web client: mounts its root component into the page.
+
+## client/test
+
+- `app.test.tsx` (21): Tests of the two entry points' root components: each renders its own page, with a named main heading.
+- `mount.test.ts` (17): Tests of the shared mount helper: it returns the root element, and fails loudly when the page has none.
+
 ## docs
 
 - `README.md` (29): Documentation
@@ -89,13 +121,13 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/plan
 
-- `README.md` (55): Plan
+- `README.md` (57): Plan
 - `architecture-questions.md` (10): Architecture questions
 - `features-overview.md` (88): Working overview of the 24 additional features, one line each by domain, to prepare the selection in features-selection.md.
-- `features-selection.md` (93): Additional features selection
+- `features-selection.md` (86): Additional features selection
 - `management.md` (31): Project management: method and tools
 - `scores.md` (83): Each member's own scores of the four technology matrices, filled alone before comparing, and the gaps the team discussed.
-- `task-breakdown.md` (223): Task breakdown
+- `task-breakdown.md` (216): Task breakdown
 - `tech-backend-languages.md` (48): Technology selection: back-end language (Go, Rust, C++)
 - `tech-backend.md` (122): Technology selection: back-end
 - `tech-frontend.md` (95): Technology selection: front-end
@@ -125,7 +157,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## docs/security
 
 - `0000-template.md` (38): SEC-XXX: Template
-- `README.md` (8): Security evidence
+- `README.md` (10): Security evidence
+- `dependency-findings.md` (10): Accepted dependency findings
 
 ## docs/subject
 

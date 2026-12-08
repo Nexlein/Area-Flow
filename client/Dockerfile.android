@@ -1,0 +1,51 @@
+# Debug APK of the Android client, built with no local JDK or SDK: `npm run apk -w client` writes it to client/build/apk.
+# Built from the repository root (the workspaces share its lockfile). Compose builds it the same way (T3).
+# JDK 21 and Android SDK 36: what Capacitor 8 requires and defaults to (ADR 0002).
+
+# Only its JDK is used, copied below: pinned by tag, so no unversioned download as in the spike's image.
+FROM eclipse-temurin:21.0.13.1_2-jdk-noble AS jdk
+
+FROM node:26.13-trixie AS build
+ENV JAVA_HOME=/opt/java/openjdk \
+    ANDROID_HOME=/opt/android-sdk
+ENV PATH=$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
+COPY --from=jdk /opt/java/openjdk /opt/java/openjdk
+
+# The SDK comes before the sources, so editing the app does not download it again. Build-tools 35 and platform-tools
+# are what Capacitor 8's Android Gradle plugin asks for: installed here, Gradle downloads no SDK package itself.
+# The checksum is our own sha256 of the archive whose sha1 Google publishes in repository2-3.xml.
+# Held at 15859902: from 16111833 on, sdkmanager is a shim that downloads an unpinned "Android CLI" at build time,
+# which the checksum would no longer cover. Check bin/sdkmanager before raising it.
+ARG CMDLINE_TOOLS=15859902
+ARG CMDLINE_TOOLS_SHA256=4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends unzip \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -fsSL -o /tmp/tools.zip "https://dl.google.com/android/repository/commandlinetools-linux-${CMDLINE_TOOLS}_latest.zip" \
+    && echo "${CMDLINE_TOOLS_SHA256}  /tmp/tools.zip" | sha256sum -c - \
+    && mkdir -p "$ANDROID_HOME/cmdline-tools" \
+    && unzip -q /tmp/tools.zip -d "$ANDROID_HOME/cmdline-tools" \
+    && mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest" \
+    && rm /tmp/tools.zip \
+    && yes | sdkmanager --licenses >/dev/null \
+    && sdkmanager "platforms;android-36" "build-tools;35.0.0" "platform-tools"
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY client/package.json client/
+# --ignore-scripts: the root prepare script needs git
+RUN npm ci --workspace client --ignore-scripts --no-fund --no-audit
+
+COPY client client
+WORKDIR /app/client
+# The android/ project is generated here, never committed: the repository stays TypeScript only.
+# The Gradle cache survives between builds on the same machine, so only the first build downloads Gradle.
+RUN --mount=type=cache,target=/root/.gradle \
+    npm run -s build:mobile \
+    && npx cap add android \
+    && cd android \
+    && ./gradlew assembleDebug --no-daemon
+
+# Only the APK leaves the build: `docker build --output` copies this stage's files to the host.
+FROM scratch AS apk
+COPY --from=build /app/client/android/app/build/outputs/apk/debug/app-debug.apk /area-flow-debug.apk

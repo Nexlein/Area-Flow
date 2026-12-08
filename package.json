@@ -8,7 +8,8 @@
     "node": ">=26"
   },
   "workspaces": [
-    "server"
+    "server",
+    "client"
   ],
   "scripts": {
     "prepare": "git config core.hooksPath .husky || exit 0",

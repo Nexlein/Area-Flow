@@ -9,13 +9,23 @@ Needs Git, Node.js 26 and Docker Compose v2. [mise](https://mise.jdx.dev) instal
 ```bash
 git clone git@github.com:Nexlein/Area-Flow.git && cd Area-Flow
 mise install   # optional
-npm install    # repo tooling and the server workspace; points git at the hooks in .husky/
+npm install    # repo tooling and the workspaces; points git at the hooks in .husky/
 docker compose up --build   # server on http://localhost:8080, PostgreSQL, Mailpit inbox on http://localhost:8025
 ```
 
-| Workspace | Folder    | Commands (from the root)                                                                          |
-| --------- | --------- | ------------------------------------------------------------------------------------------------- |
-| Server    | `server/` | `npm start -w server` (needs `DATABASE_URL`) · `npm run check -w server` (lint, typecheck, tests) |
+| Workspace | Folder    | Commands (from the root)                                                                                                                                                                          |
+| --------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Server    | `server/` | `npm start -w server` (needs `DATABASE_URL`) · `npm run check -w server` (lint, typecheck, tests)                                                                                                 |
+| Client    | `client/` | `npm run dev -w client` (web, http://localhost:5173) · `npm run dev:mobile -w client` · `npm run check -w client` (lint, typecheck, tests, build) · `npm run apk -w client` (debug APK in Docker) |
+
+The client is one Solid codebase with two entry points ([ADR 0002](docs/adr/0002-frontend-solid-capacitor.md)): code in `src/shared/` serves both, `src/web/` and `src/mobile/` only their own app. The Android project is generated inside the Docker build by `cap add android` and never committed, so the repository stays TypeScript only; the APK lands in `client/build/apk/` and needs no local JDK or Android SDK.
+
+```mermaid
+flowchart LR
+  SH[src/shared] --> WEB[src/web<br/>index.html] -->|vite build| DW[dist/web<br/>served page]
+  SH --> MOB[src/mobile<br/>mobile/index.html] -->|vite build --mode mobile| DM[dist/mobile]
+  DM -->|Docker: cap add android, Gradle| APK[build/apk<br/>area-flow-debug.apk]
+```
 
 The server reads `PORT` (default 8080) and `DATABASE_URL` (required, `postgres://`) from the environment and refuses to start without a valid value. Docker Compose sets both.
 
@@ -52,14 +62,14 @@ flowchart LR
 | `pre-commit`                        | each commit                                  | Secret scan (gitleaks with `.gitleaks.toml`, `.env` blocked), Prettier on staged files, code map                                                                                      |
 | `commit-msg`                        | each commit                                  | Conventional Commits check                                                                                                                                                            |
 | `pre-push`                          | each push                                    | `npm run check`                                                                                                                                                                       |
-| `npm run check`                     | pre-push, CI                                 | Formatting of tracked files, typecheck, tests, then each workspace's `check` (server: ESLint, typecheck, tests)                                                                       |
+| `npm run check`                     | pre-push, CI                                 | Formatting of tracked files, typecheck, tests, then each workspace's `check` (ESLint, typecheck, tests; the client also builds)                                                       |
 | `npm run format`                    | by hand                                      | Prettier on tracked files (untracked ones are left alone)                                                                                                                             |
 | `npm run codemap`                   | pre-commit, by hand                          | Regenerates `.claude/codemap.md` from the git index                                                                                                                                   |
 | `npm test`                          | `check`                                      | Tests of the repo scripts, the secret scan and the `commit-msg` hook (`node --test`, TypeScript run by Node)                                                                          |
 | CI (`ci.yml`)                       | each PR, push to `main`                      | PR title and commit messages, PR into `main` only from `dev` or Dependabot, gitleaks over the full history, actionlint, shellcheck on the hooks, `npm run check`, code map up to date |
 | Project board (`project-board.yml`) | issue and PR events, push to `dev` or `main` | Moves the issue's card on the board (flow in section 2); closes the issue when it reaches `main`                                                                                      |
 
-Repo tooling and the server are TypeScript only, run by Node 26 without a build. Each app is an npm workspace with its own `check` script, which the root `check` runs; web and mobile join as they are created.
+Repo tooling and the server are TypeScript only, run by Node 26 without a build; the client is built by Vite and tested with Vitest, which reuse the same Solid transform. Each app is an npm workspace with its own `check` script, which the root `check` runs, so CI checks the client's lint, typecheck, tests and both builds on every pull request. The APK's Gradle build is not in CI: it runs with `npm run apk -w client`, and in Docker Compose once the Final adds it ([backlog](docs/plan/task-breakdown.md#final-backlog)).
 
 On GitHub's side (repository settings): secret scanning with push protection, Dependabot alerts and security updates, CodeQL code scanning (default setup: TypeScript and workflows), actions required to be pinned by commit SHA, and private vulnerability reporting. The board token `PROJECT_TOKEN` (classic, scope `project` only) is a secret of the `project-board` environment, which only deploys from `main` and `dev`.
 
@@ -111,11 +121,23 @@ To replace the key:
 
 ## 6. Extending the product
 
-Written once the engine exists, reproducible as is: if ENG-EXT is selected, a trivial node type is added from it during the defense.
+Each guide is written by the architecture task that builds the part ([task breakdown](docs/plan/task-breakdown.md#mvp-roadmap)), then followed by every slice. Reproducible as is: for ENG-EXT, a trivial node type is added from it during the defense.
 
-| Add a…             | To write: files, interface, registration, published keys, tests    |
-| ------------------ | ------------------------------------------------------------------ |
-| Service            | TBD (including its OAuth2 subscription and its `about.json` entry) |
-| Action             | TBD (including how its hook detects and identifies occurrences)    |
-| REAction           | TBD (including parameters, side effects, retries)                  |
-| Workflow node type | TBD (validation and execution; what must not change in the engine) |
+### Server
+
+| Add a…             | To write: files, interface, registration, published keys, tests      | Written by |
+| ------------------ | -------------------------------------------------------------------- | ---------- |
+| Endpoint           | TBD (domain folder, route schema, OpenAPI, error format, auth guard) | B2         |
+| Table or column    | TBD (Prisma schema, migration, test database)                        | B1         |
+| Service            | TBD (including its OAuth2 subscription and its `about.json` entry)   | B4         |
+| Action             | TBD (including how its hook detects and identifies occurrences)      | B4         |
+| REAction           | TBD (including parameters, side effects, retries)                    | B4         |
+| Workflow node type | TBD (validation and execution; what must not change in the engine)   | B3         |
+
+### Client
+
+| Add a…    | To write: files, routing, API calls, texts, accessibility, tests | Written by |
+| --------- | ---------------------------------------------------------------- | ---------- |
+| Screen    | TBD (route, layout, typed API client, loading and error states)  | F1         |
+| Component | TBD (shared components, styles, accessibility check)             | F2         |
+| Text      | TBD (translation keys, both languages)                           | F2         |
