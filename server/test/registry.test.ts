@@ -147,6 +147,37 @@ test('an origin that is not https://host stops startup', () => {
   }
 });
 
+const oauth2 = {
+  kind: 'oauth2',
+  authorizeUrl: 'https://provider.example.com/oauth/authorize',
+  tokenUrl: 'https://provider.example.com/oauth/token',
+  scopes: ['repo', 'read:user'],
+} as const;
+
+test('an OAuth2 Service with HTTPS endpoints and valid scopes starts', () => {
+  const registry = createRegistry([
+    { ...testService, auth: { ...oauth2, revokeUrl: 'https://provider.example.com/revoke' } },
+  ]);
+  assert.equal(registry.services()[0]?.auth.kind, 'oauth2');
+});
+
+test('an OAuth2 endpoint that is not https:// stops startup: the code and the secret travel there', () => {
+  for (const field of ['authorizeUrl', 'tokenUrl', 'revokeUrl'] as const) {
+    for (const url of ['http://provider.example.com/token', 'provider.example.com/token']) {
+      rejected(
+        { ...testService, auth: { ...oauth2, [field]: url } },
+        new RegExp(`${field} must be an https:// URL`),
+      );
+    }
+  }
+});
+
+test('a scope that cannot travel in the space-separated scope list stops startup', () => {
+  for (const scope of ['', 'two words', 'quote"d']) {
+    rejected({ ...testService, auth: { ...oauth2, scopes: [scope] } }, /is not a valid scope/);
+  }
+});
+
 test('wrong choices or default stop startup', () => {
   rejected(withUnit({ default: 5 }), /default is not a string/);
   rejected(withUnit({ default: 'days' }), /default is not one of its choices/);

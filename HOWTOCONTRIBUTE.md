@@ -10,6 +10,7 @@ Needs Git, Node.js 26 and Docker Compose v2. [mise](https://mise.jdx.dev) instal
 git clone git@github.com:Nexlein/Area-Flow.git && cd Area-Flow
 mise install   # optional
 npm install    # repo tooling and the workspaces; points git at the hooks in .husky/
+echo "TOKEN_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> .env   # once: the key of the Service tokens, never committed
 docker compose up --build   # server on http://localhost:8080, PostgreSQL, Mailpit inbox on http://localhost:8025
 ```
 
@@ -27,7 +28,7 @@ flowchart LR
   DM -->|Docker: cap add android, Gradle| APK[build/apk<br/>area-flow-debug.apk]
 ```
 
-The server reads `PORT` (default 8080) and `DATABASE_URL` (required, `postgres://`) from the environment and refuses to start without a valid value. Docker Compose sets both.
+The server reads its settings from the environment and refuses to start without a valid value: `PORT` (default 8080), `DATABASE_URL`, `SMTP_URL`, `WEB_URL` (the web client, where OAuth2 providers send the user back), `TOKEN_ENCRYPTION_KEY`, and `OAUTH_<SERVICE>_CLIENT_ID` and `_CLIENT_SECRET` for each OAuth2 Service ([`config.ts`](server/src/config.ts)). Docker Compose sets them; the key comes from `.env`, and so do the OAuth2 apps, each listed in the server's `environment` in `compose.yaml` as `OAUTH_<SERVICE>_CLIENT_ID: ${OAUTH_<SERVICE>_CLIENT_ID:-}`: without one, the server stops at startup and names it, and the other containers still start.
 
 In a new git worktree, run `npm ci` once: the hooks already run there, but `pre-commit` stops until the dependencies exist.
 
@@ -129,7 +130,7 @@ Each guide is written by the architecture task that builds the part ([task break
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | Endpoint           | [Server: add an endpoint](#server-add-an-endpoint)                                                                                                                                     | B2         |
 | Table or column    | [Server: add a table or column](#server-add-a-table-or-column); test database: TBD                                                                                                     | B1         |
-| Service            | [Server: add a workflow node type](#server-add-a-workflow-node-type), steps 1 and 5; OAuth2 settings: TBD (S1)                                                                         | B3         |
+| Service            | [Server: add a workflow node type](#server-add-a-workflow-node-type), steps 1 and 5; OAuth2 settings: [auth: Service accounts](docs/architecture/auth.md#service-accounts)             | B3         |
 | Action             | [Server: add a workflow node type](#server-add-a-workflow-node-type), `defineAction`; polled every 60 s with its cursor, 30 s deadline ([hooks](docs/architecture/hooks.md#decisions)) | B3, B4     |
 | REAction           | [Server: add a workflow node type](#server-add-a-workflow-node-type), `defineReaction`; retries: TBD (ENG-RETRY)                                                                       | B3, B4     |
 | Workflow node type | [Server: add a workflow node type](#server-add-a-workflow-node-type)                                                                                                                   | B3         |
@@ -261,7 +262,7 @@ The commit touches only `server/src/services/<service>/`, its tests and, for a n
        en: 'Push notifications to your phone',
        fr: 'Notifications sur votre téléphone',
      },
-     auth: { kind: 'none' }, // { kind: 'oauth2' } for a Service the user connects (S1)
+     auth: { kind: 'none' }, // { kind: 'oauth2', ... } for a Service the user connects (docs/architecture/auth.md)
      origins: ['https://ntfy.sh'], // the only hosts ctx.fetch reaches
      actions: [],
      reactions: [sendNotification],

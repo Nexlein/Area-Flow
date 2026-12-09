@@ -13,6 +13,9 @@ services:
       SMTP_URL: smtp://mailpit:1025
       # Vite's dev server until the web client has its Compose service
       WEB_URL: ${WEB_URL:-http://localhost:5173}
+      # From .env, never a default here: the key of the Service tokens stays out of the repository. Without it the
+      # server stops at startup and says how to generate one (docs/security/SEC-CRYPTO.md)
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:-}
     ports:
       - '8080:8080'
     depends_on:

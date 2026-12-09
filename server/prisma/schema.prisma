@@ -23,6 +23,7 @@ model User {
 
   confirmations EmailConfirmation[]
   sessions      Session[]
+  oauthStates   OAuthState[]
   subscriptions Subscription[]
   workflows     Workflow[]
 }
@@ -34,7 +35,7 @@ model EmailConfirmation {
   userId       String   @db.Uuid
   passwordHash String
   expiresAt    DateTime
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
@@ -46,6 +47,19 @@ model Session {
   createdAt DateTime @default(now())
   expiresAt DateTime
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// A connection to an OAuth2 Service in progress: the `state` the provider sends back, as SHA-256, and the PKCE
+/// verifier. Single use, 10 minutes (docs/architecture/auth.md).
+model OAuthState {
+  stateHash    String   @id
+  userId       String   @db.Uuid
+  serviceId    String
+  codeVerifier String
+  expiresAt    DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }

@@ -5,8 +5,16 @@ export interface Config {
   databaseUrl: string;
   /** Where the server's own emails go: smtp://mailpit:1025 in Docker Compose. */
   smtpUrl: string;
-  /** The web client's address, for the links in emails. */
+  /** The web client's address, for the links in emails and the page an OAuth2 provider sends the user back to. */
   webUrl: string;
+  /** The AES-256-GCM key of the Service tokens at rest; outside the repository and the database (SEC-CRYPTO). */
+  tokenKey: Buffer;
+}
+
+/** An app registered with an OAuth2 provider; its secret never leaves the server. */
+export interface OAuthClient {
+  clientId: string;
+  clientSecret: string;
 }
 
 /** Names the variable, never its value: it may hold a password. */
@@ -25,7 +33,25 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     databaseUrl: readUrl('DATABASE_URL', env.DATABASE_URL, ['postgres:', 'postgresql:']),
     smtpUrl: readUrl('SMTP_URL', env.SMTP_URL, ['smtp:', 'smtps:']),
     webUrl: readUrl('WEB_URL', env.WEB_URL, ['http:', 'https:']),
+    tokenKey: readKey('TOKEN_ENCRYPTION_KEY', env.TOKEN_ENCRYPTION_KEY),
   };
+}
+
+/** The app of each OAuth2 Service, from `OAUTH_<SERVICE ID>_CLIENT_ID` and `OAUTH_<SERVICE ID>_CLIENT_SECRET`. */
+export function loadOAuthClients(
+  serviceIds: readonly string[],
+  env: NodeJS.ProcessEnv = process.env,
+): ReadonlyMap<string, OAuthClient> {
+  return new Map(
+    serviceIds.map((id) => {
+      const prefix = `OAUTH_${id.toUpperCase()}_`;
+      const clientId = env[`${prefix}CLIENT_ID`];
+      const clientSecret = env[`${prefix}CLIENT_SECRET`];
+      if (!clientId) throw new ConfigError(`${prefix}CLIENT_ID is required`);
+      if (!clientSecret) throw new ConfigError(`${prefix}CLIENT_SECRET is required`);
+      return [id, { clientId, clientSecret }];
+    }),
+  );
 }
 
 function readPort(raw: string | undefined): number {
@@ -35,6 +61,17 @@ function readPort(raw: string | undefined): number {
     throw new ConfigError('PORT must be an integer from 1 to 65535');
   }
   return port;
+}
+
+const KEY_HINT = 'generate one with: openssl rand -base64 32';
+
+function readKey(name: string, raw: string | undefined): Buffer {
+  if (raw === undefined || raw === '') throw new ConfigError(`${name} is required; ${KEY_HINT}`);
+  // Strict: Buffer.from skips characters that are not base64, so a typo could still decode to 32 bytes
+  if (!/^[A-Za-z0-9+/]{43}=$/.test(raw)) {
+    throw new ConfigError(`${name} must be 32 bytes in base64; ${KEY_HINT}`);
+  }
+  return Buffer.from(raw, 'base64');
 }
 
 function readUrl(name: string, raw: string | undefined, protocols: string[]): string {

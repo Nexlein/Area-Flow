@@ -13,7 +13,9 @@ export interface RunFailure {
     | 'node_failed'
     | 'node_timeout'
     | 'invalid_output'
-    | 'interrupted';
+    | 'interrupted'
+    /** The owner's account on the node's OAuth2 Service is missing or its token refused: they connect it again. */
+    | 'not_connected';
   /** Where the run stopped: `trigger`, a `node_<n>`, or `condition` when its value was missing. */
   node: string;
   message: string;
