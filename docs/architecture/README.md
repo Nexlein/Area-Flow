@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** to design once the stack is chosen ([`../plan/`](../plan/README.md)); first version due at the MVP. Applies to every file of this folder.
+**Status:** stack accepted ([`../adr/`](../adr/README.md)); first version due at the MVP. Applies to every file of this folder.
 
 ## Components
 
@@ -19,6 +19,69 @@ flowchart LR
   S <-->|Actions, REActions| X[Third-party Services]
   S -->|OIDC login| I[Identity provider]
 ```
+
+## Server internals
+
+How the server is split, so each slice knows where its code goes and four people add Services without touching the engine. Why: [ADR 0005](../adr/0005-workflow-engine-node-contract.md) (proposed). Workflow format and rules: [`workflow-model.md`](workflow-model.md).
+
+| Rule                                    | In practice                                                                                                                                                                       | Checked by                                                                 |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Only the entry point knows the Services | `server.ts` imports the list of Services and builds the registry before listening; the routes and the engine receive it as a parameter (from B4); no other file imports a Service | ESLint `no-restricted-imports`, tested by `server/test/boundaries.test.ts` |
+| A Service stays in its folder           | A flat folder; it imports its own files, `engine/contract.ts` and packages, but not another Service, the server's files, a database client (`pg`, `@prisma/*`) or `process.env`   | Same lint rules and test                                                   |
+| Pure core, effects at the edges         | Checks at save, `{{ }}` substitution and the condition are plain functions: no database, no HTTP                                                                                  | Unit tests without a database                                              |
+| A node never sees a token               | It calls its Service through `ctx.fetch`, which reaches only the Service's declared origins and adds the owner's credentials there                                                | The contract has no token field                                            |
+
+```mermaid
+flowchart TB
+  E[server.ts<br/>entry point] --> IDX[services/index.ts<br/>the list of Services]
+  IDX --> SV[services/&lt;id&gt;/<br/>one folder per Service]
+  E -->|passes the Registry| D[api/<br/>routes: workflows, runs, about.json]
+  E -->|passes the Registry| ENG[engine/<br/>save checks, executor, hook runner]
+  D --> ENG
+  SV --> C[engine/contract.ts]
+  ENG --> C
+```
+
+| Folder or file       | Holds                                                                                                    | Task, issue               |
+| -------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `engine/contract.ts` | What a Service, an Action and a REAction declare and receive                                             | B3, #105                  |
+| `engine/registry.ts` | Checks the declarations at startup; the one catalogue everyone reads                                     | B3, #105                  |
+| `engine/format.ts`   | The workflow document as a TypeBox schema, and the key path parser                                       | B3, #105                  |
+| `engine/` (to come)  | Substitution and condition; executor; hook runner; save checks                                           | B4 #108, H1 #114, W1 #113 |
+| `services/index.ts`  | The list of Services: an import and an entry each                                                        | B3, #105                  |
+| `services/<id>/`     | One Service: its declaration, Actions and REActions                                                      | H1 #114, S2 #116          |
+| `api/`               | Routes, one file per domain; pattern: [add an endpoint](../../HOWTOCONTRIBUTE.md#server-add-an-endpoint) | B2, #107                  |
+
+### Life of an event
+
+How the hook runner and the executor are planned to use the contract. The hooks ADR of B4 (#108) decides detection and scheduling.
+
+```mermaid
+sequenceDiagram
+  participant H as Hook runner
+  participant T as Action (poll)
+  participant DB as PostgreSQL
+  participant X as Executor
+  participant R as REAction (run)
+  H->>T: poll(params, cursor)
+  T-->>H: new events, next cursor
+  H->>DB: one transaction: event id (unique), run "pending", cursor
+  X->>DB: take a pending run and its copy of the workflow
+  loop each step
+    X->>R: run(ctx, substituted params)
+    R-->>X: outputs
+    X->>DB: step status and outputs
+  end
+  X->>DB: run finished, never changed again
+```
+
+| The server stops…     | Afterwards                                                                                           |
+| --------------------- | ---------------------------------------------------------------------------------------------------- |
+| during a poll         | Nothing was stored: the next poll returns the same events                                            |
+| after the transaction | The run is pending in the database; the executor takes it after the restart                          |
+| during a step         | The step is retried (ENG-RETRY) with the same idempotency key, so the Service can refuse a duplicate |
+
+The database's unique key on (workflow, event id) decides whether an event is new, so the same event never starts two runs, even with two server processes. First poll, reset on edit, missing values: [`workflow-model.md`](workflow-model.md#our-decisions).
 
 ## API contract
 

@@ -125,14 +125,14 @@ Each guide is written by the architecture task that builds the part ([task break
 
 ### Server
 
-| Add a…             | To write: files, interface, registration, published keys, tests    | Written by |
-| ------------------ | ------------------------------------------------------------------ | ---------- |
-| Endpoint           | [Server: add an endpoint](#server-add-an-endpoint)                 | B2         |
-| Table or column    | TBD (Prisma schema, migration, test database)                      | B1         |
-| Service            | TBD (including its OAuth2 subscription and its `about.json` entry) | B4         |
-| Action             | TBD (including how its hook detects and identifies occurrences)    | B4         |
-| REAction           | TBD (including parameters, side effects, retries)                  | B4         |
-| Workflow node type | TBD (validation and execution; what must not change in the engine) | B3         |
+| Add a…             | To write: files, interface, registration, published keys, tests                                                      | Written by |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Endpoint           | [Server: add an endpoint](#server-add-an-endpoint)                                                                   | B2         |
+| Table or column    | TBD (Prisma schema, migration, test database)                                                                        | B1         |
+| Service            | [Server: add a workflow node type](#server-add-a-workflow-node-type), steps 1 and 5; OAuth2 settings: TBD (S1)       | B3         |
+| Action             | [Server: add a workflow node type](#server-add-a-workflow-node-type), `kind: 'trigger'`; how hooks poll it: TBD (B4) | B3, B4     |
+| REAction           | [Server: add a workflow node type](#server-add-a-workflow-node-type), `kind: 'reaction'`; retries: TBD (ENG-RETRY)   | B3, B4     |
+| Workflow node type | [Server: add a workflow node type](#server-add-a-workflow-node-type)                                                 | B3         |
 
 #### Server: add an endpoint
 
@@ -161,6 +161,101 @@ app.get(
   },
 );
 ```
+
+#### Server: add a workflow node type
+
+A node type is an Action (`kind: 'trigger'`) or a REAction (`kind: 'reaction'`), declared by its Service. The contract: [`server/src/engine/contract.ts`](server/src/engine/contract.ts); the rules it follows: [`workflow-model.md`](docs/architecture/workflow-model.md#node-types); why it looks like this: [ADR 0005](docs/adr/0005-workflow-engine-node-contract.md).
+
+The commit touches only `server/src/services/<service>/`, its tests and, for a new Service, `server/src/services/index.ts`. Nothing under `server/src/engine/` changes: if it seems to need to, ask the engine owner first. The example is ntfy, push notifications with no account, so it runs with no OAuth2 setup.
+
+1. Create the folder `server/src/services/<service>/`. A Service is a folder of files, with no subfolder; a test checks it.
+2. Create `server/src/services/<service>/<name>.ts`, starting with a comment saying what it does:
+
+   ```ts
+   // REAction that sends a push notification to an ntfy topic.
+   import type { ReactionType } from '../../engine/contract.ts';
+
+   export const sendNotification: ReactionType = {
+     kind: 'reaction',
+     name: 'send_notification', // node type id: ntfy.send_notification
+     label: { en: 'Send a notification', fr: 'Envoyer une notification' },
+     description: {
+       en: 'Push a message to the phones subscribed to a topic',
+       fr: 'Envoie un message aux téléphones abonnés à un sujet',
+     },
+     params: {
+       topic: {
+         type: 'string',
+         required: true,
+         label: { en: 'Topic', fr: 'Sujet' },
+         description: { en: 'Letters, digits, - and _', fr: 'Lettres, chiffres, - et _' },
+       },
+       message: {
+         type: 'string',
+         required: true,
+         label: { en: 'Message', fr: 'Message' },
+         description: { en: 'Text of the notification', fr: 'Texte de la notification' },
+       },
+     },
+     outputs: {
+       message_id: {
+         type: 'string',
+         label: { en: 'Notification id', fr: 'Identifiant de la notification' },
+       },
+     },
+     // Checked at save when the topic is a constant; the code goes to the client, which translates it
+     validate: (params) =>
+       typeof params.topic === 'string' && !/^[-\w]{1,64}$/.test(params.topic)
+         ? [{ param: 'topic', code: 'invalid_topic' }]
+         : [],
+     run: async (ctx, params) => {
+       // A substituted value is data: encode it, so it can never change the path
+       const topic = encodeURIComponent(String(params.topic));
+       const response = await ctx.fetch(`https://ntfy.sh/${topic}`, {
+         method: 'POST',
+         body: String(params.message),
+         signal: ctx.signal,
+       });
+       // A refusal (400, 429…) fails the step instead of returning an empty output
+       if (!response.ok) throw new Error(`ntfy answered ${response.status}`);
+       const sent = (await response.json()) as { id?: unknown };
+       if (typeof sent.id !== 'string') throw new Error('ntfy answered without a message id');
+       return { message_id: sent.id }; // every declared output, optional ones excepted
+     },
+   };
+   ```
+
+   An Action has `kind: 'trigger'` and `poll(ctx, params, cursor)` instead of `run`: it returns the events after `cursor`, each with an id unique for this trigger, and the next cursor; with `cursor` null it returns no event ([first poll](docs/architecture/workflow-model.md#our-decisions)).
+
+   Optional: `choices` and `default` on a parameter the builder offers as a list; `optional: true` on an output the Service sometimes leaves out.
+
+3. **New Service only:** declare it in `server/src/services/<service>/index.ts`:
+
+   ```ts
+   // ntfy: push notifications to phones, no account needed.
+   import type { ServiceDefinition } from '../../engine/contract.ts';
+   import { sendNotification } from './send_notification.ts';
+
+   export const ntfy: ServiceDefinition = {
+     id: 'ntfy', // lowercase; prefix of its node type ids
+     name: 'ntfy', // a brand name, not translated
+     description: {
+       en: 'Push notifications to your phone',
+       fr: 'Notifications sur votre téléphone',
+     },
+     auth: { kind: 'none' }, // { kind: 'oauth2' } for a Service the user connects (S1)
+     origins: ['https://ntfy.sh'], // the only hosts ctx.fetch reaches
+     nodes: [sendNotification],
+   };
+   ```
+
+   For an existing Service, add the node to its `nodes`.
+
+4. Test it in `server/test/` with a fake `ctx.fetch`: `run` returns every declared output and throws on a refusal; `poll` returns no event when `cursor` is null; `validate` returns its code.
+5. **New Service only:** add an import and an entry to the list in [`server/src/services/index.ts`](server/src/services/index.ts).
+6. Run `npm run check`. The registry stops the server and names a wrong declaration (a name not lowercase or used twice, a text missing in one language, an origin that is not `https://host`, wrong choices or default); the linter refuses an import leaving the Service's folder except the contract, a database client and `process.env`.
+
+What a node must do, and why: [`workflow-model.md`, Node types](docs/architecture/workflow-model.md#node-types).
 
 ### Client
 

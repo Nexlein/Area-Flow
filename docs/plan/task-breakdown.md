@@ -126,14 +126,14 @@ flowchart LR
 
 ### Phase 1: architecture (07–09 Dec, ≈ 40 h)
 
-| ID   | Task                                                                                                                                                                                              | Slice        | Owner           | h   | Blocked by | Feature          |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------- | --- | ---------- | ---------------- |
-| [B1] | Database layer and MVP schema: Prisma, tables for users, subscriptions, workflows, runs, hook state; migrations at Compose start; test database helper                                            | architecture | Quinceyyyy      | 6   | —          |                  |
-| [B2] | Server conventions: one folder per domain (routes, service, repository), one error format, OpenAPI from route schemas served at `/docs`, contract test, auth guard; guide "Back: add an endpoint" | architecture | Quinceyyyy      | 7   | B1         |                  |
-| [B3] | Node type interface (parameters, published keys, validate, execute), registry at startup, workflow format, key path syntax; engine and hooks ADR as Proposed                                      | architecture | Saitamadupauvre | 6   | —          | ENG-EXT, ENG-ADR |
-| [B4] | Executor (chain and one condition), key path substitution that replaces data only, in-process hook runner, tests with test-only nodes; guide "Back: add a Service, Action or REAction"            | architecture | Saitamadupauvre | 7   | B3         | ENG-EXT          |
-| [F1] | Web app shell: routing, layout, session state, protected routes, API client typed from the OpenAPI, loading and error pattern; guide "Front: add a screen"                                        | architecture | TeddyBertrand   | 7   | B2 (draft) |                  |
-| [F2] | UI components (button, field, form, alert, toggle, page), two languages with a key convention, accessibility lint and automated check in tests; guide "Front: components, texts, accessibility"   | architecture | Nexlein         | 7   | —          |                  |
+| ID   | Task                                                                                                                                                                                                                                  | Slice        | Owner           | h   | Blocked by | Feature          |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------- | --- | ---------- | ---------------- |
+| [B1] | Database layer and MVP schema: Prisma, tables for users, subscriptions, workflows, runs, hook state; migrations at Compose start; test database helper                                                                                | architecture | Quinceyyyy      | 6   | —          |                  |
+| [B2] | Server conventions: one folder per domain (routes, service, repository), one error format, OpenAPI from route schemas served at `/docs`, contract test, auth guard; guide "Back: add an endpoint"                                     | architecture | Quinceyyyy      | 7   | B1         |                  |
+| [B3] | Node type interface (parameters, published keys, validate, execute), registry at startup, workflow format, key path syntax; engine ADR as Proposed                                                                                    | architecture | Saitamadupauvre | 6   | —          | ENG-EXT, ENG-ADR |
+| [B4] | Executor (chain and one condition), key path substitution that replaces data only, in-process hook runner, tests with test-only nodes; hooks ADR (detection, scheduling) as Proposed; guide "Back: add a Service, Action or REAction" | architecture | Saitamadupauvre | 7   | B3         | ENG-EXT          |
+| [F1] | Web app shell: routing, layout, session state, protected routes, API client typed from the OpenAPI, loading and error pattern; guide "Front: add a screen"                                                                            | architecture | TeddyBertrand   | 7   | B2 (draft) |                  |
+| [F2] | UI components (button, field, form, alert, toggle, page), two languages with a key convention, accessibility lint and automated check in tests; guide "Front: components, texts, accessibility"                                       | architecture | Nexlein         | 7   | —          |                  |
 
 F1 starts on a hand-written draft of the OpenAPI and switches to the generated one when B2 lands.
 
@@ -167,7 +167,7 @@ F1 starts on a hand-written draft of the OpenAPI and switches to the generated o
 | ----------------------------------------------------------------------------- | ---------- | ---------------------------------------------------- |
 | The first OAuth2 Service, and whether it calls user-typed URLs (SEC-SSRF)     | S1, S2, R1 | [`features-selection.md`](features-selection.md)     |
 | Session mechanism for the web client (cookie or bearer token)                 | B2, F1     | [`../architecture/auth.md`](../architecture/auth.md) |
-| Workflow engine and hooks: format, detection, scheduling                      | B3, B4     | The ADR of B3                                        |
+| Workflow engine and hooks: format, detection, scheduling                      | B3, B4     | ADR 0005 (B3); the hooks ADR (B4)                    |
 | New dependencies: OpenAPI plugin, client generator, i18n, accessibility tools | B2, F1, F2 | Their issue                                          |
 | Feature selection reduced from D = 27 to D = 12                               | R2         | [`features-selection.md`](features-selection.md)     |
 
