@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { buildApp } from '../src/app.ts';
+import { createRegistry } from '../src/engine/contract/index.ts';
 import { OPENAPI_FILE } from '../scripts/openapi.ts';
+
+const registry = createRegistry([]);
 
 interface Operation {
   responses: Record<string, unknown>;
@@ -12,7 +15,7 @@ interface Operation {
 type Spec = { paths: Record<string, Record<string, Operation>> };
 
 async function generated(): Promise<Spec> {
-  const app = await buildApp();
+  const app = await buildApp({ registry });
   await app.ready();
   const spec = app.swagger() as unknown as Spec;
   await app.close();
@@ -40,7 +43,7 @@ test('every operation documents a success and its errors', async () => {
 });
 
 test('the browsable description is served without a session', async (t) => {
-  const app = await buildApp();
+  const app = await buildApp({ registry });
   t.after(() => app.close());
 
   const ui = await app.inject({ method: 'GET', url: '/docs/' });

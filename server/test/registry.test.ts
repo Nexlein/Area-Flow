@@ -1,8 +1,15 @@
 // Tests of the registry: which Service declarations start the server and which stop it.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ParamSpec, ReactionType, ServiceDefinition, Text } from '../src/engine/contract.ts';
-import { createRegistry, RegistryError } from '../src/engine/registry.ts';
+import {
+  createRegistry,
+  defineAction,
+  type ParamSpec,
+  type ReactionType,
+  RegistryError,
+  type ServiceDefinition,
+  type Text,
+} from '../src/engine/contract/index.ts';
 import { services } from '../src/services/index.ts';
 
 const text = (en: string): Text => ({ en, fr: `${en} (fr)` });
@@ -21,7 +28,6 @@ const unit: ParamSpec = {
 };
 
 const echo: ReactionType = {
-  kind: 'reaction',
   name: 'echo',
   label: text('Echo'),
   description: text('Returns its text'),
@@ -38,18 +44,28 @@ const echo: ReactionType = {
   run: (_ctx, params) => Promise.resolve({ text: String(params.text) }),
 };
 
+const tick = defineAction({
+  name: 'tick',
+  label: text('Tick'),
+  description: text('Never fires'),
+  params: {},
+  outputs: {},
+  poll: (_ctx, _params, cursor) => Promise.resolve({ events: [], cursor: cursor ?? 'now' }),
+});
+
 const testService: ServiceDefinition = {
   id: 'test',
   name: 'Test',
   description: text('Nodes used by tests only'),
   auth: { kind: 'none' },
   origins: ['https://example.com'],
-  nodes: [echo],
+  actions: [tick],
+  reactions: [echo],
 };
 
 const withNode = (node: Partial<ReactionType>): ServiceDefinition => ({
   ...testService,
-  nodes: [{ ...echo, ...node }],
+  reactions: [{ ...echo, ...node }],
 });
 const withUnit = (spec: Partial<ParamSpec>): ServiceDefinition =>
   withNode({ params: { ...echo.params, unit: { ...unit, ...spec } } });
@@ -69,17 +85,25 @@ test('the Services the server ships with are valid', () => {
   assert.doesNotThrow(() => createRegistry(services));
 });
 
-test('a node is found by <service id>.<name>, with its Service', () => {
+test('a node is found by <service id>.<name> and its kind, with its Service', () => {
   const found = createRegistry([testService]);
 
-  assert.deepEqual(found.node('test.echo'), { service: testService, node: echo });
-  assert.equal(found.node('test.nope'), undefined);
+  assert.deepEqual(found.reaction('test.echo'), { service: testService, node: echo });
+  assert.deepEqual(found.action('test.tick'), { service: testService, node: tick });
+  assert.equal(found.reaction('test.nope'), undefined);
+  // Asking for the wrong kind finds nothing, so a REAction can never be polled
+  assert.equal(found.action('test.echo'), undefined);
+  assert.equal(found.reaction('test.tick'), undefined);
   assert.deepEqual(found.services(), [testService]);
 });
 
 test('a Service or a node declared twice stops startup', () => {
   assert.throws(() => createRegistry([testService, testService]), /registered twice/);
-  rejected({ ...testService, nodes: [echo, echo] }, /declared twice/);
+  rejected({ ...testService, reactions: [echo, echo] }, /declared twice/);
+  rejected(
+    { ...testService, actions: [{ ...tick, name: 'echo' }] },
+    /test\.echo is declared twice/,
+  );
 });
 
 test('a name that is not lowercase, or is reserved, stops startup', () => {

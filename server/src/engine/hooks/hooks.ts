@@ -1,0 +1,170 @@
+// The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
+// Flow: "Life of an event" in docs/architecture/README.md; why polling: docs/adr/0006-hooks-in-process-polling.md.
+import type { Registry } from '../contract/index.ts';
+import {
+  checkOutputs,
+  executeRun,
+  NODE_TIMEOUT_MS,
+  resolveWorkflow,
+  serviceFetch,
+  withDeadline,
+} from '../run/index.ts';
+import { substitute, type Workflow } from '../workflow/index.ts';
+import type { EngineStore } from './store.ts';
+
+/** How often every enabled workflow's trigger is polled (ADR 0006). */
+export const POLL_EVERY_MS = 60_000;
+
+/** The two methods of the server's logger the engine uses; Fastify's `app.log` fits. */
+export interface EngineLog {
+  info(details: object, message: string): void;
+  warn(details: object, message: string): void;
+}
+
+export interface EngineOptions {
+  registry: Registry;
+  store: EngineStore;
+  log: EngineLog;
+  pollEveryMs?: number;
+  timeoutMs?: number;
+}
+
+export interface Engine {
+  /** Fails the runs a previous stop interrupted, then polls now and every `pollEveryMs`, and runs what waits. */
+  start(): Promise<void>;
+  /** Stops scheduling and waits for the poll and the run in progress: a run is never cut by a clean stop. */
+  stop(): Promise<void>;
+  /** One poll of every enabled workflow, then every waiting run: what one period does. */
+  tick(): Promise<void>;
+}
+
+export function createEngine({
+  registry,
+  store,
+  log,
+  pollEveryMs = POLL_EVERY_MS,
+  timeoutMs = NODE_TIMEOUT_MS,
+}: EngineOptions): Engine {
+  /** Set by stop() only: tick() before start() runs everything that waits. */
+  let stopped = false;
+  let timer: NodeJS.Timeout | undefined;
+  let polling: Promise<void> | null = null;
+  let draining: Promise<void> | null = null;
+  let wokenWhileDraining = false;
+
+  /** Polls one workflow's trigger and records its new events with the next cursor, all at once. */
+  async function pollWorkflow(id: string, document: Workflow): Promise<void> {
+    const resolved = resolveWorkflow(registry, document);
+    // Trigger parameters are constants: substituting against no value only fills the defaults
+    const params = resolved.ok
+      ? substitute(document.trigger.params, resolved.action.node.params, new Map())
+      : null;
+    if (!resolved.ok || !params?.ok) {
+      await store.disableWorkflow(id, 'workflow_outdated');
+      log.warn(
+        { workflowId: id, ...(resolved.ok ? {} : resolved.failure) },
+        'workflow disabled: out of step with the registry',
+      );
+      return;
+    }
+    const { service, node: action } = resolved.action;
+
+    const cursor = await store.cursor(id);
+    const signal = AbortSignal.timeout(timeoutMs);
+    const ctx = {
+      fetch: serviceFetch(service.origins, signal),
+      signal,
+      log: (message: string) =>
+        log.info({ workflowId: id, message: String(message).slice(0, 300) }, 'trigger log'),
+    };
+    const polled = await withDeadline(action.poll(ctx, params.params, cursor), signal);
+
+    // First poll: whatever the Action returns, nothing before "now" starts a run (workflow-model.md)
+    const events = (cursor === null ? [] : polled.events).filter((event) => {
+      const problem = event.key
+        ? checkOutputs(action.outputs, event.outputs)
+        : 'an event has no key';
+      if (problem) log.warn({ workflowId: id, problem }, 'event skipped: against its declaration');
+      return problem === null;
+    });
+    await store.recordEvents(id, document, events, polled.cursor);
+  }
+
+  async function poll(): Promise<void> {
+    const workflows = await store.enabledWorkflows();
+    // One slow or broken Service never holds the others back
+    const results = await Promise.allSettled(workflows.map((w) => pollWorkflow(w.id, w.document)));
+    results.forEach((result, i) => {
+      if (result.status === 'rejected') {
+        log.warn({ workflowId: workflows[i]?.id, reason: reasonOf(result.reason) }, 'poll failed');
+      }
+    });
+  }
+
+  /** Runs waiting runs one at a time until none waits; a wake-up during a drain makes it look again. */
+  function drain(): Promise<void> {
+    if (draining) {
+      wokenWhileDraining = true;
+      return draining;
+    }
+    draining = (async () => {
+      do {
+        wokenWhileDraining = false;
+        for (
+          let run = await store.takeWaitingRun();
+          run;
+          run = stopped ? null : await store.takeWaitingRun()
+        ) {
+          const failure = await executeRun(run, { registry, store, timeoutMs });
+          log.info(
+            { runId: run.id, workflowId: run.workflowId, failure },
+            failure ? 'run failed' : 'run succeeded',
+          );
+        }
+      } while (wokenWhileDraining && !stopped);
+    })()
+      .catch((error: unknown) => log.warn({ reason: reasonOf(error) }, 'run loop failed'))
+      .finally(() => {
+        draining = null;
+      });
+    return draining;
+  }
+
+  async function tick(): Promise<void> {
+    polling = poll().catch((error: unknown) =>
+      log.warn({ reason: reasonOf(error) }, 'poll round failed'),
+    );
+    await polling;
+    polling = null;
+    await drain();
+  }
+
+  /** The next period starts when this one ends, so two periods never overlap. */
+  async function period(): Promise<void> {
+    await tick();
+    if (!stopped) timer = setTimeout(() => void period(), pollEveryMs);
+  }
+
+  return {
+    async start() {
+      stopped = false;
+      const interrupted = await store.failInterrupted();
+      if (interrupted > 0)
+        log.warn({ count: interrupted }, 'runs cut by the last stop marked failed');
+      log.info({ pollEveryMs }, 'hook loop started');
+      void period();
+    },
+    async stop() {
+      stopped = true;
+      clearTimeout(timer);
+      await polling;
+      await draining;
+    },
+    tick,
+  };
+}
+
+/** An error's name and message, cut short: never a whole response, which may hold a token. */
+function reasonOf(error: unknown): string {
+  return error instanceof Error ? `${error.name}: ${error.message}`.slice(0, 300) : 'unknown error';
+}

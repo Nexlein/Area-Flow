@@ -3,17 +3,20 @@ import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../src/app.ts';
+import { createRegistry } from '../src/engine/contract/index.ts';
 import { hashToken } from '../src/api/auth.ts';
 import { CONFIRMATION_LIFETIME_MS, SESSION_LIFETIME_MS } from '../src/api/accounts.ts';
 import type { ApiError } from '../src/api/errors.ts';
 import { fakeAccounts, lastLinkToken, WEB_URL, type FakeAccounts } from './fake-accounts.ts';
+
+const registry = createRegistry([]);
 
 const EMAIL = 'ada@example.com';
 const PASSWORD = 'correct horse battery';
 
 async function setup(t: TestContext): Promise<{ app: FastifyInstance; accounts: FakeAccounts }> {
   const accounts = fakeAccounts();
-  const app = await buildApp({ accounts });
+  const app = await buildApp({ registry, accounts });
   t.after(() => app.close());
   return { app, accounts };
 }
@@ -173,6 +176,7 @@ test('an email that cannot be sent answers 503 without logging the address', asy
   const accounts = fakeAccounts();
   accounts.failMail = true;
   const app = await buildApp({
+    registry,
     accounts,
     logger: { level: 'error', stream: { write: (line: string) => logs.push(line) } },
   });

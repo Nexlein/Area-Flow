@@ -3,8 +3,11 @@
 import {
   LANGUAGES,
   NAME,
-  type NodeType,
+  type ActionType,
+  type Outputs,
   type ParamSpec,
+  type Params,
+  type ReactionType,
   type ServiceDefinition,
   type Text,
   type Value,
@@ -21,30 +24,45 @@ export class RegistryError extends Error {
 export interface Registry {
   /** In declaration order, for `about.json`. */
   services(): readonly ServiceDefinition[];
-  /** By node type id, `<service id>.<name>`. */
-  node(id: string): { service: ServiceDefinition; node: NodeType } | undefined;
+  /** An Action by node type id, `<service id>.<name>`; undefined for a REAction's id. */
+  action(id: string): Found<ActionType> | undefined;
+  /** A REAction by node type id; undefined for an Action's id. */
+  reaction(id: string): Found<ReactionType> | undefined;
+}
+
+export interface Found<T> {
+  service: ServiceDefinition;
+  node: T;
 }
 
 /** Throws on the first invalid declaration, naming it, so a broken Service stops the server from starting. */
 export function createRegistry(services: readonly ServiceDefinition[]): Registry {
   const serviceIds = new Set<string>();
-  const nodes = new Map<string, { service: ServiceDefinition; node: NodeType }>();
+  const actions = new Map<string, Found<ActionType>>();
+  const reactions = new Map<string, Found<ReactionType>>();
 
   for (const service of services) {
     checkService(service);
     if (serviceIds.has(service.id)) fail(`Service ${service.id} is registered twice`);
     serviceIds.add(service.id);
 
-    for (const node of service.nodes) {
+    // One id space for both kinds: a workflow's `type` and about.json name a node type without its kind
+    const add = <T extends ActionType | ReactionType>(map: Map<string, Found<T>>, node: T) => {
       const id = `${service.id}.${node.name}`;
       checkNode(id, node);
-      if (nodes.has(id)) fail(`${id} is declared twice`);
-      nodes.set(id, { service, node });
-    }
+      if (actions.has(id) || reactions.has(id)) fail(`${id} is declared twice`);
+      map.set(id, { service, node });
+    };
+    for (const action of service.actions) add(actions, action);
+    for (const reaction of service.reactions) add(reactions, reaction);
   }
 
   const list = Object.freeze([...services]);
-  return { services: () => list, node: (id) => nodes.get(id) };
+  return {
+    services: () => list,
+    action: (id) => actions.get(id),
+    reaction: (id) => reactions.get(id),
+  };
 }
 
 function checkService(service: ServiceDefinition): void {
@@ -63,7 +81,10 @@ function checkService(service: ServiceDefinition): void {
   }
 }
 
-function checkNode(id: string, node: NodeType): void {
+function checkNode(
+  id: string,
+  node: { name: string; label: Text; description: Text; params: Params; outputs: Outputs },
+): void {
   checkName(node.name, `${id}: node name`);
   checkText(id, 'label', node.label);
   checkText(id, 'description', node.description);

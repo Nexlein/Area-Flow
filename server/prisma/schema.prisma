@@ -63,7 +63,7 @@ model Subscription {
   @@unique([userId, serviceId])
 }
 
-/// The whole workflow is one JSON document (server/src/engine/format.ts), saved only when valid.
+/// The whole workflow is one JSON document (server/src/engine/workflow/format.ts), saved only when valid.
 model Workflow {
   id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
   userId    String   @db.Uuid

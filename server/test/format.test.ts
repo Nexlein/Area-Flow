@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Check } from 'typebox/value';
-import { parseTemplate, Workflow } from '../src/engine/format.ts';
+import { parseTemplate, Workflow } from '../src/engine/workflow/index.ts';
 
 const valid = {
   version: 1,

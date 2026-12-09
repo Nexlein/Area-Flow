@@ -2,9 +2,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildApp } from '../src/app.ts';
+import { createRegistry } from '../src/engine/contract/index.ts';
 import { hashToken } from '../src/api/auth.ts';
 import type { ApiError } from '../src/api/errors.ts';
 import { fakeAccounts, type FakeAccounts } from './fake-accounts.ts';
+
+const registry = createRegistry([]);
 
 const TOKEN = 'a-valid-token';
 
@@ -27,7 +30,7 @@ for (const [name, authorization] of [
   ['another scheme', `Basic ${TOKEN}`],
 ] as const) {
   test(`a protected route refuses ${name} with 401`, async (t) => {
-    const app = await buildApp({ accounts: withSession() });
+    const app = await buildApp({ registry, accounts: withSession() });
     t.after(() => app.close());
 
     const response = await app.inject({
@@ -43,7 +46,7 @@ for (const [name, authorization] of [
 }
 
 test('a protected route answers a valid session', async (t) => {
-  const app = await buildApp({ accounts: withSession() });
+  const app = await buildApp({ registry, accounts: withSession() });
   t.after(() => app.close());
 
   const response = await app.inject({
@@ -57,7 +60,7 @@ test('a protected route answers a valid session', async (t) => {
 });
 
 test('an expired session is refused', async (t) => {
-  const app = await buildApp({ accounts: withSession(new Date(Date.now() - 1)) });
+  const app = await buildApp({ registry, accounts: withSession(new Date(Date.now() - 1)) });
   t.after(() => app.close());
 
   const response = await app.inject({
@@ -73,7 +76,7 @@ test('the session store only ever sees the token hash', async (t) => {
   const seen: string[] = [];
   const accounts = fakeAccounts();
   accounts.store.findSession = (hash) => (seen.push(hash), Promise.resolve(null));
-  const app = await buildApp({ accounts });
+  const app = await buildApp({ registry, accounts });
   t.after(() => app.close());
 
   await app.inject({ method: 'GET', url: '/me', headers: { authorization: `Bearer ${TOKEN}` } });
@@ -82,7 +85,7 @@ test('the session store only ever sees the token hash', async (t) => {
 });
 
 test('a route is protected unless it says public', async (t) => {
-  const app = await buildApp();
+  const app = await buildApp({ registry });
   app.get('/forgot-to-say', () => ({}));
   t.after(() => app.close());
 

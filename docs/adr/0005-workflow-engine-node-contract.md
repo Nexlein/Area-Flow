@@ -25,7 +25,7 @@ One question: what runs a user's workflow?
 
 ## Decision
 
-Option A. Services plug into it through one contract ([`server/src/engine/contract.ts`](../../server/src/engine/contract.ts)), checked at startup, with the workflow shape and rules of [`workflow-model.md`](../architecture/workflow-model.md). Three rules come with it:
+Option A. Services plug into it through one contract ([`server/src/engine/contract/contract.ts`](../../server/src/engine/contract/contract.ts)), checked at startup, with the workflow shape and rules of [`workflow-model.md`](../architecture/workflow-model.md). Three rules come with it:
 
 | Rule                                                                               | Why, for this project                                                                                            |
 | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -37,20 +37,20 @@ How hooks detect events and schedule polls is the hooks ADR of B4 (#108).
 
 ## Consequences
 
-| Cost or limit                                                                                           | How we survive it                                                                                                                                       |
-| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Retries, timeouts and run history are ours to write, not given by a product                             | Their own tasks: executor B4, run recording H2, ENG-RETRY                                                                                               |
-| A shape beyond the subject (nested conditions, merging branches) needs a new format version             | `version` in every document; a change is a new ADR and a migration                                                                                      |
-| Key paths are one level deep: `{{ node_2.file.name }}` does not exist                                   | The node publishes `file_name` as its own key                                                                                                           |
-| Values have no null and no list: a list of recipients or labels cannot be published                     | A sometimes-absent value is an `optional` output; a list is published as text (`a, b, c`) when a use case needs it                                      |
-| A literal `{{` cannot be written in a parameter                                                         | — (no use case needs it; an escape rule would complicate save and substitution)                                                                         |
-| A node reaches only its Service's declared origins: a Service calling a URL the user types does not fit | — (none planned; such a Service would also need SEC-SSRF, not selected)                                                                                 |
-| Workflows are not queryable by node in SQL (e.g. "every workflow using Discord")                        | — (the MVP has no such screen; PostgreSQL can index inside `jsonb` if one comes)                                                                        |
-| A node needing a Service SDK that wants the raw token cannot use it                                     | It calls the Service's HTTP API through `ctx.fetch`                                                                                                     |
-| Events while a workflow is off are skipped, never caught up                                             | —                                                                                                                                                       |
-| A stored workflow can fall out of step with the registry (node type removed, new required parameter)    | Enabling re-checks it; a run that finds it outdated fails once and disables it ([`workflow-model.md`](../architecture/workflow-model.md#our-decisions)) |
-| One mistake in a declaration stops the whole server at startup                                          | Accepted because a broken node would fail later in a user's run; the error names it, and a test loads the shipped Services                              |
-| A node's `params` are untyped in `run` and `poll` (`params.chanel` compiles)                            | — (the registry and the save check enforce the declared types at run time)                                                                              |
+| Cost or limit                                                                                                | How we survive it                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Retries, timeouts and run history are ours to write, not given by a product                                  | Their own tasks: executor B4, run recording H2, ENG-RETRY                                                                                               |
+| A shape beyond the subject (nested conditions, merging branches) needs a new format version                  | `version` in every document; a change is a new ADR and a migration                                                                                      |
+| Key paths are one level deep: `{{ node_2.file.name }}` does not exist                                        | The node publishes `file_name` as its own key                                                                                                           |
+| Values have no null and no list: a list of recipients or labels cannot be published                          | A sometimes-absent value is an `optional` output; a list is published as text (`a, b, c`) when a use case needs it                                      |
+| A literal `{{` cannot be written in a parameter                                                              | — (no use case needs it; an escape rule would complicate save and substitution)                                                                         |
+| A node reaches only its Service's declared origins: a Service calling a URL the user types does not fit      | — (none planned; such a Service would also need SEC-SSRF, not selected)                                                                                 |
+| Workflows are not queryable by node in SQL (e.g. "every workflow using Discord")                             | — (the MVP has no such screen; PostgreSQL can index inside `jsonb` if one comes)                                                                        |
+| A node needing a Service SDK that wants the raw token cannot use it                                          | It calls the Service's HTTP API through `ctx.fetch`                                                                                                     |
+| Events while a workflow is off are skipped, never caught up                                                  | —                                                                                                                                                       |
+| A stored workflow can fall out of step with the registry (node type removed, new required parameter)         | Enabling re-checks it; a run that finds it outdated fails once and disables it ([`workflow-model.md`](../architecture/workflow-model.md#our-decisions)) |
+| One mistake in a declaration stops the whole server at startup                                               | Accepted because a broken node would fail later in a user's run; the error names it, and a test loads the shipped Services                              |
+| A node's types come from generics in `defineAction` and `defineReaction` that a Service author does not read | The guide shows the helpers only; [`contract.test.ts`](../../server/test/contract.test.ts) fails if a misread parameter or a missing output compiles    |
 
 - **Fact:** node types register at startup with no dynamic loading of third-party code. ([`FEATURES.md`](../subject/FEATURES.md#eng-ext))
 - **Fact:** a reference outside a node's declared keys is rejected when the workflow is saved. ([`SUBJECT.md`](../subject/SUBJECT.md#data-between-nodes))
@@ -59,6 +59,7 @@ How hooks detect events and schedule polls is the hooks ADR of B4 (#108).
 ## Evidence
 
 - [`server/test/registry.test.ts`](../../server/test/registry.test.ts): declarations that stop startup (names, both languages, origins, choices and defaults), and the shipped Services load.
+- [`server/test/contract.test.ts`](../../server/test/contract.test.ts): a misnamed parameter, a possibly missing one, a missing or mistyped output do not compile.
 - [`server/test/format.test.ts`](../../server/test/format.test.ts): the schema accepts the documented shape and refuses shapes outside the bounds; key path parsing and its error codes.
 - [`server/test/boundaries.test.ts`](../../server/test/boundaries.test.ts): ESLint refuses a Service importing another Service, the server, a database client or `process.env`, and any file but `server.ts` importing the Services; every Service is a flat folder.
 - The guide's example ([`HOWTOCONTRIBUTE.md` § 6](../../HOWTOCONTRIBUTE.md#server-add-a-workflow-node-type)) was compiled, linted, registered and run against a fake `ctx.fetch` on 2026-12-08.
@@ -69,3 +70,5 @@ How hooks detect events and schedule polls is the hooks ADR of B4 (#108).
 - 2026-12-07: created.
 - 2026-12-08: revised after Teddy's review (#126): origins for `ctx.fetch`, first poll, texts in two languages, choices and defaults, optional outputs, `validate`, malformed key paths rejected, registry built by the entry point; run scheduling moved to the hooks ADR; features aligned with the reworked plan (#124).
 - 2026-12-08: revised after Nexlein's review (#126): one question in the alternatives, registration and credentials as rules with their reasons, format as a TypeBox schema, error codes as in #127, the hooks ADR assigned to B4.
+- 2026-12-09: a Service lists its `actions` and `reactions` apart, the shape `about.json` serves, and declares each with `defineAction` or `defineReaction`, which type its parameters and outputs (#108).
+- 2026-12-09: the engine is split into `contract/`, `workflow/`, `run/` and `hooks/`, each used through its `index.ts`; a Service imports `engine/contract/index.ts` (#108).
