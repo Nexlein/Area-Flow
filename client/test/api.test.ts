@@ -63,6 +63,18 @@ test('a 401 on a logged-in call ends the session', async () => {
   expect(localStorage.getItem('area-flow.session')).toBeNull();
 });
 
+test('a late 401 for an old token does not end the session started since', async () => {
+  stubServer(() => {
+    session.start('fresh');
+    return json(401, { code: 'UNAUTHENTICATED', message: 'A valid bearer session is required' });
+  });
+  session.start('old');
+
+  await expect(call(api.GET('/me'))).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+
+  expect(session.token()).toBe('fresh');
+});
+
 test('a path the OpenAPI does not declare fails the typecheck', async () => {
   stubServer(() => json(404, { code: 'NOT_FOUND', message: 'no such route' }));
 

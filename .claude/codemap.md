@@ -80,7 +80,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## client/src/shared/api
 
 - `Resource.tsx` (43): Data a screen loads from the server: the same wait, the same translated error with a retry, and the data once it is there, on every screen.
-- `client.ts` (72): The typed client every screen calls the server through: paths and bodies are checked against the OpenAPI, the token is added, a refused t...
+- `client.ts` (80): The typed client every screen calls the server through: paths and bodies are checked against the OpenAPI, the token is added, a refused t...
 - `errors.ts` (35): The one error every server call fails with, so screens handle a refused request, a validation error and a lost network alike.
 - `schema.d.ts` (557): Types of the server's API, generated from server/openapi.json by scripts/api-types.ts: never edit by hand.
 
@@ -132,7 +132,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/test
 
-- `api.test.ts` (71): Tests of the typed API client: it adds the token, turns every failure into one error type, and a refused token ends the session.
+- `api.test.ts` (83): Tests of the typed API client: it adds the token, turns every failure into one error type, and a refused token ends the session.
 - `app.test.tsx` (20): Tests of the two entry points' root components: each renders its own page, with a named main heading.
 - `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
 - `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.

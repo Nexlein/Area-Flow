@@ -25,9 +25,17 @@ api.use({
     if (token !== null) request.headers.set('Authorization', `Bearer ${token}`);
     return request;
   },
-  onResponse({ response }) {
-    // The server refused our token (expired, revoked): the route guard then leads to login. A 401 without a token is a login attempt failing, left to its screen
-    if (response.status === 401 && session.token() !== null) session.end();
+  onResponse({ request, response }) {
+    // The server refused our token (expired, revoked): the route guard then leads to login. A 401 without a token is a login attempt failing, left to its screen.
+    // Only the token this request carried counts: a late 401 for an old token must not end a session started since
+    const current = session.token();
+    if (
+      response.status === 401 &&
+      current !== null &&
+      request.headers.get('Authorization') === `Bearer ${current}`
+    ) {
+      session.end();
+    }
   },
 });
 
