@@ -219,9 +219,13 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## server/src/engine
 
 - `condition.ts` (37): Decides which branch of a workflow's condition runs.
+- `context.ts` (66): What a node gets from the engine to reach its Service: a fetch held to the Service's origins, and a deadline.
 - `contract.ts` (166): The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
+- `executor.ts` (170): Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
 - `format.ts` (87): The stored shape of a workflow, as one TypeBox schema: the route schemas validate requests with it, the OpenAPI publishes it, and the Typ...
+- `memory-store.ts` (138): The engine's store kept in memory: what the server runs on until H1 and H2 store it in PostgreSQL, and what the engine's tests read.
 - `registry.ts` (141): Checks the Service declarations once and answers lookups: the one catalogue about.json, the save checks and the executor read.
+- `store.ts` (64): What the hook loop and the run loop need stored, as one interface: memory-store.ts here, PostgreSQL in H1 and H2.
 - `substitute.ts` (63): Replaces the key paths of a node's parameters with the values earlier nodes published: data in, data out, never code.
 
 ## server/src/services
@@ -234,9 +238,15 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `auth.test.ts` (65): Tests of the bearer session guard.
 - `boundaries.test.ts` (71): Tests of the dependency rules of ADR 0005: ESLint refuses each forbidden import, and every Service is a flat folder.
 - `config.test.ts` (50): Tests of the environment configuration.
+- `context.test.ts` (76): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
 - `contract.test.ts` (67): Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
 - `errors.test.ts` (104): Tests that every failure answers in the one error shape.
+- `executor.test.ts` (183): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `openapi.test.ts` (52): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `registry.test.ts` (166): Tests of the registry: which Service declarations start the server and which stop it.
 - `substitute.test.ts` (144): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
+
+## server/test/fixtures
+
+- `test-service.ts` (118): A Service for the engine's tests only: an Action fed by the test and REActions that echo, fail, hang or misbehave.
