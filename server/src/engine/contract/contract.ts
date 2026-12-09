@@ -148,8 +148,24 @@ export function defineReaction<const P extends Params, const O extends Outputs>(
   return reaction;
 }
 
-/** How the user connects their account; the OAuth2 settings are defined with the OAuth2 flow (S1, #112). */
-export type ServiceAuth = { kind: 'none' } | { kind: 'oauth2' };
+/** How the user connects their account; the flow and the token lifecycle: docs/architecture/auth.md, "Service accounts". */
+export type ServiceAuth = { kind: 'none' } | OAuth2Settings;
+
+/**
+ * The provider's public OAuth 2.0 endpoints (RFC 6749) and the scopes the nodes need. The app's client id and secret are
+ * not here: they come from the server's environment (src/config.ts), which a Service never reads.
+ */
+export interface OAuth2Settings {
+  kind: 'oauth2';
+  /** The consent page the user is sent to, e.g. `https://github.com/login/oauth/authorize`. */
+  authorizeUrl: string;
+  /** Where the server exchanges the code and refreshes the token. */
+  tokenUrl: string;
+  /** RFC 7009 revocation endpoint, if the provider has one: disconnecting also revokes the token there. */
+  revokeUrl?: string;
+  /** Only what the nodes need: the user reads them on the consent page. */
+  scopes: readonly string[];
+}
 
 /** A Service and the Actions and REActions it offers: the unit `about.json` lists. */
 export interface ServiceDefinition {

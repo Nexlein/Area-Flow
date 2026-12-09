@@ -13,6 +13,10 @@ services:
       SMTP_URL: smtp://mailpit:1025
       # Vite's dev server until the web client has its Compose service
       WEB_URL: ${WEB_URL:-http://localhost:5173}
+      # Where OAuth2 providers send the user back: the published port below
+      API_URL: ${API_URL:-http://localhost:8080}
+      # No default: the key that encrypts Service tokens never lives in the repository (docs/security/SEC-CRYPTO.md)
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:?add it to .env, generated with openssl rand -base64 32}
     ports:
       - '8080:8080'
     depends_on:

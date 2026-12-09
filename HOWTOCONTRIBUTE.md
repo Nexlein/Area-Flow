@@ -10,6 +10,7 @@ Needs Git, Node.js 26 and Docker Compose v2. [mise](https://mise.jdx.dev) instal
 git clone git@github.com:Nexlein/Area-Flow.git && cd Area-Flow
 mise install   # optional
 npm install    # repo tooling and the workspaces; points git at the hooks in .husky/
+echo "TOKEN_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> .env   # once: the key of the Service tokens, never committed
 docker compose up --build   # server on http://localhost:8080, PostgreSQL, Mailpit inbox on http://localhost:8025
 ```
 
@@ -27,7 +28,7 @@ flowchart LR
   DM -->|Docker: cap add android, Gradle| APK[build/apk<br/>area-flow-debug.apk]
 ```
 
-The server reads `PORT` (default 8080) and `DATABASE_URL` (required, `postgres://`) from the environment and refuses to start without a valid value. Docker Compose sets both.
+The server reads its settings from the environment and refuses to start without a valid value: `PORT` (default 8080), `DATABASE_URL`, `SMTP_URL`, `WEB_URL`, `API_URL` (its public address, for OAuth2 callbacks), `TOKEN_ENCRYPTION_KEY`, and `OAUTH_<SERVICE>_CLIENT_ID` and `_CLIENT_SECRET` for each OAuth2 Service ([`config.ts`](server/src/config.ts)). Docker Compose sets them; the key comes from `.env`, and so do the OAuth2 apps, each listed in the server's `environment` in `compose.yaml` as `OAUTH_<SERVICE>_CLIENT_ID: ${OAUTH_<SERVICE>_CLIENT_ID:?…}`.
 
 In a new git worktree, run `npm ci` once: the hooks already run there, but `pre-commit` stops until the dependencies exist.
 

@@ -11,9 +11,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
 - `.prettierignore` (7): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (324): How to contribute
+- `HOWTOCONTRIBUTE.md` (325): How to contribute
 - `README.md` (83): Area-Flow
-- `compose.yaml` (62): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
+- `compose.yaml` (66): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
 ## .claude
@@ -255,7 +255,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## server/src
 
 - `app.ts` (39): Builds the Fastify application without listening, so tests can use inject().
-- `config.ts` (48): Reads and validates the server's settings from the environment.
+- `config.ts` (88): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
 - `server.ts` (71): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
 
@@ -277,9 +277,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/engine/contract
 
-- `contract.ts` (166): The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
-- `index.ts` (26): The contract layer: what a Service declares and the engine checks at startup.
-- `registry.ts` (141): Checks the Service declarations once and answers lookups: the one catalogue about.json, the save checks and the executor read.
+- `contract.ts` (182): The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
+- `index.ts` (27): The contract layer: what a Service declares and the engine checks at startup.
+- `registry.ts` (160): Checks the Service declarations once and answers lookups: the one catalogue about.json, the save checks and the executor read.
 
 ## server/src/engine/hooks
 
@@ -313,7 +313,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `app.test.ts` (28): Tests of the public routes and the not-found answer.
 - `auth.test.ts` (95): Tests of the bearer session guard.
 - `boundaries.test.ts` (92): Tests of the dependency rules of ADR 0005: ESLint refuses each forbidden import, every Service is a flat folder, and each engine folder i...
-- `config.test.ts` (70): Tests of the environment configuration.
+- `config.test.ts` (111): Tests of the environment configuration.
 - `context.test.ts` (76): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
 - `contract.test.ts` (67): Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
 - `errors.test.ts` (107): Tests that every failure answers in the one error shape.
@@ -323,7 +323,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `hooks.test.ts` (152): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `openapi.test.ts` (65): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `passwords.test.ts` (39): Tests of password hashing: Argon2id with OWASP parameters, a salt per hash, and a refused malformed hash.
-- `registry.test.ts` (167): Tests of the registry: which Service declarations start the server and which stop it.
+- `registry.test.ts` (198): Tests of the registry: which Service declarations start the server and which stop it.
 - `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
 
 ## server/test/fixtures
