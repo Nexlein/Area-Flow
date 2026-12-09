@@ -10,7 +10,7 @@ export type TextFieldProps = Omit<
   label: string;
   hint?: string | undefined;
   error?: string | undefined;
-  type?: 'text' | 'email' | 'password' | 'search' | 'tel' | 'url';
+  type?: 'text' | 'email' | 'number' | 'password' | 'search' | 'tel' | 'url';
 };
 
 export function TextField(props: TextFieldProps) {

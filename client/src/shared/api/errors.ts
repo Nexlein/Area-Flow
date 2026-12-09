@@ -5,7 +5,13 @@ import type { components } from './schema.d.ts';
 export type ApiError = components['schemas']['ApiError'];
 
 /** Codes the client has a text for (`error.<code>` in the dictionaries); any other server code shows the unknown text. */
-export const KNOWN_CODES = ['UNAUTHENTICATED', 'VALIDATION_FAILED', 'NETWORK'] as const;
+export const KNOWN_CODES = [
+  'UNAUTHENTICATED',
+  'VALIDATION_FAILED',
+  'WORKFLOW_INVALID',
+  'WORKFLOW_NOT_FOUND',
+  'NETWORK',
+] as const;
 export type KnownCode = (typeof KNOWN_CODES)[number];
 
 export class ApiRequestError extends Error {

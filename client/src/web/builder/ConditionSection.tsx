@@ -1,0 +1,169 @@
+// The condition of the workflow: what it compares, and the two lists of reactions it chooses between.
+import { createUniqueId, Show } from 'solid-js';
+import { useI18n } from '../../shared/i18n/i18n.tsx';
+import { Button } from '../../shared/ui/Button.tsx';
+import { SelectField } from '../../shared/ui/SelectField.tsx';
+import { TextField } from '../../shared/ui/TextField.tsx';
+import styles from './Builder.module.css';
+import {
+  addCondition,
+  keysBefore,
+  operatorsFor,
+  removeCondition,
+  setCondition,
+  type About,
+  type Draft,
+  type Value,
+} from './model.ts';
+import { keyOptions } from './ParamEditor.tsx';
+import { NodeList } from './NodeList.tsx';
+
+export interface ConditionSectionProps {
+  draft: Draft;
+  about: About;
+  edit: (change: (draft: Draft, about: About) => Draft) => void;
+  problems: Readonly<Record<string, string>>;
+}
+
+export function ConditionSection(props: ConditionSectionProps) {
+  const { t, locale } = useI18n();
+  const titleId = createUniqueId();
+  // Every value a node publishes before the condition: what it can compare
+  const keys = () => keysBefore(props.draft, props.about, 'condition');
+  const leftValue = (condition: { left: { node: string; key: string } }) =>
+    `${condition.left.node}.${condition.left.key}`;
+
+  return (
+    <section class={styles.section} aria-labelledby={titleId}>
+      <h2 id={titleId} class={styles.sectionTitle}>
+        {t('builder.condition.title')}
+      </h2>
+
+      <Show
+        when={props.draft.condition}
+        fallback={
+          <>
+            <p class={styles.description}>{t('builder.condition.intro')}</p>
+            <Show when={keys().length === 0}>
+              <p class={styles.empty}>{t('builder.condition.need')}</p>
+            </Show>
+            <div>
+              <Button
+                variant="secondary"
+                aria-disabled={keys().length === 0 ? true : undefined}
+                onClick={() => {
+                  if (keys().length > 0) props.edit(addCondition);
+                }}
+              >
+                {t('builder.condition.add')}
+              </Button>
+            </div>
+          </>
+        }
+      >
+        {(condition) => {
+          const left = () =>
+            keys().find((key) => `${key.node}.${key.key}` === leftValue(condition()));
+          // A key that is gone (its node was removed) stays listed, so the select does not silently show another one
+          const leftOptions = () => [
+            ...(left() ? [] : [{ value: leftValue(condition()), label: leftValue(condition()) }]),
+            ...keyOptions(keys(), t, locale),
+          ];
+          const type = () => left()?.type ?? 'string';
+          const setRight = (value: Value) =>
+            props.edit((draft, about) => setCondition(draft, about, { right: value }));
+
+          return (
+            <>
+              <SelectField
+                name="condition.left"
+                label={t('builder.condition.left')}
+                options={leftOptions()}
+                value={leftValue(condition())}
+                onChange={(event) => {
+                  const [node = '', key = ''] = event.currentTarget.value.split('.');
+                  props.edit((draft, about) => setCondition(draft, about, { left: { node, key } }));
+                }}
+              />
+              <SelectField
+                name="condition.operator"
+                label={t('builder.condition.operator')}
+                options={operatorsFor(type()).map((operator) => ({
+                  value: operator,
+                  label: t(`builder.operator.${operator}`),
+                }))}
+                value={condition().operator}
+                onChange={(event) => {
+                  const operator = operatorsFor(type()).find(
+                    (candidate) => candidate === event.currentTarget.value,
+                  );
+                  props.edit((draft, about) => setCondition(draft, about, { operator }));
+                }}
+              />
+              <Show
+                when={type() === 'boolean'}
+                fallback={
+                  <TextField
+                    name="condition.right"
+                    label={t('builder.condition.right')}
+                    type={type() === 'number' ? 'number' : 'text'}
+                    value={String(condition().right)}
+                    onInput={(event) => {
+                      const text = event.currentTarget.value;
+                      if (type() === 'number') {
+                        const number = event.currentTarget.valueAsNumber;
+                        if (Number.isFinite(number)) setRight(number);
+                      } else {
+                        setRight(text);
+                      }
+                    }}
+                  />
+                }
+              >
+                <SelectField
+                  name="condition.right"
+                  label={t('builder.condition.right')}
+                  options={[
+                    { value: 'true', label: t('builder.value.yes') },
+                    { value: 'false', label: t('builder.value.no') },
+                  ]}
+                  value={String(condition().right)}
+                  onChange={(event) => setRight(event.currentTarget.value === 'true')}
+                />
+              </Show>
+
+              <div class={styles.branches}>
+                <h3 class={styles.cardTitle}>{t('builder.condition.then')}</h3>
+                <NodeList
+                  list="then"
+                  draft={props.draft}
+                  about={props.about}
+                  edit={props.edit}
+                  problems={props.problems}
+                  addName="condition"
+                  empty="builder.condition.emptyBranch"
+                  titleOf={(n) => t('builder.condition.thenStep', { n })}
+                />
+                <h3 class={styles.cardTitle}>{t('builder.condition.else')}</h3>
+                <NodeList
+                  list="else"
+                  draft={props.draft}
+                  about={props.about}
+                  edit={props.edit}
+                  problems={props.problems}
+                  empty="builder.condition.emptyBranch"
+                  titleOf={(n) => t('builder.condition.elseStep', { n })}
+                />
+              </div>
+              <div>
+                <Button variant="danger" onClick={() => props.edit(removeCondition)}>
+                  {t('builder.condition.remove')}
+                </Button>
+              </div>
+            </>
+          );
+        }}
+      </Show>
+    </section>
+  );
+}

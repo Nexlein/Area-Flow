@@ -5,6 +5,7 @@ import { ComponentGallery } from './screens/ComponentGallery.tsx';
 import { Login } from './screens/Login.tsx';
 import { Me } from './screens/Me.tsx';
 import { NotFound } from './screens/NotFound.tsx';
+import { WorkflowEdit } from './screens/WorkflowEdit.tsx';
 
 export const routes = (
   <>
@@ -13,6 +14,8 @@ export const routes = (
     <Route path="/" component={ProtectedRoute}>
       <Route path="/" component={Me} />
       <Route path="/components" component={ComponentGallery} />
+      <Route path="/workflows/new" component={WorkflowEdit} />
+      <Route path="/workflows/:id" component={WorkflowEdit} />
     </Route>
     <Route path="*" component={NotFound} />
   </>

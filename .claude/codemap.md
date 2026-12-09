@@ -81,13 +81,13 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `Resource.tsx` (43): Data a screen loads from the server: the same wait, the same translated error with a retry, and the data once it is there, on every screen.
 - `client.ts` (80): The typed client every screen calls the server through: paths and bodies are checked against the OpenAPI, the token is added, a refused t...
-- `errors.ts` (35): The one error every server call fails with, so screens handle a refused request, a validation error and a lost network alike.
+- `errors.ts` (41): The one error every server call fails with, so screens handle a refused request, a validation error and a lost network alike.
 - `schema.d.ts` (1145): Types of the server's API, generated from server/openapi.json by scripts/api-types.ts: never edit by hand.
 
 ## client/src/shared/i18n
 
-- `en.ts` (70): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
-- `fr.ts` (66): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `en.ts` (164): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (160): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
 - `i18n.tsx` (117): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
 
 ## client/src/shared/session
@@ -119,11 +119,18 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `ProtectedRoute.tsx` (14): Route guard: shows its screens only to a logged-in user and sends anyone else to login.
 - `Shell.tsx` (52): Frame around every screen: skip link, language picker and logout, and focus moved to the new screen on each route change.
 - `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
-- `routes.tsx` (19): Route table of the web client: the one place a screen is registered.
+- `routes.tsx` (22): Route table of the web client: the one place a screen is registered.
 
 ## client/src/web/builder
 
+- `Builder.module.css` (80): Styles of the workflow builder: sections and node cards stacked in a column, a node's actions beside its title.
+- `ConditionSection.tsx` (169): The condition of the workflow: what it compares, and the two lists of reactions it chooses between.
+- `NodeCard.tsx` (125): One node of the workflow as a card: its title and kind, its parameters, and the buttons that move or remove it.
+- `NodeList.tsx` (110): A list of reactions, in order: the steps of the workflow, or one branch of its condition, with the row that adds one.
+- `ParamEditor.tsx` (196): One parameter of a node, as the control its declaration asks for: a list for fixed choices, a field for text and numbers, a yes/no list;...
+- `WorkflowBuilder.tsx` (220): The workflow builder: one form holding the name, the trigger, the reactions and the condition, saved as one document.
 - `model.ts` (336): The builder's model: a workflow being edited, and the pure functions that change it, with no UI in them.
+- `text.ts` (52): Words of the builder: a Service's texts in the current language, and the sentence for each code of a save error.
 
 ## client/src/web/screens
 
@@ -132,6 +139,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Login.tsx` (47): Login screen, the public page the route guard leads to; the accounts feature (A2) replaces its body with the real sign-in form.
 - `Me.tsx` (19): Example screen to copy: a protected page that loads data from the server and shows the shared loading and error states.
 - `NotFound.tsx` (14): Screen for an address no route matches, so a mistyped link ends on a page of the app rather than a blank one.
+- `WorkflowEdit.tsx` (32): Screen of the workflow builder: loads what the builder needs (the catalogue of nodes, and the workflow when editing one).
 - `galleryApi.ts` (15): Stand-in for the profile endpoint the component gallery calls: a module of its own, so tests replace it the way they will replace the rea...
 
 ## client/test
@@ -139,6 +147,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `api.test.ts` (83): Tests of the typed API client: it adds the token, turns every failure into one error type, and a refused token ends the session.
 - `app.test.tsx` (20): Tests of the two entry points' root components: each renders its own page, with a named main heading.
 - `builder-model.test.ts` (206): Tests of the builder's model: edits keep the document the server expects, ids are never reused, and a place reads only earlier keys.
+- `builder.test.tsx` (314): Tests of the workflow builder screen: a workflow built from the server's catalogue is saved as the document the server expects, key paths...
 - `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
 - `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
 - `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
