@@ -331,6 +331,10 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `index.ts` (4): The Services the server offers: adding one is an import and an entry in this list.
 
+## server/src/workflows
+
+- `store.ts` (126): What the workflow routes read and write, and its PostgreSQL implementation: a user's workflows, never another's.
+
 ## server/test
 
 - `about.test.ts` (62): Tests of about.json: the catalogue comes from the registry alone, is public, and shows nothing only the server needs.
@@ -344,6 +348,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `errors.test.ts` (107): Tests that every failure answers in the one error shape.
 - `executor.test.ts` (182): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 - `fake-accounts.ts` (108): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
+- `fake-workflows.ts` (85): In-memory workflow store for route tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `hooks.test.ts` (152): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `openapi.test.ts` (65): Tests that the committed OpenAPI description matches the routes, and that it is served.
@@ -351,6 +356,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `registry.test.ts` (167): Tests of the registry: which Service declarations start the server and which stop it.
 - `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
 - `validate.test.ts` (319): Tests of the save check: a workflow the engine can run passes, and each way of not being runnable names its place and code.
+- `workflow-store.test.ts` (128): Tests of what the workflow store promises its routes: ownership, newest first, and when the trigger's state resets.
 
 ## server/test/fixtures
 
