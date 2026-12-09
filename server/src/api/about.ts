@@ -3,8 +3,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import { Type, type Static } from 'typebox';
-import type { ActionType, ReactionType } from '../engine/contract.ts';
-import type { Registry } from '../engine/registry.ts';
+import type { ActionType, ReactionType, Registry } from '../engine/contract/index.ts';
 
 const Text = Type.Object({ en: Type.String(), fr: Type.String() }, { additionalProperties: false });
 const Value = Type.Union([Type.String(), Type.Number(), Type.Boolean()]);

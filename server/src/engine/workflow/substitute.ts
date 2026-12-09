@@ -1,6 +1,6 @@
 // Replaces the key paths of a node's parameters with the values earlier nodes published: data in, data out, never code.
 // Rules: docs/architecture/workflow-model.md ("Key path syntax", "Where key paths may appear", missing values).
-import type { Params, Value } from './contract.ts';
+import type { Params, Value } from '../contract/index.ts';
 import { parseTemplate, type KeyRef } from './format.ts';
 
 /** What the nodes of a run published so far, by node id (`trigger`, `node_2`…). */

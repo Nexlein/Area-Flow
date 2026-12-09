@@ -1,5 +1,5 @@
 // Decides which branch of a workflow's condition runs. Rules: docs/architecture/workflow-model.md ("Condition types").
-import type { Value } from './contract.ts';
+import type { Value } from '../contract/index.ts';
 import type { Condition, KeyRef, Operator } from './format.ts';
 import { lookup, type Values } from './substitute.ts';
 

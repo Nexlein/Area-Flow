@@ -6,7 +6,7 @@ import { aboutRoutes } from './api/about.ts';
 import { healthRoutes } from './api/health.ts';
 import { meRoutes } from './api/me.ts';
 import { installOpenApi } from './api/openapi.ts';
-import type { Registry } from './engine/registry.ts';
+import type { Registry } from './engine/contract/index.ts';
 
 export interface AppOptions extends FastifyServerOptions {
   /** Built by server.ts from the shipped Services; tests pass their own. */

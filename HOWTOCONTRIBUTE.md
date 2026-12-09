@@ -182,7 +182,7 @@ app.get(
 
 #### Server: add a workflow node type
 
-A node type is an Action (`defineAction`, listed in the Service's `actions`) or a REAction (`defineReaction`, listed in its `reactions`). The contract: [`server/src/engine/contract.ts`](server/src/engine/contract.ts); the rules it follows: [`workflow-model.md`](docs/architecture/workflow-model.md#node-types); why it looks like this: [ADR 0005](docs/adr/0005-workflow-engine-node-contract.md).
+A node type is an Action (`defineAction`, listed in the Service's `actions`) or a REAction (`defineReaction`, listed in its `reactions`). The contract: [`server/src/engine/contract/contract.ts`](server/src/engine/contract/contract.ts); the rules it follows: [`workflow-model.md`](docs/architecture/workflow-model.md#node-types); why it looks like this: [ADR 0005](docs/adr/0005-workflow-engine-node-contract.md).
 
 The commit touches only `server/src/services/<service>/`, its tests and, for a new Service, `server/src/services/index.ts`. Nothing under `server/src/engine/` changes: if it seems to need to, ask the engine owner first. The example is ntfy, push notifications with no account, so it runs with no OAuth2 setup.
 
@@ -191,7 +191,7 @@ The commit touches only `server/src/services/<service>/`, its tests and, for a n
 
    ```ts
    // REAction that sends a push notification to an ntfy topic.
-   import { defineReaction } from '../../engine/contract.ts';
+   import { defineReaction } from '../../engine/contract/index.ts';
 
    // defineReaction types `params` and the returned outputs from the declaration: `params.topik` does not compile
    export const sendNotification = defineReaction({
@@ -251,7 +251,7 @@ The commit touches only `server/src/services/<service>/`, its tests and, for a n
 
    ```ts
    // ntfy: push notifications to phones, no account needed.
-   import type { ServiceDefinition } from '../../engine/contract.ts';
+   import type { ServiceDefinition } from '../../engine/contract/index.ts';
    import { sendNotification } from './send_notification.ts';
 
    export const ntfy: ServiceDefinition = {

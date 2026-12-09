@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildApp } from '../src/app.ts';
-import { createRegistry } from '../src/engine/registry.ts';
+import { createRegistry } from '../src/engine/contract/index.ts';
 import type { ApiError } from '../src/api/errors.ts';
 
 const registry = createRegistry([]);

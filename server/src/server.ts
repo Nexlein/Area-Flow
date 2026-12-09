@@ -2,9 +2,8 @@
 import { buildApp } from './app.ts';
 import { ConfigError, loadConfig, type Config } from './config.ts';
 import { createDb } from './db.ts';
-import { createEngine } from './engine/hooks.ts';
-import { createMemoryStore } from './engine/memory-store.ts';
-import { createRegistry } from './engine/registry.ts';
+import { createEngine, createMemoryStore } from './engine/hooks/index.ts';
+import { createRegistry } from './engine/contract/index.ts';
 import { services } from './services/index.ts';
 
 let config: Config;

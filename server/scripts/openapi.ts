@@ -1,7 +1,7 @@
 // Writes server/openapi.json from the route schemas: npm run openapi -w server.
 import { writeFileSync } from 'node:fs';
 import { buildApp } from '../src/app.ts';
-import { createRegistry } from '../src/engine/registry.ts';
+import { createRegistry } from '../src/engine/contract/index.ts';
 
 export const OPENAPI_FILE = new URL('../openapi.json', import.meta.url);
 

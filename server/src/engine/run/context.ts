@@ -1,6 +1,6 @@
 // What a node gets from the engine to reach its Service: a fetch held to the Service's origins, and a deadline.
 // Rules: docs/architecture/workflow-model.md ("Node types").
-import type { NodeContext } from './contract.ts';
+import type { NodeContext } from '../contract/index.ts';
 
 /** How long a single poll or run may take before its step fails; a slow Service never blocks a loop. */
 export const NODE_TIMEOUT_MS = 30_000;

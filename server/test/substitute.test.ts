@@ -1,10 +1,8 @@
 // Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ParamSpec, Params, Value } from '../src/engine/contract.ts';
-import { evaluate } from '../src/engine/condition.ts';
-import type { Condition } from '../src/engine/format.ts';
-import { substitute, type Values } from '../src/engine/substitute.ts';
+import type { ParamSpec, Params, Value } from '../src/engine/contract/index.ts';
+import { type Condition, evaluate, substitute, type Values } from '../src/engine/workflow/index.ts';
 
 const spec = (type: ParamSpec['type'], extra: Partial<ParamSpec> = {}): ParamSpec => ({
   type,

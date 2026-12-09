@@ -6,24 +6,41 @@ import tseslint from 'typescript-eslint';
 
 // Dependency direction (ADR 0005), exported for test/boundaries.test.ts. Only the entry point imports the list of
 // Services and passes the registry on, so no other file depends on a Service.
-export const onlyEntryImportsServices: Linter.Config = {
-  files: ['src/**/*.ts'],
-  ignores: ['src/server.ts', 'src/services/**'],
-  rules: {
-    'no-restricted-imports': [
-      'error',
-      {
-        patterns: [
-          {
-            group: ['**/services', '**/services/**'],
-            message:
-              'Only src/server.ts imports the Services; receive the Registry as a parameter.',
-          },
-        ],
-      },
-    ],
-  },
+const noServices = {
+  group: ['**/services', '**/services/**'],
+  message: 'Only src/server.ts imports the Services; receive the Registry as a parameter.',
 };
+// Each engine folder (contract, workflow, run, hooks) is used through its index.ts only, so its other files can change
+const engineByEntry = {
+  regex: /engine\/[^/]+\/(?!index\.ts$)[^/]+$/.source,
+  message: 'Import an engine folder through its index.ts.',
+};
+// Inside the engine, the same rule for a neighbouring folder: ../run/index.ts, never ../run/executor.ts
+const neighbourByEntry = {
+  regex: /^\.\.\/[^/]+\/(?!index\.ts$)[^/]+$/.source,
+  message: 'Import another engine folder through its index.ts.',
+};
+
+const restrictImports = (
+  files: string[],
+  ignores: string[],
+  patterns: object[],
+): Linter.Config => ({
+  files,
+  ignores,
+  rules: { 'no-restricted-imports': ['error', { patterns }] },
+});
+
+// One rule entry per file set: a second config setting the same rule on a file would replace the first
+export const importBoundaries: Linter.Config[] = [
+  restrictImports(
+    ['src/**/*.ts'],
+    ['src/server.ts', 'src/services/**', 'src/engine/**'],
+    [noServices, engineByEntry],
+  ),
+  restrictImports(['src/engine/**/*.ts'], [], [noServices, neighbourByEntry]),
+  restrictImports(['src/server.ts'], [], [engineByEntry]),
+];
 
 // A Service is a flat folder (test/boundaries.test.ts checks it). It imports its own files and the contract only:
 // not another Service, the server's files, a database client or the environment.
@@ -36,9 +53,9 @@ export const serviceStaysInItsFolder: Linter.Config = {
       {
         patterns: [
           {
-            // Any path leaving the folder, except the contract
-            regex: /^\.\.\/(?!\.\.\/engine\/contract\.ts$)/.source,
-            message: 'A Service imports only its own files and ../../engine/contract.ts.',
+            // Any path leaving the folder, except the contract's entry point
+            regex: /^\.\.\/(?!\.\.\/engine\/contract\/index\.ts$)/.source,
+            message: 'A Service imports only its own files and ../../engine/contract/index.ts.',
           },
           {
             group: ['pg', 'pg/*', '@prisma/*', '**/generated/prisma', '**/generated/prisma/**'],
@@ -64,7 +81,7 @@ export default defineConfig(
   { ignores: ['src/generated/'] },
   js.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
-  onlyEntryImportsServices,
+  ...importBoundaries,
   serviceStaysInItsFolder,
   {
     languageOptions: {

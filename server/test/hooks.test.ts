@@ -2,10 +2,9 @@
 import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
 import { mock, test } from 'node:test';
-import type { Workflow } from '../src/engine/format.ts';
-import { createEngine, type EngineLog } from '../src/engine/hooks.ts';
-import { createMemoryStore } from '../src/engine/memory-store.ts';
-import { createRegistry } from '../src/engine/registry.ts';
+import type { Workflow } from '../src/engine/workflow/index.ts';
+import { createEngine, createMemoryStore, type EngineLog } from '../src/engine/hooks/index.ts';
+import { createRegistry } from '../src/engine/contract/index.ts';
 import { createTestService, type TestService } from './fixtures/test-service.ts';
 
 const workflowOf = (service: string): Workflow => ({

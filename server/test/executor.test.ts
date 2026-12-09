@@ -1,11 +1,10 @@
 // Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Value } from '../src/engine/contract.ts';
-import { executeRun } from '../src/engine/executor.ts';
-import type { NodeInstance, Workflow } from '../src/engine/format.ts';
-import { createMemoryStore } from '../src/engine/memory-store.ts';
-import { createRegistry } from '../src/engine/registry.ts';
+import { createRegistry, type Value } from '../src/engine/contract/index.ts';
+import { executeRun } from '../src/engine/run/index.ts';
+import type { NodeInstance, Workflow } from '../src/engine/workflow/index.ts';
+import { createMemoryStore } from '../src/engine/hooks/index.ts';
 import { createTestService } from './fixtures/test-service.ts';
 
 const node = (id: string, type: string, params: Record<string, Value>): NodeInstance => ({

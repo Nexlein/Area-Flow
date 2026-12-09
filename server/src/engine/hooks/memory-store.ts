@@ -1,9 +1,10 @@
 // The engine's store kept in memory: what the server runs on until H1 and H2 store it in PostgreSQL, and what the
 // engine's tests read. Lost on restart; the PostgreSQL store keeps the same promises across one.
 import { randomUUID } from 'node:crypto';
-import type { ActionEvent, Value } from './contract.ts';
-import type { Workflow } from './format.ts';
-import type { EngineStore, QueuedRun, RunFailure, StepResult } from './store.ts';
+import type { ActionEvent, Value } from '../contract/index.ts';
+import type { QueuedRun, RunFailure, StepResult } from '../run/index.ts';
+import type { Workflow } from '../workflow/index.ts';
+import type { EngineStore } from './store.ts';
 
 export interface StoredStep {
   nodeId: string;

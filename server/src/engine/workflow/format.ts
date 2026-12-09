@@ -2,7 +2,7 @@
 // publishes it, and the TypeScript types derive from it. Rules: docs/architecture/workflow-model.md.
 // The shape holds the subject's bounds: a trigger, a linear chain, then at most one two-branch condition, nothing after.
 import { Type, type Static } from 'typebox';
-import { NAME } from './contract.ts';
+import { NAME } from '../contract/index.ts';
 
 /** NAME without its anchors, to build longer patterns. */
 const NAME_BODY = NAME.source.slice(1, -1);

@@ -100,13 +100,13 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `0002-frontend-solid-capacitor.md` (65): ADR 0002: Front-end: Solid and Capacitor
 - `0003-persistence-postgresql.md` (59): ADR 0003: Persistence: PostgreSQL
 - `0004-access-layer-prisma.md` (56): ADR 0004: Database access layer: Prisma
-- `0005-workflow-engine-node-contract.md` (73): ADR 0005: Workflow engine: our own interpreter behind one Service contract
+- `0005-workflow-engine-node-contract.md` (74): ADR 0005: Workflow engine: our own interpreter behind one Service contract
 - `0006-hooks-in-process-polling.md` (51): ADR 0006: Hooks: in-process polling, recorded before it runs
 - `README.md` (24): Architecture Decision Records
 
 ## docs/architecture
 
-- `README.md` (111): Architecture
+- `README.md` (108): Architecture
 - `auth.md` (61): Authentication and delegated access
 - `hooks.md` (19): Hooks
 - `persistence-model.md` (47): Persistence model and data structures
@@ -182,7 +182,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## server
 
 - `Dockerfile` (34): Server and migration images, built from the repository root (the workspaces share its lockfile).
-- `eslint.config.ts` (85): ESLint configuration of the server, with type-aware rules.
+- `eslint.config.ts` (102): ESLint configuration of the server, with type-aware rules.
 - `prisma.config.ts` (9): Prisma CLI configuration: where the schema and migrations live, and which database to migrate.
 - Also: `openapi.json`, `package.json`, `tsconfig.json`
 
@@ -207,28 +207,42 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `app.ts` (35): Builds the Fastify application without listening, so tests can use inject().
 - `config.ts` (39): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
-- `server.ts` (56): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
+- `server.ts` (55): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
 
 ## server/src/api
 
-- `about.ts` (111): Serves about.json: the Services, Actions and REActions the server offers, built from the registry alone.
+- `about.ts` (110): Serves about.json: the Services, Actions and REActions the server offers, built from the registry alone.
 - `auth.ts` (62): Bearer session guard: every route is protected unless it sets `config: { public: true }`.
 - `errors.ts` (107): The one error shape every endpoint answers with, and the handler that produces it.
 - `health.ts` (21): Liveness probe for Docker Compose: public, no dependency checked.
 - `me.ts` (24): Example endpoint to copy: the caller's session.
 - `openapi.ts` (46): Generates the OpenAPI description from the route schemas and serves it with a browsable UI.
 
-## server/src/engine
+## server/src/engine/contract
+
+- `contract.ts` (166): The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
+- `index.ts` (26): The contract layer: what a Service declares and the engine checks at startup.
+- `registry.ts` (141): Checks the Service declarations once and answers lookups: the one catalogue about.json, the save checks and the executor read.
+
+## server/src/engine/hooks
+
+- `hooks.ts` (170): The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
+- `index.ts` (15): The hooks layer: the hook loop and the run loop, and the store they share.
+- `memory-store.ts` (139): The engine's store kept in memory: what the server runs on until H1 and H2 store it in PostgreSQL, and what the engine's tests read.
+- `store.ts` (26): What the hook loop and the run loop need stored, as one interface: memory-store.ts here, PostgreSQL in H1 and H2.
+
+## server/src/engine/run
+
+- `context.ts` (66): What a node gets from the engine to reach its Service: a fetch held to the Service's origins, and a deadline.
+- `executor.ts` (175): Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
+- `index.ts` (17): The run layer: executes one run, and gives each node its context (a fetch held to its Service, a deadline).
+- `record.ts` (42): What one run records while the executor runs it: the part of the store the executor sees.
+
+## server/src/engine/workflow
 
 - `condition.ts` (37): Decides which branch of a workflow's condition runs.
-- `context.ts` (66): What a node gets from the engine to reach its Service: a fetch held to the Service's origins, and a deadline.
-- `contract.ts` (166): The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
-- `executor.ts` (170): Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
 - `format.ts` (87): The stored shape of a workflow, as one TypeBox schema: the route schemas validate requests with it, the OpenAPI publishes it, and the Typ...
-- `hooks.ts` (165): The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
-- `memory-store.ts` (138): The engine's store kept in memory: what the server runs on until H1 and H2 store it in PostgreSQL, and what the engine's tests read.
-- `registry.ts` (141): Checks the Service declarations once and answers lookups: the one catalogue about.json, the save checks and the executor read.
-- `store.ts` (64): What the hook loop and the run loop need stored, as one interface: memory-store.ts here, PostgreSQL in H1 and H2.
+- `index.ts` (14): The workflow layer: the stored document, and the plain functions that read it (key paths, the condition).
 - `substitute.ts` (63): Replaces the key paths of a node's parameters with the values earlier nodes published: data in, data out, never code.
 
 ## server/src/services
@@ -240,17 +254,17 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `about.test.ts` (62): Tests of about.json: the catalogue comes from the registry alone, is public, and shows nothing only the server needs.
 - `app.test.ts` (28): Tests of the public routes and the not-found answer.
 - `auth.test.ts` (71): Tests of the bearer session guard.
-- `boundaries.test.ts` (71): Tests of the dependency rules of ADR 0005: ESLint refuses each forbidden import, and every Service is a flat folder.
+- `boundaries.test.ts` (92): Tests of the dependency rules of ADR 0005: ESLint refuses each forbidden import, every Service is a flat folder, and each engine folder i...
 - `config.test.ts` (50): Tests of the environment configuration.
 - `context.test.ts` (76): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
 - `contract.test.ts` (67): Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
 - `errors.test.ts` (107): Tests that every failure answers in the one error shape.
-- `executor.test.ts` (183): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
+- `executor.test.ts` (182): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
-- `hooks.test.ts` (153): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
+- `hooks.test.ts` (152): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `openapi.test.ts` (55): Tests that the committed OpenAPI description matches the routes, and that it is served.
-- `registry.test.ts` (166): Tests of the registry: which Service declarations start the server and which stop it.
-- `substitute.test.ts` (144): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
+- `registry.test.ts` (167): Tests of the registry: which Service declarations start the server and which stop it.
+- `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
 
 ## server/test/fixtures
 
