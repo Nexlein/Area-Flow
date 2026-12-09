@@ -121,6 +121,10 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
 - `routes.tsx` (19): Route table of the web client: the one place a screen is registered.
 
+## client/src/web/builder
+
+- `model.ts` (336): The builder's model: a workflow being edited, and the pure functions that change it, with no UI in them.
+
 ## client/src/web/screens
 
 - `ComponentGallery.module.css` (25): Styles of the component gallery: sections stacked on the page rhythm, buttons wrapping on narrow screens.
@@ -134,6 +138,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `api.test.ts` (83): Tests of the typed API client: it adds the token, turns every failure into one error type, and a refused token ends the session.
 - `app.test.tsx` (20): Tests of the two entry points' root components: each renders its own page, with a named main heading.
+- `builder-model.test.ts` (206): Tests of the builder's model: edits keep the document the server expects, ids are never reused, and a place reads only earlier keys.
 - `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
 - `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
 - `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
@@ -144,6 +149,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/test/support
 
+- `about.ts` (96): A small about.json for the builder's tests: one Service with a trigger, and two reactions of different parameter kinds.
 - `axe.ts` (22): Automated accessibility check of the client tests: runs axe-core's WCAG 2.2 A and AA rules on rendered markup.
 - `render.tsx` (8): Renders a piece of UI the way the app does: inside the translations provider, so components can read their texts.
 - `server.ts` (18): Stand-in for the network in tests: the typed client really runs, only the HTTP answer is scripted.
