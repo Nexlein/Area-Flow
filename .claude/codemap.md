@@ -13,7 +13,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `CLAUDE.md` (56): Area-Flow
 - `HOWTOCONTRIBUTE.md` (284): How to contribute
 - `README.md` (83): Area-Flow
-- `compose.yaml` (59): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
+- `compose.yaml` (62): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
 ## .claude
@@ -106,7 +106,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## docs/architecture
 
 - `README.md` (105): Architecture
-- `auth.md` (61): Authentication and delegated access
+- `auth.md` (102): Authentication and delegated access
 - `hooks.md` (19): Hooks
 - `persistence-model.md` (47): Persistence model and data structures
 - `service-discovery.md` (13): Service discovery (`about.json`)
@@ -203,17 +203,24 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src
 
-- `app.ts` (29): Builds the Fastify application without listening, so tests can use inject().
-- `config.ts` (39): Reads and validates the server's settings from the environment.
+- `app.ts` (33): Builds the Fastify application without listening, so tests can use inject().
+- `config.ts` (48): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
-- `server.ts` (47): Server entry point: loads the configuration and serves the HTTP API.
+- `server.ts` (62): Server entry point: loads the configuration and serves the HTTP API.
+
+## server/src/accounts
+
+- `mail.ts` (24): Sends the server's own emails over SMTP: Mailpit in Docker Compose, a real relay in production.
+- `passwords.ts` (52): Password hashing with Argon2id, built into Node (no dependency); explained in docs/architecture/auth.md.
+- `store.ts` (96): What the account routes and the session guard read and write, and its PostgreSQL implementation.
 
 ## server/src/api
 
-- `auth.ts` (62): Bearer session guard: every route is protected unless it sets `config: { public: true }`.
+- `accounts.ts` (168): Local accounts: registration, email confirmation, login and logout.
+- `auth.ts` (68): Bearer session guard: every route is protected unless it sets `config: { public: true }`.
 - `errors.ts` (107): The one error shape every endpoint answers with, and the handler that produces it.
 - `health.ts` (21): Liveness probe for Docker Compose: public, no dependency checked.
-- `me.ts` (24): Example endpoint to copy: the caller's session.
+- `me.ts` (34): Example endpoint to copy: the caller's account.
 - `openapi.ts` (46): Generates the OpenAPI description from the route schemas and serves it with a browsable UI.
 
 ## server/src/engine
@@ -228,11 +235,14 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/test
 
+- `accounts.test.ts` (222): Tests of the account routes: register, confirm, log in, log out, on their success and failure paths.
 - `app.test.ts` (25): Tests of the public routes and the not-found answer.
-- `auth.test.ts` (65): Tests of the bearer session guard.
+- `auth.test.ts` (92): Tests of the bearer session guard.
 - `boundaries.test.ts` (71): Tests of the dependency rules of ADR 0005: ESLint refuses each forbidden import, and every Service is a flat folder.
-- `config.test.ts` (50): Tests of the environment configuration.
+- `config.test.ts` (70): Tests of the environment configuration.
 - `errors.test.ts` (104): Tests that every failure answers in the one error shape.
+- `fake-accounts.ts` (95): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `openapi.test.ts` (52): Tests that the committed OpenAPI description matches the routes, and that it is served.
+- `passwords.test.ts` (39): Tests of password hashing: Argon2id with OWASP parameters, a salt per hash, and a refused malformed hash.
 - `registry.test.ts` (143): Tests of the registry: which Service declarations start the server and which stop it.
