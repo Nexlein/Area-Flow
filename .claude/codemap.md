@@ -157,15 +157,15 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## docs/architecture
 
 - `README.md` (108): Architecture
-- `auth.md` (103): Authentication and delegated access
+- `auth.md` (151): Authentication and delegated access
 - `hooks.md` (19): Hooks
-- `persistence-model.md` (47): Persistence model and data structures
+- `persistence-model.md` (49): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
-- `workflow-model.md` (117): Workflow model and failure semantics
+- `workflow-model.md` (118): Workflow model and failure semantics
 
 ## docs/features
 
-- `README.md` (21): Selected features: where each criterion is observed
+- `README.md` (37): Selected features: where each criterion is observed
 
 ## docs/plan
 
@@ -205,7 +205,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## docs/security
 
 - `0000-template.md` (38): SEC-XXX: Template
-- `README.md` (10): Security evidence
+- `README.md` (11): Security evidence
+- `SEC-CRYPTO.md` (90): SEC-CRYPTO: Encryption at rest
 - `dependency-findings.md` (10): Accepted dependency findings
 
 ## docs/subject
@@ -255,6 +256,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## server/scripts
 
 - `openapi.ts` (14): Writes server/openapi.json from the route schemas: npm run openapi -w server.
+- `sec-crypto.ts` (63): Reproduces the SEC-CRYPTO evidence: stores a demo Service account through the real store, then opens its token.
 
 ## server/src
 
