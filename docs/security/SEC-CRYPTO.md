@@ -60,7 +60,7 @@ fake-access-token-for-the-sec-crypto-demo
 | The key: `TOKEN_ENCRYPTION_KEY`, 32 random bytes in base64, read from the environment; the server refuses to start without a valid one          | [`config.ts`](../../server/src/config.ts); Compose passes it from `.env`, never a default                              |
 | Tokens are read only by the server: no route returns one, and the token columns are selected only where a token is used                         | [`store.ts`](../../server/src/subscriptions/store.ts), [`api/subscriptions.ts`](../../server/src/api/subscriptions.ts) |
 
-Key provisioning: `echo "TOKEN_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> .env` once per machine. The key is not in the repository, the image or the database; `.env` is gitignored and gitleaks scans every commit.
+Key provisioning: generated once per machine into `.env`, as in the [setup](../../HOWTOCONTRIBUTE.md). The key is not in the repository, the image or the database; `.env` is gitignored and gitleaks scans every commit.
 
 ## Verification
 

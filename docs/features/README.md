@@ -25,13 +25,13 @@ MVP target: at least one third of the selected points observably advanced.
 
 **Owner:** Nexlein · **Need in our product:** we store third-party tokens that act for users unattended · **Design:** [auth: Service accounts](../architecture/auth.md#service-accounts) · **SEC evidence:** [SEC-CRYPTO.md](../security/SEC-CRYPTO.md)
 
-| Criterion                                                                 | Observed in (test, command, screen, document)                                                         | Status   |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------- |
-| What a dump exposed before encryption; the sensitive data                 | [Observed evidence](../security/SEC-CRYPTO.md#observed-evidence), `sec-crypto.ts plain`               | Done     |
-| Tokens encrypted with an authenticated cipher; ciphertext in the database | [Verification](../security/SEC-CRYPTO.md#verification), `pg_dump`                                     | Done     |
-| The key outside source, repository and database; provisioning documented  | [Protection](../security/SEC-CRYPTO.md#protection), `.env`                                            | Done     |
-| No token in the logs of a full AREA run                                   | Callback code in a request body, provider errors as codes only; full run once an OAuth2 Service ships | Partial  |
-| Key rotation documented, with the data under the previous key             | [Limits](../security/SEC-CRYPTO.md#limits): today's behaviour; rotation not built                     | Not done |
-| A tampered token is detected and refused                                  | `sec-crypto.ts open` after a one-byte change; `sealing.test.ts`, `credentials.test.ts`                | Done     |
+| Criterion                                                                 | Observed in (test, command, screen, document)                                                         | Status  |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------- |
+| What a dump exposed before encryption; the sensitive data                 | [Observed evidence](../security/SEC-CRYPTO.md#observed-evidence), `sec-crypto.ts plain`               | Done    |
+| Tokens encrypted with an authenticated cipher; ciphertext in the database | [Verification](../security/SEC-CRYPTO.md#verification), `pg_dump`                                     | Done    |
+| The key outside source, repository and database; provisioning documented  | [Protection](../security/SEC-CRYPTO.md#protection), `.env`                                            | Done    |
+| No token in the logs of a full AREA run                                   | Callback code in a request body, provider errors as codes only; full run once an OAuth2 Service ships | Partial |
+| Key rotation documented, with the data under the previous key             | [Limits](../security/SEC-CRYPTO.md#limits): today's behaviour; rotation not built                     | Partial |
+| A tampered token is detected and refused                                  | `sec-crypto.ts open` after a one-byte change; `sealing.test.ts`, `credentials.test.ts`                | Done    |
 
 **Limits:** see [SEC-CRYPTO limits](../security/SEC-CRYPTO.md#limits).
