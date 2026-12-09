@@ -1,6 +1,6 @@
 # SEC-CRYPTO: Encryption at rest
 
-**Claim:** a database dump shows no usable Service token, and a token changed in the database is refused, never sent · **Owner:** Nexlein · **Last verified:** 2026-12-09, branch `feat/oauth2-subscriptions` (#112)
+**Claim:** a database dump shows no usable Service token, and a token changed in the database is refused, never sent · **Owner:** Nexlein · **Last verified:** 2026-12-09, commit `0cc503e` (#112)
 
 Criteria: [`FEATURES.md`](../subject/FEATURES.md#sec-crypto). Design: [auth: Service accounts](../architecture/auth.md#service-accounts).
 
