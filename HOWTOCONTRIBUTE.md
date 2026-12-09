@@ -282,9 +282,45 @@ What a node must do, and why: [`workflow-model.md`, Node types](docs/architectur
 
 | Add a…    | To write: files, routing, API calls, texts, accessibility, tests | Written by |
 | --------- | ---------------------------------------------------------------- | ---------- |
-| Screen    | TBD (route, layout, typed API client, loading and error states)  | F1         |
+| Screen    | [Add a screen](#add-a-screen)                                    | F1         |
 | Component | [Add a component](#add-a-component)                              | F2         |
 | Text      | [Add a text](#add-a-text)                                        | F2         |
+
+#### Add a screen
+
+A screen is one file in `client/src/web/screens/` and one line in the route table. Copy [`Me.tsx`](client/src/web/screens/Me.tsx): it is protected, calls the server and shows the shared loading and error states.
+
+```mermaid
+flowchart LR
+  R[routes.tsx] -->|public| L[Login]
+  R -->|guard: logged in?| G[ProtectedRoute]
+  G -->|no| L
+  G -->|yes| S[Your screen]
+  S -->|Resource load| C["call(api.GET(...))"]
+  C -->|typed by| O[(server/openapi.json)]
+  C -->|Bearer token| SRV[Server]
+  SRV -->|401| X[session ends, guard goes to login]
+```
+
+| Piece                                  | What it does for you                                                                                                                                     |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `web/routes.tsx`                       | The route table. Under `ProtectedRoute`, a screen needs a session; a screen outside it (login) is public. The guard is a convenience: the server decides |
+| `shared/api/client.ts`                 | `api.GET('/path')`, `api.POST(...)`: paths, parameters and bodies are checked against the OpenAPI, and the bearer token is added                         |
+| `call(...)`                            | Turns a request into its data, or throws one `ApiRequestError` (`status`, `code`, `fields`), whether the server answered an error or the network failed  |
+| `<Resource load={...}>{(data) => ...}` | Loading text, the translated error with a "Try again" button, then your content with the data: the same on every screen                                  |
+| `shared/session/session.ts`            | `session.isLoggedIn()`, `start(token)`, `end()`. A 401 from the server ends the session, which sends the user to login                                   |
+| `Page`                                 | The screen frame ([Add a component](#add-a-component)); focus moves to it on each route change                                                           |
+
+1. Write `client/src/web/screens/Name.tsx`, wrapped in `<Page title={t('name.title')}>`. Read data with `<Resource load={() => call(api.GET('/path'))}>`; send data with `await call(api.POST('/path', { body }))` inside a `Form`'s `onSubmit` ([Add a component](#add-a-component)).
+2. Register it in `routes.tsx`, under `ProtectedRoute` unless anyone may open it.
+3. Texts: a `name.*` area in `en.ts` and `fr.ts` ([Add a text](#add-a-text)). A server error needs no text of yours: `error.<code>` already words it; a code that deserves its own sentence is added to `KNOWN_CODES` in `shared/api/errors.ts` with its `error.*` texts. For a `VALIDATION_FAILED` on a form, turn `error.fields` into the form's `errors` with texts of your area: the server's `message` is English, for developers, and is never shown.
+4. Test it in `client/test/name.test.tsx`: script the server with `stubServer` from `test/support/server.ts` (the typed client really runs), open the route, and assert the loading, success and failure states and the accessibility check. [`routes.test.tsx`](client/test/routes.test.tsx) shows each.
+
+**The contract.** `client/src/shared/api/schema.d.ts` is generated from `server/openapi.json` and committed. When the server's contract changes, `npm run api:check -w client` (part of `npm run check` and CI) fails; run `npm run api:types -w client`, then fix what no longer compiles. A client call to a removed path, a renamed field or a wrong body fails the typecheck, never production. Never edit `schema.d.ts` by hand.
+
+**Calling the server.** The client calls `/api/...` on its own origin (no CORS, the token never leaves it): `npm run dev` forwards it to `http://localhost:8080` with the prefix removed (`API_PROXY_TARGET` changes the target), and the production proxy will do the same. The Android client's configurable server address will set `VITE_API_URL`.
+
+**Session.** The token is the one the server issues ([`auth.md`](docs/architecture/auth.md#sessions)), kept in `localStorage`. Until the login endpoint exists, `npm run dev` shows a field on the login screen to paste a token; a production build does not contain it.
 
 #### Add a component
 

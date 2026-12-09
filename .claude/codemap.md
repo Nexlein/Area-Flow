@@ -9,9 +9,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `.gitattributes` (14): LF everywhere, also on Windows checkouts: hooks and scripts break with CRLF.
 - `.gitignore` (93): Files git never tracks: secrets, dependencies, build output, local settings.
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
-- `.prettierignore` (7): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
+- `.prettierignore` (9): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (324): How to contribute
+- `HOWTOCONTRIBUTE.md` (360): How to contribute
 - `README.md` (83): Area-Flow
 - `compose.yaml` (62): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
@@ -57,12 +57,16 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `capacitor.config.ts` (10): Capacitor configuration: the Android app wraps the mobile build (dist/mobile), never the web one.
 - `eslint.config.ts` (22): ESLint configuration of the client: the server's type-aware rules, plus Solid's reactivity rules and accessibility rules on JSX.
 - `index.html` (13): Web entry point: the page Vite builds into dist/web, where the workflow builder will live.
-- `vite.config.ts` (22): Vite and Vitest configuration: the default mode builds the web entry, `--mode mobile` the Android one.
+- `vite.config.ts` (31): Vite and Vitest configuration: the default mode builds the web entry, `--mode mobile` the Android one.
 - Also: `package.json`, `tsconfig.json`
 
 ## client/mobile
 
 - `index.html` (13): Android entry point: the page Vite builds into dist/mobile, which Capacitor wraps in the APK (never the builder).
+
+## client/scripts
+
+- `api-types.ts` (24): Generates the client's API types from the server's OpenAPI file; `--check` fails when the committed types are out of date.
 
 ## client/src/mobile
 
@@ -73,11 +77,22 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `mount.ts` (7): Finds the element both entry points render into; code under src/shared is used by the web and Android clients alike.
 
+## client/src/shared/api
+
+- `Resource.tsx` (43): Data a screen loads from the server: the same wait, the same translated error with a retry, and the data once it is there, on every screen.
+- `client.ts` (80): The typed client every screen calls the server through: paths and bodies are checked against the OpenAPI, the token is added, a refused t...
+- `errors.ts` (35): The one error every server call fails with, so screens handle a refused request, a validation error and a lost network alike.
+- `schema.d.ts` (557): Types of the server's API, generated from server/openapi.json by scripts/api-types.ts: never edit by hand.
+
 ## client/src/shared/i18n
 
-- `en.ts` (44): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
-- `fr.ts` (41): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `en.ts` (70): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (66): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
 - `i18n.tsx` (117): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
+
+## client/src/shared/session
+
+- `session.ts` (43): Who is logged in: the server's session token, kept on this device, and a signal every screen and the route guard read.
 
 ## client/src/shared/ui
 
@@ -96,33 +111,42 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `TextField.tsx` (37): Text field of the clients: a native input inside a labelled Field, for names, emails, passwords and URLs.
 - `Toggle.module.css` (80): Styles of Toggle: a track and a knob drawn on the checkbox itself, the knob springing to the right and filling when on.
 - `Toggle.tsx` (49): On/off switch of the clients: a native checkbox exposed as a switch, showing the state its owner holds, not its own.
-- `theme.css` (114): Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables.
+- `theme.css` (129): Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables.
 
 ## client/src/web
 
-- `App.tsx` (11): Root component of the web client: the translations around every screen; it shows the component gallery until F1's router (#109) lands.
+- `App.tsx` (13): Root component of the web client: the translations and the router around every screen.
+- `ProtectedRoute.tsx` (14): Route guard: shows its screens only to a logged-in user and sends anyone else to login.
+- `Shell.tsx` (52): Frame around every screen: skip link, language picker and logout, and focus moved to the new screen on each route change.
 - `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
+- `routes.tsx` (19): Route table of the web client: the one place a screen is registered.
 
 ## client/src/web/screens
 
 - `ComponentGallery.module.css` (25): Styles of the component gallery: sections stacked on the page rhythm, buttons wrapping on narrow screens.
 - `ComponentGallery.tsx` (113): Example screen of the web client: every shared component in use, the pattern a slice copies for its own screens.
+- `Login.tsx` (47): Login screen, the public page the route guard leads to; the accounts feature (A2) replaces its body with the real sign-in form.
+- `Me.tsx` (19): Example screen to copy: a protected page that loads data from the server and shows the shared loading and error states.
+- `NotFound.tsx` (14): Screen for an address no route matches, so a mistyped link ends on a page of the app rather than a blank one.
 - `galleryApi.ts` (15): Stand-in for the profile endpoint the component gallery calls: a module of its own, so tests replace it the way they will replace the rea...
 
 ## client/test
 
-- `app.test.tsx` (19): Tests of the two entry points' root components: each renders its own page, with a named main heading.
+- `api.test.ts` (83): Tests of the typed API client: it adds the token, turns every failure into one error type, and a refused token ends the session.
+- `app.test.tsx` (20): Tests of the two entry points' root components: each renders its own page, with a named main heading.
 - `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
 - `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
 - `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
 - `mount.test.ts` (17): Tests of the shared mount helper: it returns the root element, and fails loudly when the page has none.
-- `setup.ts` (11): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
+- `routes.test.tsx` (140): Tests of the web client's routing: the guard keeps a logged-out user off protected screens, and the example screen shows the shared states.
+- `setup.ts` (19): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
 - `theme.test.ts` (79): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
 
 ## client/test/support
 
 - `axe.ts` (22): Automated accessibility check of the client tests: runs axe-core's WCAG 2.2 A and AA rules on rendered markup.
 - `render.tsx` (8): Renders a piece of UI the way the app does: inside the translations provider, so components can read their texts.
+- `server.ts` (18): Stand-in for the network in tests: the typed client really runs, only the HTTP answer is scripted.
 
 ## client/test/ui
 

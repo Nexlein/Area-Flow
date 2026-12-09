@@ -2,14 +2,39 @@
 import type { Messages } from './en.ts';
 
 export const fr: Messages = {
-  'ui.alert.error': 'Erreur\u00a0:',
-  'ui.alert.info': 'Information\u00a0:',
-  'ui.alert.success': 'Succès\u00a0:',
-  'ui.alert.warning': 'Attention\u00a0:',
-  'ui.field.errorPrefix': 'Erreur\u00a0:',
+  'ui.alert.error': 'Erreur :',
+  'ui.alert.info': 'Information :',
+  'ui.alert.success': 'Succès :',
+  'ui.alert.warning': 'Attention :',
+  'ui.field.errorPrefix': 'Erreur :',
   'ui.field.required': '(obligatoire)',
   'ui.form.errorSummary': 'Corrigez les points suivants pour continuer',
   'ui.language.label': 'Langue',
+
+  'error.UNAUTHENTICATED': 'Votre session est terminée. Connectez-vous à nouveau.',
+  'error.VALIDATION_FAILED': 'Le serveur a refusé les données envoyées. Vérifiez-les et réessayez.',
+  'error.NETWORK': 'Le serveur est injoignable. Vérifiez votre connexion et réessayez.',
+  'error.UNKNOWN': 'Un problème est survenu de notre côté. Réessayez dans un instant.',
+  'error.title': 'Impossible de charger cet écran',
+
+  'resource.loading': 'Chargement…',
+  'resource.retry': 'Réessayer',
+
+  'app.skipLink': 'Aller au contenu',
+  'app.logout': 'Se déconnecter',
+
+  'login.title': 'Connexion',
+  'login.intro': 'Le formulaire de connexion arrive avec la fonctionnalité des comptes.',
+  'login.devTitle': 'Développement uniquement',
+  'login.devToken': 'Jeton de session',
+  'login.devHint': 'Collez un jeton accepté par le serveur pour essayer les écrans protégés.',
+  'login.devSubmit': 'Utiliser ce jeton',
+
+  'notFound.title': 'Page introuvable',
+  'notFound.back': "Retour à l'accueil",
+
+  'me.title': 'Votre compte',
+  'me.email': 'Connecté en tant que {email}',
 
   'gallery.title': 'Composants',
   'gallery.intro': 'Les briques de chaque écran, chacune dans son état normal et en erreur.',

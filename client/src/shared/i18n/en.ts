@@ -10,6 +10,32 @@ export const en = {
   'ui.form.errorSummary': 'Fix the following to continue',
   'ui.language.label': 'Language',
 
+  // Shown for a failed server call: one text per error `code` (api/errors.ts), so every screen words it the same way
+  'error.UNAUTHENTICATED': 'Your session has ended. Log in again.',
+  'error.VALIDATION_FAILED': 'The server refused the data you sent. Check it and try again.',
+  'error.NETWORK': 'The server cannot be reached. Check your connection and try again.',
+  'error.UNKNOWN': 'Something went wrong on our side. Try again in a moment.',
+  'error.title': 'Could not load this screen',
+
+  'resource.loading': 'Loading…',
+  'resource.retry': 'Try again',
+
+  'app.skipLink': 'Skip to the content',
+  'app.logout': 'Log out',
+
+  'login.title': 'Log in',
+  'login.intro': 'The sign-in form comes with the accounts feature.',
+  'login.devTitle': 'Development only',
+  'login.devToken': 'Session token',
+  'login.devHint': 'Paste a token the server accepts to try the protected screens.',
+  'login.devSubmit': 'Use this token',
+
+  'notFound.title': 'Page not found',
+  'notFound.back': 'Back to the home page',
+
+  'me.title': 'Your account',
+  'me.email': 'Signed in as {email}',
+
   'gallery.title': 'Components',
   'gallery.intro':
     'The building blocks every screen is made of, each in its normal and error state.',
