@@ -1,6 +1,7 @@
 // Server entry point: loads the configuration and serves the HTTP API.
 import { buildApp } from './app.ts';
 import { ConfigError, loadConfig, type Config } from './config.ts';
+import { createDb } from './db.ts';
 import { createRegistry } from './engine/registry.ts';
 import { services } from './services/index.ts';
 
@@ -21,6 +22,19 @@ const registry = createRegistry(services);
 const app = await buildApp({ logger: true });
 // Host only: the full URL holds the password
 app.log.info({ databaseHost: new URL(config.databaseUrl).host }, 'configuration loaded');
+
+// Fails at startup, not on the first request, when the database is unreachable
+const db = createDb(config.databaseUrl);
+try {
+  await db.$queryRaw`SELECT 1`;
+} catch (error) {
+  app.log.fatal(
+    { databaseHost: new URL(config.databaseUrl).host, reason: (error as Error).name },
+    'database unreachable',
+  );
+  process.exit(1);
+}
+app.addHook('onClose', () => db.$disconnect());
 app.log.info({ services: registry.services().map((service) => service.id) }, 'services registered');
 
 // Not localhost: other containers could not reach it
