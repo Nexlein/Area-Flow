@@ -9,21 +9,28 @@ import { aboutRoutes } from './api/about.ts';
 import { healthRoutes } from './api/health.ts';
 import { meRoutes } from './api/me.ts';
 import { installOpenApi } from './api/openapi.ts';
+import { workflowRoutes } from './api/workflows.ts';
 import type { Registry } from './engine/contract/index.ts';
+import { offlineWorkflowStore, type WorkflowStore } from './workflows/store.ts';
 
 export interface AppOptions extends FastifyServerOptions {
   /** Built by server.ts from the shipped Services; tests pass their own. */
   registry: Registry;
   /** Left out (the OpenAPI script): no session exists and every account write fails. */
   accounts?: AccountDeps;
+  /** Left out (the OpenAPI script): every workflow call fails. */
+  workflows?: WorkflowStore;
 }
 
 export async function buildApp({
   registry,
   accounts = { store: offlineAccountStore, sendMail: offlineMailer, webUrl: 'http://localhost' },
+  workflows = offlineWorkflowStore,
   ...options
 }: AppOptions): Promise<FastifyInstance> {
-  const app = Fastify(options);
+  // Fastify's validator deletes a field the schema forbids and goes on: a workflow with a second condition would be saved
+  // without it. Refused instead, as `additionalProperties: false` says
+  const app = Fastify({ ajv: { customOptions: { removeAdditional: false } }, ...options });
 
   // Hooks first: they shape every route registered after them
   installErrorHandling(app);
@@ -34,6 +41,7 @@ export async function buildApp({
   aboutRoutes(app, registry);
   accountRoutes(app, accounts);
   meRoutes(app, accounts.store);
+  workflowRoutes(app, { store: workflows, registry });
 
   return app;
 }

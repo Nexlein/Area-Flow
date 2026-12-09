@@ -32,7 +32,7 @@ const Login = Type.Object(
 );
 // `type: 'null'` makes the OpenAPI list no content; typed undefined, so `send(undefined)` sends an empty body
 // (a null would be sent as the text "null")
-const NoContent = Type.Unsafe<undefined>({ type: 'null', description: 'No body' });
+export const NoContent = Type.Unsafe<undefined>({ type: 'null', description: 'No body' });
 
 export function accountRoutes(
   fastify: FastifyInstance,

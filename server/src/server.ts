@@ -7,6 +7,7 @@ import { createDb } from './db.ts';
 import { createEngine, createMemoryStore } from './engine/hooks/index.ts';
 import { createRegistry } from './engine/contract/index.ts';
 import { services } from './services/index.ts';
+import { prismaWorkflowStore } from './workflows/store.ts';
 
 let config: Config;
 try {
@@ -31,6 +32,7 @@ const app = await buildApp({
     sendMail: smtpMailer(config.smtpUrl),
     webUrl: config.webUrl,
   },
+  workflows: prismaWorkflowStore(db),
 });
 // Hosts only: the full URLs hold passwords
 app.log.info(
