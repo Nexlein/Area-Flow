@@ -180,12 +180,12 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/architecture
 
-- `README.md` (108): Architecture
+- `README.md` (110): Architecture
 - `auth.md` (103): Authentication and delegated access
 - `hooks.md` (19): Hooks
 - `persistence-model.md` (47): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
-- `workflow-model.md` (117): Workflow model and failure semantics
+- `workflow-model.md` (158): Workflow model and failure semantics
 
 ## docs/features
 
