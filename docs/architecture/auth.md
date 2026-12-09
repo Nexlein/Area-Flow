@@ -22,18 +22,18 @@ sequenceDiagram
 
 ## Decisions
 
-| Question                                                                     | Answer                           |
-| ---------------------------------------------------------------------------- | -------------------------------- |
-| Account confirmation; what an unconfirmed account can do                     |                                  |
-| Password storage: algorithm and parameters                                   |                                  |
-| Session or token given to the clients: format, lifetime, storage, revocation | [Opaque bearer token](#sessions) |
-| OIDC providers                                                               |                                  |
-| Redirects and callbacks on web and Android (state, PKCE)                     |                                  |
-| Linking an external identity: first login, email already used, unlinking     |                                  |
-| Scopes requested per Service, and why each                                   |                                  |
-| Where delegated credentials live, how they are protected                     |                                  |
-| Refresh, expiry, revocation; hooks when a token stops working                |                                  |
-| Account deletion: what happens to the credentials                            |                                  |
+| Question                                                                     | Answer                                                                                                                         |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Account confirmation; what an unconfirmed account can do                     |                                                                                                                                |
+| Password storage: algorithm and parameters                                   |                                                                                                                                |
+| Session or token given to the clients: format, lifetime, storage, revocation | [Opaque bearer token](#sessions)                                                                                               |
+| OIDC providers                                                               |                                                                                                                                |
+| Redirects and callbacks on web and Android (state, PKCE)                     |                                                                                                                                |
+| Linking an external identity: first login, email already used, unlinking     |                                                                                                                                |
+| Scopes requested per Service, and why each                                   |                                                                                                                                |
+| Where delegated credentials live, how they are protected                     |                                                                                                                                |
+| Refresh, expiry, revocation; hooks when a token stops working                |                                                                                                                                |
+| Account deletion: what happens to the credentials                            | Deleted with the account: sessions, Service tokens, workflows and runs cascade ([persistence](persistence-model.md#decisions)) |
 
 A third-party token is never sent to a client and never logged.
 

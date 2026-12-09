@@ -128,11 +128,29 @@ Each guide is written by the architecture task that builds the part ([task break
 | Add a…             | To write: files, interface, registration, published keys, tests                                                      | Written by |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------- |
 | Endpoint           | [Server: add an endpoint](#server-add-an-endpoint)                                                                   | B2         |
-| Table or column    | TBD (Prisma schema, migration, test database)                                                                        | B1         |
+| Table or column    | [Server: add a table or column](#server-add-a-table-or-column); test database: TBD                                   | B1         |
 | Service            | [Server: add a workflow node type](#server-add-a-workflow-node-type), steps 1 and 5; OAuth2 settings: TBD (S1)       | B3         |
 | Action             | [Server: add a workflow node type](#server-add-a-workflow-node-type), `kind: 'trigger'`; how hooks poll it: TBD (B4) | B3, B4     |
 | REAction           | [Server: add a workflow node type](#server-add-a-workflow-node-type), `kind: 'reaction'`; retries: TBD (ENG-RETRY)   | B3, B4     |
 | Workflow node type | [Server: add a workflow node type](#server-add-a-workflow-node-type)                                                 | B3         |
+
+#### Server: add a table or column
+
+The tables and why: [`docs/architecture/persistence-model.md`](docs/architecture/persistence-model.md).
+
+1. Edit [`server/prisma/schema.prisma`](server/prisma/schema.prisma). A new id is `String @id @default(dbgenerated("uuidv7()")) @db.Uuid`; a relation to a user or a workflow ends in `onDelete: Cascade`. A new column on an existing table is optional or has a default, so rows already stored stay valid.
+2. `npm install` regenerates the client (or `npm exec -w server -- prisma generate`).
+3. Write the migration from the difference with `dev`, no database needed:
+   ```bash
+   git show origin/dev:server/prisma/schema.prisma > /tmp/before.prisma
+   cd server && npx prisma migrate diff --from-schema /tmp/before.prisma \
+     --to-schema prisma/schema.prisma --script -o prisma/migrations/<YYYYMMDDHHmmss>_<what>/migration.sql
+   ```
+   Add a first line `-- <purpose>.` to the file.
+4. `docker compose up --build`: the `migrate` service applies it before the server starts.
+5. Update the table of `persistence-model.md`.
+
+Two slices changing the schema at once: never edit a migration already on `dev`. If `dev` gained a migration after yours was written, merge `dev`, delete your migration folder and write it again with step 3, so it comes after theirs and contains only your change.
 
 #### Server: add an endpoint
 
