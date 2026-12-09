@@ -218,9 +218,11 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/engine
 
+- `condition.ts` (37): Decides which branch of a workflow's condition runs.
 - `contract.ts` (166): The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
 - `format.ts` (87): The stored shape of a workflow, as one TypeBox schema: the route schemas validate requests with it, the OpenAPI publishes it, and the Typ...
 - `registry.ts` (141): Checks the Service declarations once and answers lookups: the one catalogue about.json, the save checks and the executor read.
+- `substitute.ts` (63): Replaces the key paths of a node's parameters with the values earlier nodes published: data in, data out, never code.
 
 ## server/src/services
 
@@ -237,3 +239,4 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `openapi.test.ts` (52): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `registry.test.ts` (166): Tests of the registry: which Service declarations start the server and which stop it.
+- `substitute.test.ts` (144): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
