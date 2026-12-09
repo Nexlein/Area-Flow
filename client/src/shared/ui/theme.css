@@ -103,6 +103,21 @@ body {
   border: 0;
 }
 
+/* First stop of the keyboard: hidden until focused, then a visible way to jump over the header (WCAG 2.4.1) */
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

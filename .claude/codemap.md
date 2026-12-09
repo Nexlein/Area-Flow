@@ -111,27 +111,34 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `TextField.tsx` (37): Text field of the clients: a native input inside a labelled Field, for names, emails, passwords and URLs.
 - `Toggle.module.css` (80): Styles of Toggle: a track and a knob drawn on the checkbox itself, the knob springing to the right and filling when on.
 - `Toggle.tsx` (49): On/off switch of the clients: a native checkbox exposed as a switch, showing the state its owner holds, not its own.
-- `theme.css` (114): Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables.
+- `theme.css` (129): Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables.
 
 ## client/src/web
 
-- `App.tsx` (11): Root component of the web client: the translations around every screen; it shows the component gallery until F1's router (#109) lands.
+- `App.tsx` (13): Root component of the web client: the translations and the router around every screen.
+- `ProtectedRoute.tsx` (14): Route guard: shows its screens only to a logged-in user and sends anyone else to login.
+- `Shell.tsx` (52): Frame around every screen: skip link, language picker and logout, and focus moved to the new screen on each route change.
 - `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
+- `routes.tsx` (19): Route table of the web client: the one place a screen is registered.
 
 ## client/src/web/screens
 
 - `ComponentGallery.module.css` (25): Styles of the component gallery: sections stacked on the page rhythm, buttons wrapping on narrow screens.
 - `ComponentGallery.tsx` (113): Example screen of the web client: every shared component in use, the pattern a slice copies for its own screens.
+- `Login.tsx` (47): Login screen, the public page the route guard leads to; the accounts feature (A2) replaces its body with the real sign-in form.
+- `Me.tsx` (19): Example screen to copy: a protected page that loads data from the server and shows the shared loading and error states.
+- `NotFound.tsx` (14): Screen for an address no route matches, so a mistyped link ends on a page of the app rather than a blank one.
 - `galleryApi.ts` (15): Stand-in for the profile endpoint the component gallery calls: a module of its own, so tests replace it the way they will replace the rea...
 
 ## client/test
 
 - `api.test.ts` (71): Tests of the typed API client: it adds the token, turns every failure into one error type, and a refused token ends the session.
-- `app.test.tsx` (19): Tests of the two entry points' root components: each renders its own page, with a named main heading.
+- `app.test.tsx` (20): Tests of the two entry points' root components: each renders its own page, with a named main heading.
 - `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
 - `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
 - `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
 - `mount.test.ts` (17): Tests of the shared mount helper: it returns the root element, and fails loudly when the page has none.
+- `routes.test.tsx` (140): Tests of the web client's routing: the guard keeps a logged-out user off protected screens, and the example screen shows the shared states.
 - `setup.ts` (19): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
 - `theme.test.ts` (79): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
 

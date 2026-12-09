@@ -1,11 +1,13 @@
-// Root component of the web client: the translations around every screen; it shows the component gallery until F1's router (#109) lands.
+// Root component of the web client: the translations and the router around every screen. The route table is in routes.tsx.
+import { Router } from '@solidjs/router';
 import { I18nProvider } from '../shared/i18n/i18n.tsx';
-import { ComponentGallery } from './screens/ComponentGallery.tsx';
+import { routes } from './routes.tsx';
+import { Shell } from './Shell.tsx';
 
 export function App() {
   return (
     <I18nProvider>
-      <ComponentGallery />
+      <Router root={Shell}>{routes}</Router>
     </I18nProvider>
   );
 }
