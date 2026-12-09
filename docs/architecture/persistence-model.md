@@ -39,9 +39,9 @@ erDiagram
 
 ## Retention
 
-| Data                    | Kept for                                                                   | Why                                                                                 | Enforced by                           |
-| ----------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------- |
-| `SeenOccurrence`        | 30 days, and deleted when the workflow is re-enabled or its trigger edited | Longer than any provider's redelivery delay; the cursor already blocks older events | Hook runner (#114), index on `seenAt` |
-| Sessions, confirmations | Until they expire                                                          | Of no use afterwards                                                                | To decide in #110                     |
-| Runs                    | To decide in #119                                                          |                                                                                     |                                       |
-| Everything a user owns  | Until the user is deleted                                                  | Cascade, above                                                                      | Foreign keys                          |
+| Data                    | Kept for                                                                   | Why                                                                                 | Enforced by                                           |
+| ----------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `SeenOccurrence`        | 30 days, and deleted when the workflow is re-enabled or its trigger edited | Longer than any provider's redelivery delay; the cursor already blocks older events | Hook runner (#114), index on `seenAt`                 |
+| Sessions, confirmations | Until used, replaced or, for sessions, the user's next login after expiry  | Of no use afterwards; an expired row is ignored                                     | Account routes (#110, [auth](auth.md#local-accounts)) |
+| Runs                    | To decide in #119                                                          |                                                                                     |                                                       |
+| Everything a user owns  | Until the user is deleted                                                  | Cascade, above                                                                      | Foreign keys                                          |

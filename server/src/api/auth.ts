@@ -1,16 +1,22 @@
 // Bearer session guard: every route is protected unless it sets `config: { public: true }`.
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { ApiErrorRef, HttpError } from './errors.ts';
 import { DOCS_PATH } from './openapi.ts';
 
 export interface Session {
+  /** The token's hash: logout deletes the session by it. */
   id: string;
   userId: string;
 }
 
-/** Finds an unexpired session by token hash; #110 backs it with the database. */
+/** Finds an unexpired session by token hash. */
 export type FindSession = (tokenHash: string) => Promise<Session | null>;
+
+/** A session or confirmation token: 256 random bits, URL-safe. */
+export function newToken(): string {
+  return randomBytes(32).toString('base64url');
+}
 
 declare module 'fastify' {
   interface FastifyContextConfig {
