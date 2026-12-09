@@ -22,7 +22,7 @@ export class TamperedError extends Error {
 
 export interface Sealer {
   /** `place` names where the value is stored, e.g. `<user id>/<service id>/access`, and must be given to open it. */
-  seal(plain: string, place: string): Buffer;
+  seal(plain: string, place: string): Buffer<ArrayBuffer>;
   /** The sealed value, or TamperedError when one byte differs or `place` is another one. */
   open(sealed: Uint8Array, place: string): string;
 }

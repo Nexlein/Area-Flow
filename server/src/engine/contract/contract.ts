@@ -165,6 +165,11 @@ export interface OAuth2Settings {
   revokeUrl?: string;
   /** Only what the nodes need: the user reads them on the consent page. */
   scopes: readonly string[];
+  /**
+   * How the app proves itself at the token endpoint (RFC 6749 §2.3.1): HTTP Basic by default, which every provider must
+   * accept; `body` for one that only reads `client_id` and `client_secret` from the form.
+   */
+  clientAuth?: 'basic' | 'body';
 }
 
 /** A Service and the Actions and REActions it offers: the unit `about.json` lists. */

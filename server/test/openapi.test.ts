@@ -42,8 +42,9 @@ test('every operation documents a success and its errors', async () => {
     for (const [method, operation] of Object.entries(methods)) {
       const at = `${method.toUpperCase()} ${path}`;
       const statuses = Object.keys(operation.responses);
+      // A redirect is the success of a route the browser opens (the OAuth2 callback)
       assert.ok(
-        statuses.some((s) => s.startsWith('2')),
+        statuses.some((s) => s.startsWith('2') || s.startsWith('3')),
         `${at} has no success response`,
       );
       assert.ok(statuses.includes('500'), `${at} does not document 500`);

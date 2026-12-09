@@ -1,16 +1,36 @@
 // Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
 import { smtpMailer } from './accounts/mail.ts';
 import { prismaAccountStore } from './accounts/store.ts';
-import { buildApp } from './app.ts';
-import { ConfigError, loadConfig, type Config } from './config.ts';
+import { buildApp, LOGGER } from './app.ts';
+import {
+  ConfigError,
+  loadConfig,
+  loadOAuthClients,
+  type Config,
+  type OAuthClient,
+} from './config.ts';
 import { createDb } from './db.ts';
 import { createEngine, createMemoryStore } from './engine/hooks/index.ts';
 import { createRegistry } from './engine/contract/index.ts';
 import { services } from './services/index.ts';
+import { createConnections } from './subscriptions/connections.ts';
+import { createSealer } from './subscriptions/sealing.ts';
+import { prismaSubscriptionStore } from './subscriptions/store.ts';
+
+// Before anything listens: a broken Service declaration stops the server here, naming it (ADR 0005)
+const registry = createRegistry(services);
 
 let config: Config;
+let oauthClients: ReadonlyMap<string, OAuthClient>;
 try {
   config = loadConfig();
+  // Every OAuth2 Service needs its app now, not at the first connection
+  oauthClients = loadOAuthClients(
+    registry
+      .services()
+      .filter((service) => service.auth.kind === 'oauth2')
+      .map((service) => service.id),
+  );
 } catch (error) {
   if (error instanceof ConfigError) {
     console.error(`Configuration error: ${error.message}`);
@@ -19,18 +39,24 @@ try {
   throw error;
 }
 
-// Before anything listens: a broken Service declaration stops the server here, naming it (ADR 0005)
-const registry = createRegistry(services);
-
 const db = createDb(config.databaseUrl);
+const connections = createConnections({
+  store: prismaSubscriptionStore(db),
+  sealer: createSealer(config.tokenKey),
+  clients: oauthClients,
+  apiUrl: config.apiUrl,
+  // Called only once the app below exists
+  log: { warn: (details, message) => app.log.warn(details, message) },
+});
 const app = await buildApp({
   registry,
-  logger: true,
+  logger: LOGGER,
   accounts: {
     store: prismaAccountStore(db),
     sendMail: smtpMailer(config.smtpUrl),
     webUrl: config.webUrl,
   },
+  subscriptions: { connections, webUrl: config.webUrl },
 });
 // Hosts only: the full URLs hold passwords
 app.log.info(
