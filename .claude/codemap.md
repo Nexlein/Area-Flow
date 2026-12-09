@@ -219,7 +219,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## server/src/engine
 
 - `contract.ts` (166): The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
-- `format.ts` (86): The stored shape of a workflow, as one TypeBox schema: the route schemas validate requests with it, the OpenAPI publishes it, and the Typ...
+- `format.ts` (87): The stored shape of a workflow, as one TypeBox schema: the route schemas validate requests with it, the OpenAPI publishes it, and the Typ...
 - `registry.ts` (141): Checks the Service declarations once and answers lookups: the one catalogue about.json, the save checks and the executor read.
 
 ## server/src/services
