@@ -82,6 +82,490 @@
         }
       }
     },
+    "/about.json": {
+      "get": {
+        "summary": "The Services, Actions and REActions the server offers",
+        "tags": [
+          "about"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "version",
+                    "services"
+                  ],
+                  "properties": {
+                    "version": {
+                      "type": "number",
+                      "enum": [
+                        1
+                      ]
+                    },
+                    "services": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "name",
+                          "description",
+                          "auth",
+                          "actions",
+                          "reactions"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "object",
+                            "required": [
+                              "en",
+                              "fr"
+                            ],
+                            "properties": {
+                              "en": {
+                                "type": "string"
+                              },
+                              "fr": {
+                                "type": "string"
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "auth": {
+                            "enum": [
+                              "none",
+                              "oauth2"
+                            ]
+                          },
+                          "actions": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "label",
+                                "description",
+                                "params",
+                                "outputs"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "object",
+                                  "required": [
+                                    "en",
+                                    "fr"
+                                  ],
+                                  "properties": {
+                                    "en": {
+                                      "type": "string"
+                                    },
+                                    "fr": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "additionalProperties": false
+                                },
+                                "description": {
+                                  "type": "object",
+                                  "required": [
+                                    "en",
+                                    "fr"
+                                  ],
+                                  "properties": {
+                                    "en": {
+                                      "type": "string"
+                                    },
+                                    "fr": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "additionalProperties": false
+                                },
+                                "params": {
+                                  "type": "object",
+                                  "additionalProperties": {
+                                    "type": "object",
+                                    "required": [
+                                      "type",
+                                      "required",
+                                      "label",
+                                      "description"
+                                    ],
+                                    "properties": {
+                                      "type": {
+                                        "enum": [
+                                          "string",
+                                          "number",
+                                          "boolean"
+                                        ]
+                                      },
+                                      "required": {
+                                        "type": "boolean"
+                                      },
+                                      "label": {
+                                        "type": "object",
+                                        "required": [
+                                          "en",
+                                          "fr"
+                                        ],
+                                        "properties": {
+                                          "en": {
+                                            "type": "string"
+                                          },
+                                          "fr": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "additionalProperties": false
+                                      },
+                                      "description": {
+                                        "type": "object",
+                                        "required": [
+                                          "en",
+                                          "fr"
+                                        ],
+                                        "properties": {
+                                          "en": {
+                                            "type": "string"
+                                          },
+                                          "fr": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "additionalProperties": false
+                                      },
+                                      "choices": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "required": [
+                                            "value",
+                                            "label"
+                                          ],
+                                          "properties": {
+                                            "value": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "type": "number"
+                                                },
+                                                {
+                                                  "type": "boolean"
+                                                }
+                                              ]
+                                            },
+                                            "label": {
+                                              "type": "object",
+                                              "required": [
+                                                "en",
+                                                "fr"
+                                              ],
+                                              "properties": {
+                                                "en": {
+                                                  "type": "string"
+                                                },
+                                                "fr": {
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "additionalProperties": false
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "default": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "boolean"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                },
+                                "outputs": {
+                                  "type": "object",
+                                  "additionalProperties": {
+                                    "type": "object",
+                                    "required": [
+                                      "type",
+                                      "label",
+                                      "optional"
+                                    ],
+                                    "properties": {
+                                      "type": {
+                                        "enum": [
+                                          "string",
+                                          "number",
+                                          "boolean"
+                                        ]
+                                      },
+                                      "label": {
+                                        "type": "object",
+                                        "required": [
+                                          "en",
+                                          "fr"
+                                        ],
+                                        "properties": {
+                                          "en": {
+                                            "type": "string"
+                                          },
+                                          "fr": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "additionalProperties": false
+                                      },
+                                      "optional": {
+                                        "type": "boolean"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "reactions": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "label",
+                                "description",
+                                "params",
+                                "outputs"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "object",
+                                  "required": [
+                                    "en",
+                                    "fr"
+                                  ],
+                                  "properties": {
+                                    "en": {
+                                      "type": "string"
+                                    },
+                                    "fr": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "additionalProperties": false
+                                },
+                                "description": {
+                                  "type": "object",
+                                  "required": [
+                                    "en",
+                                    "fr"
+                                  ],
+                                  "properties": {
+                                    "en": {
+                                      "type": "string"
+                                    },
+                                    "fr": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "additionalProperties": false
+                                },
+                                "params": {
+                                  "type": "object",
+                                  "additionalProperties": {
+                                    "type": "object",
+                                    "required": [
+                                      "type",
+                                      "required",
+                                      "label",
+                                      "description"
+                                    ],
+                                    "properties": {
+                                      "type": {
+                                        "enum": [
+                                          "string",
+                                          "number",
+                                          "boolean"
+                                        ]
+                                      },
+                                      "required": {
+                                        "type": "boolean"
+                                      },
+                                      "label": {
+                                        "type": "object",
+                                        "required": [
+                                          "en",
+                                          "fr"
+                                        ],
+                                        "properties": {
+                                          "en": {
+                                            "type": "string"
+                                          },
+                                          "fr": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "additionalProperties": false
+                                      },
+                                      "description": {
+                                        "type": "object",
+                                        "required": [
+                                          "en",
+                                          "fr"
+                                        ],
+                                        "properties": {
+                                          "en": {
+                                            "type": "string"
+                                          },
+                                          "fr": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "additionalProperties": false
+                                      },
+                                      "choices": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "required": [
+                                            "value",
+                                            "label"
+                                          ],
+                                          "properties": {
+                                            "value": {
+                                              "anyOf": [
+                                                {
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "type": "number"
+                                                },
+                                                {
+                                                  "type": "boolean"
+                                                }
+                                              ]
+                                            },
+                                            "label": {
+                                              "type": "object",
+                                              "required": [
+                                                "en",
+                                                "fr"
+                                              ],
+                                              "properties": {
+                                                "en": {
+                                                  "type": "string"
+                                                },
+                                                "fr": {
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "additionalProperties": false
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "default": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "boolean"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                },
+                                "outputs": {
+                                  "type": "object",
+                                  "additionalProperties": {
+                                    "type": "object",
+                                    "required": [
+                                      "type",
+                                      "label",
+                                      "optional"
+                                    ],
+                                    "properties": {
+                                      "type": {
+                                        "enum": [
+                                          "string",
+                                          "number",
+                                          "boolean"
+                                        ]
+                                      },
+                                      "label": {
+                                        "type": "object",
+                                        "required": [
+                                          "en",
+                                          "fr"
+                                        ],
+                                        "properties": {
+                                          "en": {
+                                            "type": "string"
+                                          },
+                                          "fr": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "additionalProperties": false
+                                      },
+                                      "optional": {
+                                        "type": "boolean"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me": {
       "get": {
         "summary": "Who is calling",
