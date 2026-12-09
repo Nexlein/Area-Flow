@@ -30,7 +30,8 @@ export interface TestService {
   polls: (string | null)[];
 }
 
-export function createTestService(): TestService {
+/** `id` lets a test run two Services side by side: `a.tick`, `b.echo`. */
+export function createTestService(id = 'test'): TestService {
   let queued: ActionEvent[] = [];
   let failPoll = false;
   let cursor = 0;
@@ -55,7 +56,11 @@ export function createTestService(): TestService {
         return Promise.reject(new Error('the Service is down'));
       }
       // First poll: no event, only a cursor marking now (contract)
-      if (from === null) return Promise.resolve({ events: [], cursor: String(cursor) });
+      if (from === null) {
+        // Events queued before the first poll happened before "now"
+        queued = [];
+        return Promise.resolve({ events: [], cursor: String(cursor) });
+      }
       const events = queued;
       queued = [];
       cursor += events.length;
@@ -91,7 +96,7 @@ export function createTestService(): TestService {
     });
 
   const service: ServiceDefinition = {
-    id: 'test',
+    id,
     name: 'Test',
     description: text('Nodes for the engine tests'),
     auth: { kind: 'none' },
