@@ -14,6 +14,7 @@ import { createEngine, createMemoryStore } from './engine/hooks/index.ts';
 import { createRegistry } from './engine/contract/index.ts';
 import { services } from './services/index.ts';
 import { createConnections } from './subscriptions/connections.ts';
+import { createCredentials } from './subscriptions/credentials.ts';
 import { createSealer } from './subscriptions/sealing.ts';
 import { prismaSubscriptionStore } from './subscriptions/store.ts';
 
@@ -40,14 +41,14 @@ try {
 }
 
 const db = createDb(config.databaseUrl);
-const connections = createConnections({
+const subscriptionDeps = {
   store: prismaSubscriptionStore(db),
   sealer: createSealer(config.tokenKey),
   clients: oauthClients,
-  apiUrl: config.apiUrl,
   // Called only once the app below exists
-  log: { warn: (details, message) => app.log.warn(details, message) },
-});
+  log: { warn: (details: object, message: string) => app.log.warn(details, message) },
+};
+const connections = createConnections({ ...subscriptionDeps, apiUrl: config.apiUrl });
 const app = await buildApp({
   registry,
   logger: LOGGER,
@@ -81,7 +82,12 @@ app.addHook('onClose', () => db.$disconnect());
 app.log.info({ services: registry.services().map((service) => service.id) }, 'services registered');
 
 // The engine's state stays in memory until H1 (#114) and H2 (#119) write the PostgreSQL store
-const engine = createEngine({ registry, store: createMemoryStore(), log: app.log });
+const engine = createEngine({
+  registry,
+  store: createMemoryStore(),
+  log: app.log,
+  credentials: createCredentials(subscriptionDeps),
+});
 // Before the database disconnects: a clean stop lets the run in progress finish
 app.addHook('preClose', () => engine.stop());
 

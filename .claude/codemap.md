@@ -261,7 +261,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `app.ts` (64): Builds the Fastify application without listening, so tests can use inject().
 - `config.ts` (88): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
-- `server.ts` (97): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
+- `server.ts` (103): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
 
 ## server/src/accounts
 
@@ -288,17 +288,17 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/engine/hooks
 
-- `hooks.ts` (170): The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
+- `hooks.ts` (176): The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
 - `index.ts` (15): The hooks layer: the hook loop and the run loop, and the store they share.
 - `memory-store.ts` (139): The engine's store kept in memory: what the server runs on until H1 and H2 store it in PostgreSQL, and what the engine's tests read.
 - `store.ts` (26): What the hook loop and the run loop need stored, as one interface: memory-store.ts here, PostgreSQL in H1 and H2.
 
 ## server/src/engine/run
 
-- `context.ts` (66): What a node gets from the engine to reach its Service: a fetch held to the Service's origins, and a deadline.
-- `executor.ts` (175): Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
-- `index.ts` (17): The run layer: executes one run, and gives each node its context (a fetch held to its Service, a deadline).
-- `record.ts` (42): What one run records while the executor runs it: the part of the store the executor sees.
+- `context.ts` (89): What a node gets from the engine to reach its Service: a fetch held to the Service's origins, and a deadline.
+- `executor.ts` (205): Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
+- `index.ts` (21): The run layer: executes one run, and gives each node its context (a fetch held to its Service, a deadline).
+- `record.ts` (44): What one run records while the executor runs it: the part of the store the executor sees.
 
 ## server/src/engine/workflow
 
@@ -314,6 +314,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## server/src/subscriptions
 
 - `connections.ts` (179): Connects and disconnects a user's account on an OAuth2 Service; its tokens are stored sealed, never plain.
+- `credentials.ts` (115): Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
 - `oauth2.ts` (174): Talks to an OAuth2 provider: the consent URL (with PKCE), the code exchange, the refresh and the revocation.
 - `sealing.ts` (65): Seals the Service tokens at rest with AES-256-GCM, so a database dump shows ciphertext only (SEC-CRYPTO).
 - `store.ts` (171): What the Service account connections read and write, and its PostgreSQL implementation.
@@ -326,14 +327,15 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `auth.test.ts` (95): Tests of the bearer session guard.
 - `boundaries.test.ts` (92): Tests of the dependency rules of ADR 0005: ESLint refuses each forbidden import, every Service is a flat folder, and each engine folder i...
 - `config.test.ts` (111): Tests of the environment configuration.
-- `context.test.ts` (76): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
+- `context.test.ts` (114): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
 - `contract.test.ts` (67): Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
+- `credentials.test.ts` (169): Tests of the tokens the engine gets: opened from their seal, refreshed before they expire, once per account, and refused when tampered wi...
 - `errors.test.ts` (107): Tests that every failure answers in the one error shape.
-- `executor.test.ts` (182): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
+- `executor.test.ts` (258): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 - `fake-accounts.ts` (108): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
 - `fake-subscriptions.ts` (149): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
-- `hooks.test.ts` (152): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
+- `hooks.test.ts` (222): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `oauth2.test.ts` (183): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
 - `openapi.test.ts` (66): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `passwords.test.ts` (39): Tests of password hashing: Argon2id with OWASP parameters, a salt per hash, and a refused malformed hash.

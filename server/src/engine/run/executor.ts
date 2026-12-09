@@ -7,9 +7,18 @@ import type {
   Params,
   ReactionType,
   Registry,
+  ServiceDefinition,
   Value,
 } from '../contract/index.ts';
-import { NODE_TIMEOUT_MS, serviceFetch, TimeoutError, withDeadline } from './context.ts';
+import {
+  NODE_TIMEOUT_MS,
+  noCredentials,
+  NotConnectedError,
+  serviceFetch,
+  TimeoutError,
+  withDeadline,
+  type Credentials,
+} from './context.ts';
 import { evaluate, substitute, type NodeInstance, type Workflow } from '../workflow/index.ts';
 import type { QueuedRun, RunFailure, RunRecorder } from './record.ts';
 
@@ -88,12 +97,23 @@ export interface ExecuteOptions {
   registry: Registry;
   store: RunRecorder;
   timeoutMs?: number;
+  /** The owner's token for each OAuth2 Service a node calls; left out, those nodes fail as `not_connected`. */
+  credentials?: Credentials;
+}
+
+/** The token lookup a node's `ctx.fetch` uses: only for a Service the user connects an account on. */
+export function authorizeFor(
+  credentials: Credentials,
+  workflowId: string,
+  service: ServiceDefinition,
+): (() => Promise<string>) | undefined {
+  return service.auth.kind === 'oauth2' ? () => credentials(workflowId, service) : undefined;
 }
 
 /** Runs `run` to its end and records each step; returns why it failed, or null when it succeeded. */
 export async function executeRun(
   run: QueuedRun,
-  { registry, store, timeoutMs = NODE_TIMEOUT_MS }: ExecuteOptions,
+  { registry, store, timeoutMs = NODE_TIMEOUT_MS, credentials = noCredentials }: ExecuteOptions,
 ): Promise<RunFailure | null> {
   const resolved = resolveWorkflow(registry, run.document);
   if (!resolved.ok) {
@@ -125,14 +145,18 @@ export async function executeRun(
     let outputs: unknown;
     try {
       const ctx = {
-        fetch: serviceFetch(service.origins, signal),
+        fetch: serviceFetch(
+          service.origins,
+          signal,
+          authorizeFor(credentials, run.workflowId, service),
+        ),
         signal,
         log: (message: string) => logs.push(String(message).slice(0, MAX_MESSAGE)),
         idempotencyKey: `${run.id}:${node.id}`,
       };
       outputs = await withDeadline(reaction.run(ctx, params.params), signal);
     } catch (error) {
-      return fail(error instanceof TimeoutError ? 'node_timeout' : 'node_failed', messageOf(error));
+      return fail(codeOf(error), messageOf(error));
     }
 
     const problem = checkOutputs(reaction.outputs, outputs);
@@ -166,6 +190,12 @@ export async function executeRun(
 
   await store.finishRun(run.id, failure);
   return failure;
+}
+
+function codeOf(error: unknown): RunFailure['code'] {
+  if (error instanceof TimeoutError) return 'node_timeout';
+  if (error instanceof NotConnectedError) return 'not_connected';
+  return 'node_failed';
 }
 
 /** A node's own message, cut short: nodes never put a token in it (workflow-model.md, "Node types"). */

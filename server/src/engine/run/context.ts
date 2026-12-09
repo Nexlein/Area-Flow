@@ -1,6 +1,6 @@
 // What a node gets from the engine to reach its Service: a fetch held to the Service's origins, and a deadline.
 // Rules: docs/architecture/workflow-model.md ("Node types").
-import type { NodeContext } from '../contract/index.ts';
+import type { NodeContext, ServiceDefinition } from '../contract/index.ts';
 
 /** How long a single poll or run may take before its step fails; a slow Service never blocks a loop. */
 export const NODE_TIMEOUT_MS = 30_000;
@@ -15,6 +15,24 @@ export class TimeoutError extends Error {
   }
 }
 
+/** The owner has no usable account on the Service: never connected, disconnected, or its token refused for good. */
+export class NotConnectedError extends Error {
+  constructor(serviceName: string) {
+    super(`connect the ${serviceName} account again`);
+    this.name = 'NotConnectedError';
+  }
+}
+
+/**
+ * The access token of a workflow owner's account on an OAuth2 Service, refreshed when it expires; rejects with
+ * NotConnectedError. Given by server.ts (src/subscriptions/credentials.ts): the engine never reads the database.
+ */
+export type Credentials = (workflowId: string, service: ServiceDefinition) => Promise<string>;
+
+/** Without a credential source (tests, the memory store): every OAuth2 Service is not connected. */
+export const noCredentials: Credentials = (_workflowId, service) =>
+  Promise.reject(new NotConnectedError(service.name));
+
 export class OriginError extends Error {
   constructor(origin: string) {
     super(`${origin} is not one of the Service's origins`);
@@ -24,22 +42,27 @@ export class OriginError extends Error {
 
 /**
  * `ctx.fetch` for one Service: reaches only `origins`, follows a redirect only to one of them, and is aborted with the
- * step. The owner's credentials are added here for an OAuth2 Service (S1, #112), so a node never holds a token.
+ * step. For an OAuth2 Service, `authorize` gives the owner's token, added here: a node never holds it.
  */
 export function serviceFetch(
   origins: readonly string[],
   signal: AbortSignal,
+  authorize?: () => Promise<string>,
 ): NodeContext['fetch'] {
   return async (url, init = {}) => {
     let target = new URL(url);
+    const headers = new Headers(init.headers);
     let request: RequestInit = {
       ...init,
+      headers,
       redirect: 'manual',
       signal: init.signal ? AbortSignal.any([init.signal, signal]) : signal,
     };
 
     for (let hop = 0; ; hop++) {
       if (!origins.includes(target.origin)) throw new OriginError(target.origin);
+      // After the origin check, so a URL the Service does not own never gets the token; ours replaces the node's own
+      if (hop === 0 && authorize) headers.set('authorization', `Bearer ${await authorize()}`);
       const response = await fetch(target, request);
       const location = response.headers.get('location');
       if (!REDIRECT.has(response.status) || location === null) return response;

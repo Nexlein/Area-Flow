@@ -74,3 +74,41 @@ test('a node that ignores its signal still stops at the deadline', async () => {
   controller.abort();
   await assert.rejects(late, TimeoutError);
 });
+
+test('for an OAuth2 Service the owner’s token is added, after the origin check, and kept on its redirects', async (t) => {
+  t.after(() => mock.restoreAll());
+  const seen: (string | null)[] = [];
+  mock.method(globalThis, 'fetch', (input: URL, init: RequestInit) => {
+    seen.push(new Headers(init.headers).get('authorization'));
+    return Promise.resolve(input.pathname === '/old' ? redirect('/new')() : new Response('ok'));
+  });
+  let lookups = 0;
+  const authorize = () => {
+    lookups++;
+    return Promise.resolve('owner-token');
+  };
+  const fetchAs = serviceFetch(
+    ['https://api.example.com'],
+    new AbortController().signal,
+    authorize,
+  );
+
+  await assert.rejects(fetchAs('https://evil.com/'), OriginError);
+  assert.equal(lookups, 0, 'a URL the Service does not own never gets the token');
+
+  // A node's own Authorization header is replaced: it cannot pick whose account it uses
+  await fetchAs('https://api.example.com/old', { headers: { authorization: 'Bearer forged' } });
+  assert.deepEqual(seen, ['Bearer owner-token', 'Bearer owner-token']);
+  assert.equal(lookups, 1, 'one lookup per call, not per redirect');
+});
+
+test('a Service with no account sends no Authorization header of ours', async (t) => {
+  t.after(() => mock.restoreAll());
+  const seen: (string | null)[] = [];
+  mock.method(globalThis, 'fetch', (_input: URL, init: RequestInit) => {
+    seen.push(new Headers(init.headers).get('authorization'));
+    return Promise.resolve(new Response('ok'));
+  });
+  await ctxFetch()('https://api.example.com/', { headers: { 'x-api': '1' } });
+  assert.deepEqual(seen, [null]);
+});
