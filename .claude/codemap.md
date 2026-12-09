@@ -157,7 +157,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## docs/architecture
 
 - `README.md` (108): Architecture
-- `auth.md` (153): Authentication and delegated access
+- `auth.md` (154): Authentication and delegated access
 - `hooks.md` (19): Hooks
 - `persistence-model.md` (49): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
@@ -297,7 +297,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/engine/run
 
-- `context.ts` (89): What a node gets from the engine to reach its Service: a fetch held to the Service's origins, and a deadline.
+- `context.ts` (92): What a node gets from the engine to reach its Service: a fetch held to the Service's origins, and a deadline.
 - `executor.ts` (205): Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
 - `index.ts` (21): The run layer: executes one run, and gives each node its context (a fetch held to its Service, a deadline).
 - `record.ts` (44): What one run records while the executor runs it: the part of the store the executor sees.
@@ -315,8 +315,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/subscriptions
 
-- `connections.ts` (185): Connects and disconnects a user's account on an OAuth2 Service; its tokens are stored sealed, never plain.
-- `credentials.ts` (115): Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
+- `connections.ts` (197): Connects and disconnects a user's account on an OAuth2 Service; its tokens are stored sealed, never plain.
+- `credentials.ts` (126): Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
 - `oauth2.ts` (174): Talks to an OAuth2 provider: the consent URL (with PKCE), the code exchange, the refresh and the revocation.
 - `sealing.ts` (65): Seals the Service tokens at rest with AES-256-GCM, so a database dump shows ciphertext only (SEC-CRYPTO).
 - `store.ts` (176): What the Service account connections read and write, and its PostgreSQL implementation.
@@ -329,9 +329,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `auth.test.ts` (95): Tests of the bearer session guard.
 - `boundaries.test.ts` (92): Tests of the dependency rules of ADR 0005: ESLint refuses each forbidden import, every Service is a flat folder, and each engine folder i...
 - `config.test.ts` (107): Tests of the environment configuration.
-- `context.test.ts` (114): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
+- `context.test.ts` (122): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
 - `contract.test.ts` (67): Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
-- `credentials.test.ts` (169): Tests of the tokens the engine gets: opened from their seal, refreshed before they expire, once per account, and refused when tampered wi...
+- `credentials.test.ts` (173): Tests of the tokens the engine gets: opened from their seal, refreshed before they expire, once per account, and refused when tampered wi...
 - `errors.test.ts` (107): Tests that every failure answers in the one error shape.
 - `executor.test.ts` (258): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 - `fake-accounts.ts` (108): In-memory account store and mailbox for route tests: CI has no database or SMTP server.

@@ -2,10 +2,18 @@
 // Lifecycle: docs/architecture/auth.md, "Service accounts"; a refused token: docs/security/SEC-CRYPTO.md.
 import type { OAuthClient } from '../config.ts';
 import { NotConnectedError, type Credentials } from '../engine/run/index.ts';
-import { sealTokens, tokenPlace, type ConnectionLog, type OAuth2Service } from './connections.ts';
+import {
+  clientFor,
+  isOAuth2Service,
+  sealTokens,
+  tokenPlace,
+  type ConnectionLog,
+  type OAuth2Service,
+  type TokenKind,
+} from './connections.ts';
 import { OAuthError, refreshTokens } from './oauth2.ts';
 import { TamperedError, type Sealer } from './sealing.ts';
-import type { SealedTokens, SubscriptionStore } from './store.ts';
+import type { SubscriptionStore } from './store.ts';
 
 /** Refreshed this long before it expires, so a token never lapses during the call it was given for. */
 export const REFRESH_MARGIN_MS = 60_000;
@@ -29,12 +37,7 @@ export function createCredentials({
   const refreshing = new Map<string, Promise<string>>();
 
   /** Opens a stored token; a token that fails its integrity check is never used, and the account must be connected again. */
-  const open = (
-    sealed: Uint8Array,
-    owner: string,
-    service: OAuth2Service,
-    kind: 'access' | 'refresh',
-  ) => {
+  const open = (sealed: Uint8Array, owner: string, service: OAuth2Service, kind: TokenKind) => {
     try {
       return sealer.open(sealed, tokenPlace(owner, service.id, kind));
     } catch (error) {
@@ -60,22 +63,26 @@ export function createCredentials({
   const renew = async (
     owner: string,
     service: OAuth2Service,
-    row: SealedTokens,
+    sealedRefresh: Uint8Array,
+    scopes: readonly string[],
   ): Promise<string> => {
-    if (!row.refreshToken) return drop(owner, service, 'expired');
-    const refreshToken = open(row.refreshToken, owner, service, 'refresh');
-    const client = clients.get(service.id);
-    if (!client) throw new Error(`no OAuth2 app configured for ${service.id}`);
+    const refreshToken = open(sealedRefresh, owner, service, 'refresh');
 
     let renewed;
     try {
-      renewed = await refreshTokens(service.auth, client, refreshToken, row.scopes, now());
+      renewed = await refreshTokens(
+        service.auth,
+        clientFor(clients, service),
+        refreshToken,
+        scopes,
+        now(),
+      );
     } catch (error) {
       // invalid_grant: the user revoked the app, or the refresh token expired. Anything else may pass: the step fails
       if (error instanceof OAuthError && error.code === 'invalid_grant') {
         // Unless another refresh replaced the token after this one read it: then the account is fine
         const current = await store.find(owner, service.id);
-        if (current?.refreshToken && !Buffer.from(current.refreshToken).equals(row.refreshToken)) {
+        if (current?.refreshToken && !Buffer.from(current.refreshToken).equals(sealedRefresh)) {
           return open(current.accessToken, owner, service, 'access');
         }
         return drop(owner, service, error.code);
@@ -91,9 +98,8 @@ export function createCredentials({
     return tokens.accessToken;
   };
 
-  return async (workflowId, definition) => {
-    if (definition.auth.kind !== 'oauth2') throw new Error(`${definition.id} has no accounts`);
-    const service = definition as OAuth2Service;
+  return async (workflowId, service) => {
+    if (!isOAuth2Service(service)) throw new Error(`${service.id} has no accounts`);
     const owner = await store.ownerOf(workflowId);
     if (!owner) throw new NotConnectedError(service.name);
 
@@ -104,11 +110,16 @@ export function createCredentials({
     if (inFlight) return inFlight;
     if (!row) throw new NotConnectedError(service.name);
 
-    const fresh =
-      row.expiresAt === null || row.expiresAt.getTime() - REFRESH_MARGIN_MS > now().getTime();
-    if (fresh) return open(row.accessToken, owner, service, 'access');
+    const left = row.expiresAt === null ? Infinity : row.expiresAt.getTime() - now().getTime();
+    // With nothing to refresh it, a token is used to its last second
+    if (left > (row.refreshToken ? REFRESH_MARGIN_MS : 0)) {
+      return open(row.accessToken, owner, service, 'access');
+    }
+    if (!row.refreshToken) return drop(owner, service, 'expired');
 
-    const refresh = renew(owner, service, row).finally(() => refreshing.delete(key));
+    const refresh = renew(owner, service, row.refreshToken, row.scopes).finally(() =>
+      refreshing.delete(key),
+    );
     refreshing.set(key, refresh);
     return refresh;
   };

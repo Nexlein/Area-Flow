@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import { NotConnectedError } from '../src/engine/run/index.ts';
-import { sealTokens, tokenPlace } from '../src/subscriptions/connections.ts';
+import { sealTokens, tokenPlace, type TokenKind } from '../src/subscriptions/connections.ts';
 import { createCredentials, REFRESH_MARGIN_MS } from '../src/subscriptions/credentials.ts';
 import { createSealer } from '../src/subscriptions/sealing.ts';
 import {
@@ -32,7 +32,7 @@ function setup(expiresAt: Date | null, refreshToken: string | null = 'refresh-0'
     log: { warn: (details) => warnings.push(details) },
     now: () => NOW,
   });
-  const stored = (kind: 'access' | 'refresh') => {
+  const stored = (kind: TokenKind) => {
     const row = store.rows.get(`${OWNER}/acme`);
     const sealed = kind === 'access' ? row?.accessToken : row?.refreshToken;
     return sealed ? sealer.open(sealed, tokenPlace(OWNER, 'acme', kind)) : null;
@@ -117,9 +117,13 @@ test('an invalid_grant after another refresh replaced the token keeps the accoun
   assert.equal(store.rows.size, 1);
 });
 
-test('an expired token with nothing to refresh it disconnects the account', async (t) => {
+test('a token with nothing to refresh it is used until it expires, then disconnects the account', async (t) => {
   const { calls } = scriptedProvider(t);
-  const { store, credentials } = setup(soon, null);
+  const almost = setup(soon, null);
+  assert.equal(await almost.credentials('wf', oauthService), 'access-0', 'still valid: used');
+  assert.equal(almost.store.rows.size, 1);
+
+  const { store, credentials } = setup(new Date(NOW.getTime() - 1), null);
   await assert.rejects(credentials('wf', oauthService), NotConnectedError);
   assert.equal(store.rows.size, 0);
   assert.deepEqual(calls, []);

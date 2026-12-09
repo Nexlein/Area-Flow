@@ -68,7 +68,10 @@ export function serviceFetch(
       if (!REDIRECT.has(response.status) || location === null) return response;
       if (hop === MAX_REDIRECTS) throw new Error(`more than ${MAX_REDIRECTS} redirects`);
 
+      const from = target.origin;
       target = new URL(location, target);
+      // Our token stays with the origin it was sent to, as browsers do: another origin of the Service (a CDN) gets none
+      if (authorize && target.origin !== from) headers.delete('authorization');
       // As browsers do: 303, and 301 or 302 after a POST, continue as a GET without a body
       const method = (request.method ?? 'GET').toUpperCase();
       if (response.status === 303 || (method === 'POST' && response.status <= 302)) {

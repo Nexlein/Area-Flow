@@ -75,12 +75,15 @@ test('a node that ignores its signal still stops at the deadline', async () => {
   await assert.rejects(late, TimeoutError);
 });
 
-test('for an OAuth2 Service the owner’s token is added, after the origin check, and kept on its redirects', async (t) => {
+test('for an OAuth2 Service the owner’s token is added after the origin check, and kept only on same-origin redirects', async (t) => {
   t.after(() => mock.restoreAll());
   const seen: (string | null)[] = [];
   mock.method(globalThis, 'fetch', (input: URL, init: RequestInit) => {
     seen.push(new Headers(init.headers).get('authorization'));
-    return Promise.resolve(input.pathname === '/old' ? redirect('/new')() : new Response('ok'));
+    if (input.pathname === '/old') return Promise.resolve(redirect('/new')());
+    if (input.pathname === '/upload')
+      return Promise.resolve(redirect('https://cdn.example.com/f')());
+    return Promise.resolve(new Response('ok'));
   });
   let lookups = 0;
   const authorize = () => {
@@ -88,7 +91,7 @@ test('for an OAuth2 Service the owner’s token is added, after the origin check
     return Promise.resolve('owner-token');
   };
   const fetchAs = serviceFetch(
-    ['https://api.example.com'],
+    ['https://api.example.com', 'https://cdn.example.com'],
     new AbortController().signal,
     authorize,
   );
@@ -100,6 +103,11 @@ test('for an OAuth2 Service the owner’s token is added, after the origin check
   await fetchAs('https://api.example.com/old', { headers: { authorization: 'Bearer forged' } });
   assert.deepEqual(seen, ['Bearer owner-token', 'Bearer owner-token']);
   assert.equal(lookups, 1, 'one lookup per call, not per redirect');
+
+  // Another origin of the Service (a CDN, an upload host) never gets it, as browsers do (Fetch standard)
+  seen.length = 0;
+  await fetchAs('https://api.example.com/upload');
+  assert.deepEqual(seen, ['Bearer owner-token', null]);
 });
 
 test('a Service with no account sends no Authorization header of ours', async (t) => {

@@ -16,6 +16,23 @@ import type { ConnectedService, SealedTokens, SubscriptionStore } from './store.
 
 export type OAuth2Service = ServiceDefinition & { auth: OAuth2Settings };
 
+export function isOAuth2Service(service: ServiceDefinition): service is OAuth2Service {
+  return service.auth.kind === 'oauth2';
+}
+
+/** The app registered with the Service's provider; server.ts loads one for every OAuth2 Service before listening. */
+export function clientFor(
+  clients: ReadonlyMap<string, OAuthClient>,
+  service: OAuth2Service,
+): OAuthClient {
+  const client = clients.get(service.id);
+  if (!client) throw new Error(`no OAuth2 app configured for ${service.id}`);
+  return client;
+}
+
+/** Each account holds two tokens, sealed apart. */
+export type TokenKind = 'access' | 'refresh';
+
 /** Time to grant the consent; a callback after it is refused. */
 export const CONNECTION_LIFETIME_MS = 10 * 60_000;
 
@@ -58,7 +75,7 @@ export interface Connections {
 }
 
 /** Where each token is sealed: a token copied into another user's or Service's row does not open (sealing.ts). */
-export function tokenPlace(userId: string, serviceId: string, kind: 'access' | 'refresh'): string {
+export function tokenPlace(userId: string, serviceId: string, kind: TokenKind): string {
   return `${userId}/${serviceId}/${kind}`;
 }
 
@@ -86,12 +103,7 @@ export function createConnections({
   webUrl,
   log,
 }: ConnectionDeps): Connections {
-  const clientOf = (service: OAuth2Service): OAuthClient => {
-    const client = clients.get(service.id);
-    // server.ts loads one for every OAuth2 Service before listening
-    if (!client) throw new Error(`no OAuth2 app configured for ${service.id}`);
-    return client;
-  };
+  const clientOf = (service: OAuth2Service) => clientFor(clients, service);
   const base = webUrl.endsWith('/') ? webUrl : `${webUrl}/`;
   const redirectUri = (service: OAuth2Service) =>
     new URL(`services/${service.id}/callback`, base).href;
