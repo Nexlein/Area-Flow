@@ -8,6 +8,7 @@
     "node": ">=26"
   },
   "scripts": {
+    "postinstall": "prisma generate",
     "start": "node src/server.ts",
     "openapi": "node scripts/openapi.ts",
     "lint": "eslint --flag unstable_native_nodejs_ts_config .",
@@ -19,6 +20,8 @@
     "@fastify/swagger": "9.9.6",
     "@fastify/swagger-ui": "6.1.5",
     "@fastify/type-provider-typebox": "6.3.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "fastify": "5.12.8",
     "typebox": "1.4.8"
   },
@@ -26,6 +29,7 @@
     "@eslint/js": "10.0.1",
     "@types/node": "^26.6.11",
     "eslint": "10.16.0",
+    "prisma": "7.10.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "8.74.0"
   }
