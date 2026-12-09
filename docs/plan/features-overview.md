@@ -54,14 +54,14 @@ mindmap
 
 ## ENG (6 features, D = 13)
 
-| Id            | D   | In one line                                                                                                  | Builds on                         | In place                                               |
-| ------------- | --- | ------------------------------------------------------------------------------------------------------------ | --------------------------------- | ------------------------------------------------------ |
-| ENG-ADMIN     | 2   | An admin role and area to inspect and disable users and Services, without seeing tokens, with an audit trail | Auth, Services                    | —                                                      |
-| ENG-ADR       | 1   | At least three significant ADRs, one about the workflow engine, with real alternatives and costs             | —                                 | 4 stack ADRs, all `Proposed`; no engine ADR yet        |
-| ENG-ASYNC     | 3   | Execution leaves the request, goes through an existing queue to a separate worker that loses no work         | Executor, hooks; a new dependency | —                                                      |
-| ENG-EXT       | 2   | One node interface and startup registration, so a new node type never touches the engine                     | Node registry, `about.json`       | Planned as the node type interface (MVP contract task) |
-| ENG-RETRY     | 2   | Bounded retries with growing delays, no duplicate side effects, a dead-letter store the evaluator replays    | Run recording, failure semantics  | —                                                      |
-| ENG-TEMPLATES | 3   | Export a workflow as a portable file without tokens; another user imports it with their own subscriptions    | Workflow format, subscriptions    | —                                                      |
+| Id            | D   | In one line                                                                                                  | Builds on                         | In place                                                                           |
+| ------------- | --- | ------------------------------------------------------------------------------------------------------------ | --------------------------------- | ---------------------------------------------------------------------------------- |
+| ENG-ADMIN     | 2   | An admin role and area to inspect and disable users and Services, without seeing tokens, with an audit trail | Auth, Services                    | —                                                                                  |
+| ENG-ADR       | 1   | At least three significant ADRs, one about the workflow engine, with real alternatives and costs             | —                                 | 4 stack ADRs accepted; engine ADR 0005 proposed                                    |
+| ENG-ASYNC     | 3   | Execution leaves the request, goes through an existing queue to a separate worker that loses no work         | Executor, hooks; a new dependency | —                                                                                  |
+| ENG-EXT       | 2   | One node interface and startup registration, so a new node type never touches the engine                     | Node registry, `about.json`       | Service contract, startup registry and lint boundary in `server/src/engine` (#105) |
+| ENG-RETRY     | 2   | Bounded retries with growing delays, no duplicate side effects, a dead-letter store the evaluator replays    | Run recording, failure semantics  | —                                                                                  |
+| ENG-TEMPLATES | 3   | Export a workflow as a portable file without tokens; another user imports it with their own subscriptions    | Workflow format, subscriptions    | —                                                                                  |
 
 ## SEC (6 features, D = 13)
 
