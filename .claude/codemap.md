@@ -306,6 +306,10 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `index.ts` (4): The Services the server offers: adding one is an import and an entry in this list.
 
+## server/src/subscriptions
+
+- `sealing.ts` (65): Seals the Service tokens at rest with AES-256-GCM, so a database dump shows ciphertext only (SEC-CRYPTO).
+
 ## server/test
 
 - `about.test.ts` (62): Tests of about.json: the catalogue comes from the registry alone, is public, and shows nothing only the server needs.
@@ -324,6 +328,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `openapi.test.ts` (65): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `passwords.test.ts` (39): Tests of password hashing: Argon2id with OWASP parameters, a salt per hash, and a refused malformed hash.
 - `registry.test.ts` (198): Tests of the registry: which Service declarations start the server and which stop it.
+- `sealing.test.ts` (57): Tests of token sealing: what a database dump shows is ciphertext, and any changed byte is refused.
 - `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
 
 ## server/test/fixtures
