@@ -7,7 +7,7 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig(
   // Build output and the Android project that `cap add android` generates
-  globalIgnores(['dist', 'build', 'android']),
+  globalIgnores(['dist', 'build', 'android', 'src/shared/api/schema.d.ts']),
   js.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
   solid,
