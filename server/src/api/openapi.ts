@@ -7,11 +7,16 @@ import { ApiErrorRef } from './errors.ts';
 /** UI at /docs, JSON at /docs/json. Public. */
 export const DOCS_PATH = '/docs';
 
+/** `/docs` and what is under it; not `/docs-export` or any other route that merely starts with the same letters. */
+export function isDocsRoute(url: string): boolean {
+  return url === DOCS_PATH || url.startsWith(`${DOCS_PATH}/`);
+}
+
 /** Call on the root instance after the auth and error hooks, before any route. */
 export async function installOpenApi(app: FastifyInstance): Promise<void> {
   // Every route can fail with 500, and with 400 once it validates input
   app.addHook('onRoute', (route) => {
-    if (route.url.startsWith(DOCS_PATH)) return;
+    if (isDocsRoute(route.url)) return;
     const validates = ['body', 'querystring', 'params', 'headers'].some(
       (part) => route.schema?.[part as keyof typeof route.schema] !== undefined,
     );

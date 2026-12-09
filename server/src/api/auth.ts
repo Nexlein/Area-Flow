@@ -2,7 +2,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { ApiErrorRef, HttpError } from './errors.ts';
-import { DOCS_PATH } from './openapi.ts';
+import { isDocsRoute } from './openapi.ts';
 
 export interface Session {
   /** The token's hash: logout deletes the session by it. */
@@ -43,7 +43,7 @@ export function installAuth(app: FastifyInstance, findSession: FindSession): voi
   app.decorateRequest('session', null);
 
   app.addHook('onRoute', (route) => {
-    if (route.config?.public || route.url.startsWith(DOCS_PATH)) return;
+    if (route.config?.public || isDocsRoute(route.url)) return;
 
     // Documented from the same place it is enforced
     route.schema = {

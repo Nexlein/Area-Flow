@@ -269,7 +269,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `errors.ts` (107): The one error shape every endpoint answers with, and the handler that produces it.
 - `health.ts` (21): Liveness probe for Docker Compose: public, no dependency checked.
 - `me.ts` (34): Example endpoint to copy: the caller's account.
-- `openapi.ts` (46): Generates the OpenAPI description from the route schemas and serves it with a browsable UI.
+- `openapi.ts` (51): Generates the OpenAPI description from the route schemas and serves it with a browsable UI.
 
 ## server/src/engine/contract
 
@@ -317,7 +317,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `fake-accounts.ts` (95): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `hooks.test.ts` (152): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
-- `openapi.test.ts` (55): Tests that the committed OpenAPI description matches the routes, and that it is served.
+- `openapi.test.ts` (65): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `passwords.test.ts` (39): Tests of password hashing: Argon2id with OWASP parameters, a salt per hash, and a refused malformed hash.
 - `registry.test.ts` (167): Tests of the registry: which Service declarations start the server and which stop it.
 - `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
