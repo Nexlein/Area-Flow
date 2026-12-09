@@ -12,3 +12,4 @@ export {
 } from './format.ts';
 export { lookup, substitute, type Substituted, type Values } from './substitute.ts';
 export { evaluate, type Branch } from './condition.ts';
+export { validateWorkflow, type SaveCheck } from './validate.ts';

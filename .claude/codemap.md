@@ -82,7 +82,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Resource.tsx` (43): Data a screen loads from the server: the same wait, the same translated error with a retry, and the data once it is there, on every screen.
 - `client.ts` (80): The typed client every screen calls the server through: paths and bodies are checked against the OpenAPI, the token is added, a refused t...
 - `errors.ts` (35): The one error every server call fails with, so screens handle a refused request, a validation error and a lost network alike.
-- `schema.d.ts` (557): Types of the server's API, generated from server/openapi.json by scripts/api-types.ts: never edit by hand.
+- `schema.d.ts` (1145): Types of the server's API, generated from server/openapi.json by scripts/api-types.ts: never edit by hand.
 
 ## client/src/shared/i18n
 
@@ -180,12 +180,12 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/architecture
 
-- `README.md` (108): Architecture
+- `README.md` (110): Architecture
 - `auth.md` (103): Authentication and delegated access
 - `hooks.md` (19): Hooks
 - `persistence-model.md` (47): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
-- `workflow-model.md` (117): Workflow model and failure semantics
+- `workflow-model.md` (158): Workflow model and failure semantics
 
 ## docs/features
 
@@ -278,10 +278,10 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src
 
-- `app.ts` (39): Builds the Fastify application without listening, so tests can use inject().
+- `app.ts` (47): Builds the Fastify application without listening, so tests can use inject().
 - `config.ts` (48): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
-- `server.ts` (71): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
+- `server.ts` (73): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
 
 ## server/src/accounts
 
@@ -298,6 +298,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `health.ts` (21): Liveness probe for Docker Compose: public, no dependency checked.
 - `me.ts` (34): Example endpoint to copy: the caller's account.
 - `openapi.ts` (51): Generates the OpenAPI description from the route schemas and serves it with a browsable UI.
+- `workflows.ts` (210): Workflow management: create, read, list, edit, delete, enable and disable the caller's workflows, each saved only after the save check.
 
 ## server/src/engine/contract
 
@@ -323,12 +324,17 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `condition.ts` (37): Decides which branch of a workflow's condition runs.
 - `format.ts` (87): The stored shape of a workflow, as one TypeBox schema: the route schemas validate requests with it, the OpenAPI publishes it, and the Typ...
-- `index.ts` (14): The workflow layer: the stored document, and the plain functions that read it (key paths, the condition).
+- `index.ts` (15): The workflow layer: the stored document, and the plain functions that read it (key paths, the condition).
 - `substitute.ts` (63): Replaces the key paths of a node's parameters with the values earlier nodes published: data in, data out, never code.
+- `validate.ts` (178): The save check: refuses a workflow the engine could not run, before it is stored, and names every faulty place at once.
 
 ## server/src/services
 
 - `index.ts` (4): The Services the server offers: adding one is an import and an entry in this list.
+
+## server/src/workflows
+
+- `store.ts` (126): What the workflow routes read and write, and its PostgreSQL implementation: a user's workflows, never another's.
 
 ## server/test
 
@@ -343,12 +349,16 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `errors.test.ts` (107): Tests that every failure answers in the one error shape.
 - `executor.test.ts` (182): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 - `fake-accounts.ts` (108): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
+- `fake-workflows.ts` (85): In-memory workflow store for route tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `hooks.test.ts` (152): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `openapi.test.ts` (65): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `passwords.test.ts` (39): Tests of password hashing: Argon2id with OWASP parameters, a salt per hash, and a refused malformed hash.
 - `registry.test.ts` (167): Tests of the registry: which Service declarations start the server and which stop it.
 - `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
+- `validate.test.ts` (319): Tests of the save check: a workflow the engine can run passes, and each way of not being runnable names its place and code.
+- `workflow-store.test.ts` (128): Tests of what the workflow store promises its routes: ownership, newest first, and when the trigger's state resets.
+- `workflows.test.ts` (276): Tests of the workflow routes: the caller's workflows only, and a workflow that cannot run refused with every faulty place.
 
 ## server/test/fixtures
 
