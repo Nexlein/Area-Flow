@@ -4,10 +4,11 @@ import type { FastifyInstance } from 'fastify';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import { Type } from 'typebox';
 import { NAME, type Registry } from '../engine/contract/index.ts';
-import type {
-  ConnectionFailure,
-  Connections,
-  OAuth2Service,
+import {
+  isOAuth2Service,
+  type ConnectionFailure,
+  type Connections,
+  type OAuth2Service,
 } from '../subscriptions/connections.ts';
 import { sessionOf } from './auth.ts';
 import { HttpError, errorResponses } from './errors.ts';
@@ -50,10 +51,10 @@ export function subscriptionRoutes(
   const oauth2Service = (id: string): OAuth2Service => {
     const service = registry.services().find((candidate) => candidate.id === id);
     if (!service) throw new HttpError(404, 'SERVICE_NOT_FOUND', `No Service ${id}`);
-    if (service.auth.kind !== 'oauth2') {
+    if (!isOAuth2Service(service)) {
       throw new HttpError(409, 'NO_ACCOUNT_NEEDED', `${id} needs no account`);
     }
-    return service as OAuth2Service;
+    return service;
   };
 
   app.get(
@@ -83,7 +84,7 @@ export function subscriptionRoutes(
           'Open `url` in the browser. The provider then sends the user to the web client’s ' +
           '`/services/{service}/callback` page, which posts what it received to the route of the same path. ' +
           'Valid 10 minutes, and replaces any earlier link for this Service; connecting again replaces the ' +
-          'account’s tokens.',
+          'account’s tokens. `SERVICE_NOT_FOUND`: no such Service. `NO_ACCOUNT_NEEDED`: the Service needs none.',
         params: ServiceParams,
         response: {
           200: Type.Object(
@@ -141,7 +142,8 @@ export function subscriptionRoutes(
         summary:
           'Disconnect the account: its tokens are deleted, and revoked at the provider if it allows',
         description:
-          'Workflows using the Service then fail with `not_connected` until it is connected again.',
+          'Workflows using the Service then fail with `not_connected` until it is connected again. ' +
+          '`NOT_CONNECTED`: the caller has no account on it; `SERVICE_NOT_FOUND`, `NO_ACCOUNT_NEEDED` as for connect.',
         params: ServiceParams,
         response: { 204: NoContent, ...errorResponses(404, 409) },
       },

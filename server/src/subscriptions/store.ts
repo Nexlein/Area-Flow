@@ -158,19 +158,3 @@ export function prismaSubscriptionStore(db: Db): SubscriptionStore {
     },
   };
 }
-
-/** For building the app with no database: the OpenAPI script. Nothing is connected, every write fails. */
-export const offlineSubscriptionStore: SubscriptionStore = {
-  startConnection: offline,
-  takeConnection: offline,
-  save: offline,
-  update: offline,
-  find: () => Promise.resolve(null),
-  list: offline,
-  remove: offline,
-  ownerOf: () => Promise.resolve(null),
-};
-
-function offline(): Promise<never> {
-  return Promise.reject(new Error('No subscription store: the app was built without a database'));
-}

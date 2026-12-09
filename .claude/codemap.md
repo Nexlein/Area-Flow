@@ -280,7 +280,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `health.ts` (21): Liveness probe for Docker Compose: public, no dependency checked.
 - `me.ts` (34): Example endpoint to copy: the caller's account.
 - `openapi.ts` (51): Generates the OpenAPI description from the route schemas and serves it with a browsable UI.
-- `subscriptions.ts` (157): Service accounts: list them, connect one with OAuth2 (start, then complete with the callback) and disconnect it.
+- `subscriptions.ts` (159): Service accounts: list them, connect one with OAuth2 (start, then complete with the callback) and disconnect it.
 
 ## server/src/engine/contract
 
@@ -319,7 +319,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `credentials.ts` (126): Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
 - `oauth2.ts` (174): Talks to an OAuth2 provider: the consent URL (with PKCE), the code exchange, the refresh and the revocation.
 - `sealing.ts` (65): Seals the Service tokens at rest with AES-256-GCM, so a database dump shows ciphertext only (SEC-CRYPTO).
-- `store.ts` (176): What the Service account connections read and write, and its PostgreSQL implementation.
+- `store.ts` (160): What the Service account connections read and write, and its PostgreSQL implementation.
 
 ## server/test
 

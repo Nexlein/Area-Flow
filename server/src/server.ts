@@ -13,7 +13,7 @@ import { createDb } from './db.ts';
 import { createEngine, createMemoryStore } from './engine/hooks/index.ts';
 import { createRegistry } from './engine/contract/index.ts';
 import { services } from './services/index.ts';
-import { createConnections } from './subscriptions/connections.ts';
+import { createConnections, isOAuth2Service } from './subscriptions/connections.ts';
 import { createCredentials } from './subscriptions/credentials.ts';
 import { createSealer } from './subscriptions/sealing.ts';
 import { prismaSubscriptionStore } from './subscriptions/store.ts';
@@ -29,7 +29,7 @@ try {
   oauthClients = loadOAuthClients(
     registry
       .services()
-      .filter((service) => service.auth.kind === 'oauth2')
+      .filter(isOAuth2Service)
       .map((service) => service.id),
   );
 } catch (error) {

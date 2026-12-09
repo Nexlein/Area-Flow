@@ -977,7 +977,7 @@
         "tags": [
           "services"
         ],
-        "description": "Open `url` in the browser. The provider then sends the user to the web client’s `/services/{service}/callback` page, which posts what it received to the route of the same path. Valid 10 minutes, and replaces any earlier link for this Service; connecting again replaces the account’s tokens.",
+        "description": "Open `url` in the browser. The provider then sends the user to the web client’s `/services/{service}/callback` page, which posts what it received to the route of the same path. Valid 10 minutes, and replaces any earlier link for this Service; connecting again replaces the account’s tokens. `SERVICE_NOT_FOUND`: no such Service. `NO_ACCOUNT_NEEDED`: the Service needs none.",
         "parameters": [
           {
             "schema": {
@@ -1196,7 +1196,7 @@
         "tags": [
           "services"
         ],
-        "description": "Workflows using the Service then fail with `not_connected` until it is connected again.",
+        "description": "Workflows using the Service then fail with `not_connected` until it is connected again. `NOT_CONNECTED`: the caller has no account on it; `SERVICE_NOT_FOUND`, `NO_ACCOUNT_NEEDED` as for connect.",
         "parameters": [
           {
             "schema": {
