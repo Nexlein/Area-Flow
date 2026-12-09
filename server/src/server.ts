@@ -1,4 +1,6 @@
 // Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
+import { smtpMailer } from './accounts/mail.ts';
+import { prismaAccountStore } from './accounts/store.ts';
 import { buildApp } from './app.ts';
 import { ConfigError, loadConfig, type Config } from './config.ts';
 import { createDb } from './db.ts';
@@ -20,12 +22,26 @@ try {
 // Before anything listens: a broken Service declaration stops the server here, naming it (ADR 0005)
 const registry = createRegistry(services);
 
-const app = await buildApp({ registry, logger: true });
-// Host only: the full URL holds the password
-app.log.info({ databaseHost: new URL(config.databaseUrl).host }, 'configuration loaded');
+const db = createDb(config.databaseUrl);
+const app = await buildApp({
+  registry,
+  logger: true,
+  accounts: {
+    store: prismaAccountStore(db),
+    sendMail: smtpMailer(config.smtpUrl),
+    webUrl: config.webUrl,
+  },
+});
+// Hosts only: the full URLs hold passwords
+app.log.info(
+  {
+    databaseHost: new URL(config.databaseUrl).host,
+    smtpHost: new URL(config.smtpUrl).host,
+  },
+  'configuration loaded',
+);
 
 // Fails at startup, not on the first request, when the database is unreachable
-const db = createDb(config.databaseUrl);
 try {
   await db.$queryRaw`SELECT 1`;
 } catch (error) {
