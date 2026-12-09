@@ -13,7 +13,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `CLAUDE.md` (56): Area-Flow
 - `HOWTOCONTRIBUTE.md` (287): How to contribute
 - `README.md` (83): Area-Flow
-- `compose.yaml` (59): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
+- `compose.yaml` (62): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
 ## .claude
@@ -107,7 +107,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## docs/architecture
 
 - `README.md` (108): Architecture
-- `auth.md` (61): Authentication and delegated access
+- `auth.md` (102): Authentication and delegated access
 - `hooks.md` (19): Hooks
 - `persistence-model.md` (47): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
@@ -204,18 +204,25 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src
 
-- `app.ts` (35): Builds the Fastify application without listening, so tests can use inject().
-- `config.ts` (39): Reads and validates the server's settings from the environment.
+- `app.ts` (39): Builds the Fastify application without listening, so tests can use inject().
+- `config.ts` (48): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
-- `server.ts` (55): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
+- `server.ts` (71): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
+
+## server/src/accounts
+
+- `mail.ts` (24): Sends the server's own emails over SMTP: Mailpit in Docker Compose, a real relay in production.
+- `passwords.ts` (52): Password hashing with Argon2id, built into Node (no dependency); explained in docs/architecture/auth.md.
+- `store.ts` (96): What the account routes and the session guard read and write, and its PostgreSQL implementation.
 
 ## server/src/api
 
 - `about.ts` (110): Serves about.json: the Services, Actions and REActions the server offers, built from the registry alone.
-- `auth.ts` (62): Bearer session guard: every route is protected unless it sets `config: { public: true }`.
+- `accounts.ts` (168): Local accounts: registration, email confirmation, login and logout.
+- `auth.ts` (68): Bearer session guard: every route is protected unless it sets `config: { public: true }`.
 - `errors.ts` (107): The one error shape every endpoint answers with, and the handler that produces it.
 - `health.ts` (21): Liveness probe for Docker Compose: public, no dependency checked.
-- `me.ts` (24): Example endpoint to copy: the caller's session.
+- `me.ts` (34): Example endpoint to copy: the caller's account.
 - `openapi.ts` (46): Generates the OpenAPI description from the route schemas and serves it with a browsable UI.
 
 ## server/src/engine/contract
@@ -252,17 +259,20 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## server/test
 
 - `about.test.ts` (62): Tests of about.json: the catalogue comes from the registry alone, is public, and shows nothing only the server needs.
+- `accounts.test.ts` (226): Tests of the account routes: register, confirm, log in, log out, on their success and failure paths.
 - `app.test.ts` (28): Tests of the public routes and the not-found answer.
-- `auth.test.ts` (71): Tests of the bearer session guard.
+- `auth.test.ts` (95): Tests of the bearer session guard.
 - `boundaries.test.ts` (92): Tests of the dependency rules of ADR 0005: ESLint refuses each forbidden import, every Service is a flat folder, and each engine folder i...
-- `config.test.ts` (50): Tests of the environment configuration.
+- `config.test.ts` (70): Tests of the environment configuration.
 - `context.test.ts` (76): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
 - `contract.test.ts` (67): Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
 - `errors.test.ts` (107): Tests that every failure answers in the one error shape.
 - `executor.test.ts` (182): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
+- `fake-accounts.ts` (95): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `hooks.test.ts` (152): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `openapi.test.ts` (55): Tests that the committed OpenAPI description matches the routes, and that it is served.
+- `passwords.test.ts` (39): Tests of password hashing: Argon2id with OWASP parameters, a salt per hash, and a refused malformed hash.
 - `registry.test.ts` (167): Tests of the registry: which Service declarations start the server and which stop it.
 - `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
 
