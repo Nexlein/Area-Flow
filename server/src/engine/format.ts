@@ -36,7 +36,8 @@ export type KeyRef = Static<typeof KeyRef>;
 export const Condition = Type.Object(
   {
     left: KeyRef,
-    operator: Type.Union(OPERATORS.map((operator) => Type.Literal(operator))),
+    // Type.Enum keeps the literal types; a Union of a mapped array would type the operator as never
+    operator: Type.Enum(OPERATORS),
     right: ParamValue,
     then: Type.Array(NodeInstance),
     else: Type.Array(NodeInstance),
