@@ -1,0 +1,59 @@
+/* Styles of Field, TextField and SelectField: label above, hint and error between label and control, a bar marking errors. */
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  max-width: var(--measure);
+}
+
+/* An invalid field is marked by a bar and a thicker border as well as by colour (WCAG 1.4.1) */
+.field[data-invalid] {
+  padding-left: var(--space-3);
+  border-left: 4px solid var(--color-danger);
+}
+
+.label {
+  font-weight: 600;
+}
+
+.required {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: 600;
+  animation: var(--animate-enter);
+}
+
+.control {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.control:hover:not([aria-invalid='true']) {
+  border-color: var(--color-text-muted);
+}
+
+.control:focus-visible:not([aria-invalid='true']) {
+  border-color: var(--color-primary);
+}
+
+.control[aria-invalid='true'] {
+  border: 2px solid var(--color-danger);
+}

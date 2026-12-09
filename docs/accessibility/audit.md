@@ -6,10 +6,10 @@ An honest report: what was measured, with which tool, on which screens, what was
 
 ## Method
 
-| Client  | Automated tools (name, version) | Manual checks (keyboard, screen reader, zoom, contrast) |
-| ------- | ------------------------------- | ------------------------------------------------------- |
-| Web     |                                 |                                                         |
-| Android |                                 |                                                         |
+| Client  | Automated tools (name, version)                                                                                                                                                                                 | Manual checks (keyboard, screen reader, zoom, contrast)      |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Web     | axe-core 4.14.1, WCAG 2.2 A and AA, in every component and screen test (Vitest, jsdom: contrast excluded); contrast of every colour token pair (`client/test/theme.test.ts`); ESLint `jsx-a11y-x` 0.2.1, strict | Keyboard paths in the tests (`userEvent`: Tab, Space, Enter) |
+| Android |                                                                                                                                                                                                                 |                                                              |
 
 ## Screens
 
@@ -20,10 +20,10 @@ An honest report: what was measured, with which tool, on which screens, what was
 
 Both clients in at least two languages over the whole main flow.
 
-| Client  | Languages | Screens checked in each | Missing strings |
-| ------- | --------- | ----------------------- | --------------- |
-| Web     |           |                         |                 |
-| Android |           |                         |                 |
+| Client  | Languages       | Screens checked in each | Missing strings                                         |
+| ------- | --------------- | ----------------------- | ------------------------------------------------------- |
+| Web     | English, French | Component gallery       | None: a key missing from a language fails the typecheck |
+| Android |                 |                         |                                                         |
 
 ## Summary
 
