@@ -34,7 +34,7 @@ export const en = {
   'notFound.back': 'Back to the home page',
 
   'me.title': 'Your account',
-  'me.userId': 'Account identifier: {userId}',
+  'me.email': 'Signed in as {email}',
 
   'gallery.title': 'Components',
   'gallery.intro':

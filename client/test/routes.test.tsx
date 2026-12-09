@@ -8,7 +8,7 @@ import { App } from '../src/web/App.tsx';
 import { expectAccessible } from './support/axe.ts';
 import { json, stubServer } from './support/server.ts';
 
-const ME = { userId: 'user-42' };
+const ME = { id: 'user-42', email: 'ada@example.com' };
 
 function open(path: string): void {
   window.history.replaceState({}, '', path);
@@ -44,7 +44,7 @@ test('a logged-in user reaches the example screen, which waits then shows the se
 
   expect(await screen.findByRole('status')).toHaveTextContent('Loading…');
   server.resolve(json(200, ME));
-  expect(await screen.findByText('Account identifier: user-42')).toBeInTheDocument();
+  expect(await screen.findByText('Signed in as ada@example.com')).toBeInTheDocument();
 });
 
 test('the example screen passes the page-level accessibility check', async () => {
@@ -54,7 +54,7 @@ test('the example screen passes the page-level accessibility check', async () =>
 
   const { container } = render(() => <App />);
 
-  await screen.findByText('Account identifier: user-42');
+  await screen.findByText('Signed in as ada@example.com');
   await expectAccessible(container, { page: true });
 });
 
@@ -73,7 +73,7 @@ test('a server failure shows the translated error, and Try again loads the data'
 
   failing = false;
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-  expect(await screen.findByText('Account identifier: user-42')).toBeInTheDocument();
+  expect(await screen.findByText('Signed in as ada@example.com')).toBeInTheDocument();
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
@@ -108,7 +108,7 @@ test('logging out returns to login and the protected screens are closed again', 
   session.start('token');
   open('/');
   render(() => <App />);
-  await screen.findByText('Account identifier: user-42');
+  await screen.findByText('Signed in as ada@example.com');
 
   await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
 
@@ -132,7 +132,7 @@ test('a route change moves focus to the new screen', async () => {
   session.start('token');
   open('/');
   render(() => <App />);
-  await screen.findByText('Account identifier: user-42');
+  await screen.findByText('Signed in as ada@example.com');
 
   await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
 

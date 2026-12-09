@@ -12,7 +12,7 @@ export function Me() {
     <Page title={t('me.title')}>
       {/* `call` makes the typed request throw on failure; `Resource` shows the wait, the error and the retry */}
       <Resource load={() => call(api.GET('/me'))}>
-        {(me) => <p>{t('me.userId', { userId: me.userId })}</p>}
+        {(me) => <p>{t('me.email', { email: me.email })}</p>}
       </Resource>
     </Page>
   );

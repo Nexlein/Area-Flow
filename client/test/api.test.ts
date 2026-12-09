@@ -6,10 +6,10 @@ import { session } from '../src/shared/session/session.ts';
 import { json, stubServer } from './support/server.ts';
 
 test('a request carries the session token as a bearer', async () => {
-  const server = stubServer(() => json(200, { userId: 'u1' }));
+  const server = stubServer(() => json(200, { id: 'u1', email: 'ada@example.com' }));
   session.start('secret-token');
 
-  await expect(call(api.GET('/me'))).resolves.toEqual({ userId: 'u1' });
+  await expect(call(api.GET('/me'))).resolves.toEqual({ id: 'u1', email: 'ada@example.com' });
 
   expect(server.mock.calls[0]?.[0].headers.get('Authorization')).toBe('Bearer secret-token');
 });

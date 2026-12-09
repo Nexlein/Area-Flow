@@ -2,11 +2,11 @@
 import type { Messages } from './en.ts';
 
 export const fr: Messages = {
-  'ui.alert.error': 'Erreur\u00a0:',
-  'ui.alert.info': 'Information\u00a0:',
-  'ui.alert.success': 'Succès\u00a0:',
-  'ui.alert.warning': 'Attention\u00a0:',
-  'ui.field.errorPrefix': 'Erreur\u00a0:',
+  'ui.alert.error': 'Erreur :',
+  'ui.alert.info': 'Information :',
+  'ui.alert.success': 'Succès :',
+  'ui.alert.warning': 'Attention :',
+  'ui.field.errorPrefix': 'Erreur :',
   'ui.field.required': '(obligatoire)',
   'ui.form.errorSummary': 'Corrigez les points suivants pour continuer',
   'ui.language.label': 'Langue',
@@ -34,7 +34,7 @@ export const fr: Messages = {
   'notFound.back': "Retour à l'accueil",
 
   'me.title': 'Votre compte',
-  'me.userId': 'Identifiant du compte : {userId}',
+  'me.email': 'Connecté en tant que {email}',
 
   'gallery.title': 'Composants',
   'gallery.intro': 'Les briques de chaque écran, chacune dans son état normal et en erreur.',
