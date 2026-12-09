@@ -1,9 +1,5 @@
 // Builds the Fastify application without listening, so tests can use inject().
-import Fastify, {
-  type FastifyInstance,
-  type FastifyRequest,
-  type FastifyServerOptions,
-} from 'fastify';
+import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import { offlineMailer } from './accounts/mail.ts';
 import { offlineAccountStore } from './accounts/store.ts';
 import { accountRoutes, type AccountDeps } from './api/accounts.ts';
@@ -17,21 +13,6 @@ import { subscriptionRoutes, type SubscriptionDeps } from './api/subscriptions.t
 import type { Registry } from './engine/contract/index.ts';
 import { offlineConnections } from './subscriptions/connections.ts';
 
-/**
- * The server's logger: Fastify's request line without the query string, which carries the OAuth2 callback's `code`
- * and `state`. Nothing else the clients send goes in a URL.
- */
-export const LOGGER = {
-  serializers: {
-    req: (request: FastifyRequest) => ({
-      method: request.method,
-      url: request.url.split('?', 1)[0],
-      host: request.host,
-      remoteAddress: request.ip,
-    }),
-  },
-};
-
 export interface AppOptions extends FastifyServerOptions {
   /** Built by server.ts from the shipped Services; tests pass their own. */
   registry: Registry;
@@ -44,7 +25,7 @@ export interface AppOptions extends FastifyServerOptions {
 export async function buildApp({
   registry,
   accounts = { store: offlineAccountStore, sendMail: offlineMailer, webUrl: 'http://localhost' },
-  subscriptions = { connections: offlineConnections, webUrl: 'http://localhost' },
+  subscriptions = { connections: offlineConnections },
   ...options
 }: AppOptions): Promise<FastifyInstance> {
   const app = Fastify(options);

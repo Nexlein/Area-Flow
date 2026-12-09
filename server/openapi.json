@@ -977,7 +977,7 @@
         "tags": [
           "services"
         ],
-        "description": "Open `url` in the browser. The provider then sends the user to `/services/{service}/callback`, which redirects to the web client. Valid 10 minutes; connecting again replaces the account’s tokens.",
+        "description": "Open `url` in the browser. The provider then sends the user to the web client’s `/services/{service}/callback` page, which posts what it received to the route of the same path. Valid 10 minutes, and replaces any earlier link for this Service; connecting again replaces the account’s tokens.",
         "parameters": [
           {
             "schema": {
@@ -1070,40 +1070,43 @@
       }
     },
     "/services/{service}/callback": {
-      "get": {
-        "summary": "Where the provider sends the user back; redirects to the web client",
+      "post": {
+        "summary": "Complete a connection with what the provider sent to the web client’s callback page",
         "tags": [
           "services"
         ],
-        "description": "Redirects to `WEB_URL/services?connected={service}`, or on failure to `WEB_URL/services?service={service}&error={code}` where `code` is `access_denied` (the user refused), `state_invalid` (unknown, used or expired link: connect again) or `connection_failed` (the provider refused the code).",
+        "description": "Post the `state` and the `code` or `error` of the callback page’s query. `STATE_INVALID`: unknown, used, expired, or started by another user. `ACCESS_DENIED`: the user refused the consent. `CONNECTION_FAILED`: the provider refused the code.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048
+                  },
+                  "error": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
         "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "maxLength": 512
-            },
-            "in": "query",
-            "name": "state",
-            "required": false
-          },
-          {
-            "schema": {
-              "type": "string",
-              "maxLength": 2048
-            },
-            "in": "query",
-            "name": "code",
-            "required": false
-          },
-          {
-            "schema": {
-              "type": "string",
-              "maxLength": 256
-            },
-            "in": "query",
-            "name": "error",
-            "required": false
-          },
           {
             "schema": {
               "type": "string",
@@ -1115,11 +1118,26 @@
             "required": true
           }
         ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "responses": {
-          "302": {
-            "description": "To the web client"
+          "204": {
+            "description": "No body"
           },
           "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
             "description": "Default Response",
             "content": {
               "application/json": {
@@ -1150,6 +1168,16 @@
             }
           },
           "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
             "description": "Default Response",
             "content": {
               "application/json": {

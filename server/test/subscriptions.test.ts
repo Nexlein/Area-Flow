@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test, type TestContext } from 'node:test';
 import type { FastifyInstance } from 'fastify';
-import { buildApp, LOGGER } from '../src/app.ts';
+import { buildApp } from '../src/app.ts';
 import { hashToken } from '../src/api/auth.ts';
 import { createRegistry } from '../src/engine/contract/index.ts';
 import { createConnections, tokenPlace } from '../src/subscriptions/connections.ts';
@@ -20,7 +20,6 @@ import {
   type FakeSubscriptions,
 } from './fake-subscriptions.ts';
 
-const API_URL = 'https://api.test';
 const sealer = createSealer(Buffer.alloc(32, 9));
 const ADA = { id: 'user-ada', token: 'session-ada' };
 const BOB = { id: 'user-bob', token: 'session-bob' };
@@ -46,13 +45,14 @@ async function setup(t: TestContext): Promise<Setup> {
     store,
     sealer,
     clients: new Map([...CLIENTS, ['other', { clientId: 'o', clientSecret: 'o' }]]),
-    apiUrl: API_URL,
+    // A path under the origin, kept in the redirect URI
+    webUrl: `${WEB_URL}/app`,
     log: { warn: (details) => warnings.push(details) },
   });
   const app = await buildApp({
     registry: createRegistry([oauthService, other, plainService]),
     accounts,
-    subscriptions: { connections, webUrl: WEB_URL },
+    subscriptions: { connections },
   });
   t.after(() => app.close());
   return { app, store, warnings };
@@ -71,19 +71,26 @@ async function connect(app: FastifyInstance, user = ADA, service = 'acme'): Prom
   return new URL(response.json<{ url: string }>().url);
 }
 
-function callback(app: FastifyInstance, query: Record<string, string>, service = 'acme') {
+const REDIRECT_URI = `${WEB_URL}/app/services/acme/callback`;
+
+/** What the web client's callback page sends, signed in as `user`: the query the provider gave it. */
+function callback(
+  app: FastifyInstance,
+  body: Record<string, string>,
+  { user = ADA, service = 'acme' } = {},
+) {
   return app.inject({
-    method: 'GET',
-    url: `/services/${service}/callback?${new URLSearchParams(query).toString()}`,
+    method: 'POST',
+    url: `/services/${service}/callback`,
+    headers: as(user),
+    payload: body,
   });
 }
 
-/** Where the callback sent the browser, as its query. */
-function landing(response: { statusCode: number; headers: Record<string, unknown> }) {
-  assert.equal(response.statusCode, 302);
-  const location = new URL(String(response.headers.location));
-  assert.equal(location.origin + location.pathname, `${WEB_URL}/services`);
-  return Object.fromEntries(location.searchParams);
+/** `connected`, or the error code the callback answered. */
+function outcome(response: { statusCode: number; json<T>(): T }) {
+  if (response.statusCode === 204) return 'connected';
+  return `${response.statusCode} ${response.json<{ code: string }>().code}`;
 }
 
 test('connect, consent, callback: the account is connected and its tokens are stored sealed', async (t) => {
@@ -94,7 +101,7 @@ test('connect, consent, callback: the account is connected and its tokens are st
   assert.equal(consent.origin + consent.pathname, oauth2Settings.authorizeUrl);
   const state = consent.searchParams.get('state')!;
   assert.equal(consent.searchParams.get('client_id'), 'acme-app');
-  assert.equal(consent.searchParams.get('redirect_uri'), `${API_URL}/services/acme/callback`);
+  assert.equal(consent.searchParams.get('redirect_uri'), REDIRECT_URI);
   assert.equal(consent.searchParams.get('scope'), 'read write');
   assert.equal(consent.searchParams.get('code_challenge_method'), 'S256');
   assert.ok(
@@ -102,13 +109,11 @@ test('connect, consent, callback: the account is connected and its tokens are st
     'state stored hashed',
   );
 
-  assert.deepEqual(landing(await callback(app, { state, code: 'the-code' })), {
-    connected: 'acme',
-  });
+  assert.equal(outcome(await callback(app, { state, code: 'the-code' })), 'connected');
 
   const exchange = calls.find((call) => call.url === oauth2Settings.tokenUrl)!;
   assert.equal(exchange.form.code, 'the-code');
-  assert.equal(exchange.form.redirect_uri, `${API_URL}/services/acme/callback`);
+  assert.equal(exchange.form.redirect_uri, REDIRECT_URI);
   const challenge = createHash('sha256').update(exchange.form.code_verifier!).digest('base64url');
   assert.equal(challenge, consent.searchParams.get('code_challenge'), 'the PKCE verifier matches');
 
@@ -133,18 +138,18 @@ test('connect, consent, callback: the account is connected and its tokens are st
 test('a callback with an unknown, reused, expired or missing state connects nothing', async (t) => {
   const { app, store } = await setup(t);
   const { calls } = scriptedProvider(t);
-  const invalid = { service: 'acme', error: 'state_invalid' };
+  const invalid = '400 STATE_INVALID';
 
-  assert.deepEqual(landing(await callback(app, { state: 'made-up', code: 'c' })), invalid);
-  assert.deepEqual(landing(await callback(app, { code: 'c' })), invalid);
+  assert.equal(outcome(await callback(app, { state: 'made-up', code: 'c' })), invalid);
+  assert.equal((await callback(app, { code: 'c' })).statusCode, 400, 'no state');
 
   const state = (await connect(app)).searchParams.get('state')!;
-  assert.deepEqual(landing(await callback(app, { state, code: 'c' })), { connected: 'acme' });
-  assert.deepEqual(landing(await callback(app, { state, code: 'c' })), invalid, 'used once');
+  assert.equal(outcome(await callback(app, { state, code: 'c' })), 'connected');
+  assert.equal(outcome(await callback(app, { state, code: 'c' })), invalid, 'used once');
 
   const late = (await connect(app)).searchParams.get('state')!;
   store.pending.get(hashToken(late))!.expiresAt = new Date(Date.now() - 1);
-  assert.deepEqual(landing(await callback(app, { state: late, code: 'c' })), invalid);
+  assert.equal(outcome(await callback(app, { state: late, code: 'c' })), invalid);
 
   assert.equal(calls.filter((call) => call.url === oauth2Settings.tokenUrl).length, 1);
 });
@@ -154,21 +159,42 @@ test('a state started for one Service does not connect another', async (t) => {
   scriptedProvider(t);
   const state = (await connect(app, ADA, 'acme')).searchParams.get('state')!;
 
-  assert.deepEqual(landing(await callback(app, { state, code: 'c' }, 'other')), {
-    service: 'other',
-    error: 'state_invalid',
-  });
+  assert.equal(
+    outcome(await callback(app, { state, code: 'c' }, { service: 'other' })),
+    '400 STATE_INVALID',
+  );
   assert.equal(store.rows.size, 0);
 });
 
-test('a state started by one user connects that user, whoever opens the callback', async (t) => {
+test('only the user who started a connection completes it: a consent link sent to another connects nothing', async (t) => {
   const { app, store } = await setup(t);
-  scriptedProvider(t);
-  // Bob sends Ada a callback link with his own state: the tokens land in Bob's account, never in Ada's
+  const { calls } = scriptedProvider(t);
+  // Bob sends Ada his consent link; she grants it, and her browser brings her own code back, signed in as Ada
   const state = (await connect(app, BOB)).searchParams.get('state')!;
-  await callback(app, { state, code: 'bobs-code' });
+  assert.equal(outcome(await callback(app, { state, code: 'adas-code' })), '400 STATE_INVALID');
 
-  assert.deepEqual([...store.rows.keys()], [`${BOB.id}/acme`]);
+  assert.equal(store.rows.size, 0, 'Ada’s account is not connected to Bob’s');
+  assert.equal(calls.length, 0, 'her code is never exchanged');
+  assert.equal(
+    outcome(await callback(app, { state, code: 'adas-code' }, { user: BOB })),
+    '400 STATE_INVALID',
+    'and the state is used up',
+  );
+});
+
+test('starting again replaces the user’s earlier link for that Service, not for another', async (t) => {
+  const { app } = await setup(t);
+  scriptedProvider(t);
+  const first = (await connect(app)).searchParams.get('state')!;
+  const elsewhere = (await connect(app, ADA, 'other')).searchParams.get('state')!;
+  const second = (await connect(app)).searchParams.get('state')!;
+
+  assert.equal(outcome(await callback(app, { state: first, code: 'c' })), '400 STATE_INVALID');
+  assert.equal(outcome(await callback(app, { state: second, code: 'c' })), 'connected');
+  assert.equal(
+    outcome(await callback(app, { state: elsewhere, code: 'c' }, { service: 'other' })),
+    'connected',
+  );
 });
 
 test('a refused consent or a refused code shows an error and stores nothing', async (t) => {
@@ -178,16 +204,16 @@ test('a refused consent or a refused code shows an error and stores nothing', as
   });
 
   const denied = (await connect(app)).searchParams.get('state')!;
-  assert.deepEqual(landing(await callback(app, { state: denied, error: 'access_denied' })), {
-    service: 'acme',
-    error: 'access_denied',
-  });
+  assert.equal(
+    outcome(await callback(app, { state: denied, error: 'access_denied' })),
+    '400 ACCESS_DENIED',
+  );
 
   const refused = (await connect(app)).searchParams.get('state')!;
-  assert.deepEqual(landing(await callback(app, { state: refused, code: 'stale' })), {
-    service: 'acme',
-    error: 'connection_failed',
-  });
+  assert.equal(
+    outcome(await callback(app, { state: refused, code: 'stale' })),
+    '502 CONNECTION_FAILED',
+  );
   assert.equal(store.rows.size, 0);
   assert.deepEqual(warnings, [{ service: 'acme', reason: 'invalid_grant' }]);
 });
@@ -253,7 +279,12 @@ test('an unknown Service is 404, a Service with no account 409', async (t) => {
   const routes = (service: string) =>
     [
       { method: 'POST', url: `/services/${service}/connect`, headers: as(ADA) },
-      { method: 'GET', url: `/services/${service}/callback?state=s&code=c` },
+      {
+        method: 'POST',
+        url: `/services/${service}/callback`,
+        headers: as(ADA),
+        payload: { state: 's', code: 'c' },
+      },
       { method: 'DELETE', url: `/subscriptions/${service}`, headers: as(ADA) },
     ] as const;
 
@@ -269,32 +300,15 @@ test('an unknown Service is 404, a Service with no account 409', async (t) => {
   }
 });
 
-test('connect, list and disconnect need a session; the callback does not', async (t) => {
+test('every route needs a session, the callback included', async (t) => {
   const { app } = await setup(t);
   scriptedProvider(t);
   for (const route of [
     { method: 'POST', url: '/services/acme/connect' },
+    { method: 'POST', url: '/services/acme/callback', payload: { state: 's', code: 'c' } },
     { method: 'GET', url: '/subscriptions' },
     { method: 'DELETE', url: '/subscriptions/acme' },
   ] as const) {
     assert.equal((await app.inject(route)).statusCode, 401, route.url);
   }
-  assert.equal((await callback(app, { state: 's', code: 'c' })).statusCode, 302);
-});
-
-test('the callback’s code and state never reach the log', async (t) => {
-  const lines: string[] = [];
-  const app = await buildApp({
-    registry: createRegistry([oauthService]),
-    logger: { ...LOGGER, stream: { write: (line: string) => lines.push(line) } },
-  });
-  t.after(() => app.close());
-
-  await app.inject({ method: 'GET', url: '/services/acme/callback?state=state-xyz&code=code-xyz' });
-
-  assert.ok(
-    lines.some((line) => line.includes('/services/acme/callback')),
-    'the request is logged',
-  );
-  assert.ok(!lines.some((line) => line.includes('xyz')), lines.join(''));
 });

@@ -22,18 +22,18 @@ sequenceDiagram
 
 ## Decisions
 
-| Question                                                                     | Answer                                                                                                                         |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Account confirmation; what an unconfirmed account can do                     | [Emailed link, 24 h, single use; no login before it](#local-accounts)                                                          |
-| Password storage: algorithm and parameters                                   | [Argon2id, 19 MiB, 2 passes, 1 lane](#local-accounts)                                                                          |
-| Session or token given to the clients: format, lifetime, storage, revocation | [Opaque bearer token](#sessions)                                                                                               |
-| OIDC providers                                                               |                                                                                                                                |
-| Redirects and callbacks on web and Android (state, PKCE)                     | [Web: `state` bound to the user, single use, 10 min; PKCE S256](#service-accounts). Android: Final                             |
-| Linking an external identity: first login, email already used, unlinking     |                                                                                                                                |
-| Scopes requested per Service, and why each                                   | Declared by each Service (`auth.scopes`), justified in its own doc; none ships yet                                             |
-| Where delegated credentials live, how they are protected                     | [`Subscription` table, AES-256-GCM, key from the environment](#service-accounts) ([SEC-CRYPTO](../security/SEC-CRYPTO.md))     |
-| Refresh, expiry, revocation; hooks when a token stops working                | [Refreshed 60 s before expiry; a dead token disconnects the account; runs fail as `not_connected`](#service-accounts)          |
-| Account deletion: what happens to the credentials                            | Deleted with the account: sessions, Service tokens, workflows and runs cascade ([persistence](persistence-model.md#decisions)) |
+| Question                                                                     | Answer                                                                                                                                             |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Account confirmation; what an unconfirmed account can do                     | [Emailed link, 24 h, single use; no login before it](#local-accounts)                                                                              |
+| Password storage: algorithm and parameters                                   | [Argon2id, 19 MiB, 2 passes, 1 lane](#local-accounts)                                                                                              |
+| Session or token given to the clients: format, lifetime, storage, revocation | [Opaque bearer token](#sessions)                                                                                                                   |
+| OIDC providers                                                               |                                                                                                                                                    |
+| Redirects and callbacks on web and Android (state, PKCE)                     | [Web: the provider returns to the web client, which completes signed in; `state` single use, 10 min; PKCE S256](#service-accounts). Android: Final |
+| Linking an external identity: first login, email already used, unlinking     |                                                                                                                                                    |
+| Scopes requested per Service, and why each                                   | Declared by each Service (`auth.scopes`), justified in its own doc; none ships yet                                                                 |
+| Where delegated credentials live, how they are protected                     | [`Subscription` table, AES-256-GCM, key from the environment](#service-accounts) ([SEC-CRYPTO](../security/SEC-CRYPTO.md))                         |
+| Refresh, expiry, revocation; hooks when a token stops working                | [Refreshed 60 s before expiry; a dead token disconnects the account; runs fail as `not_connected`](#service-accounts)                              |
+| Account deletion: what happens to the credentials                            | Deleted with the account: sessions, Service tokens, workflows and runs cascade ([persistence](persistence-model.md#decisions))                     |
 
 A third-party token is never sent to a client and never logged.
 
@@ -117,35 +117,37 @@ sequenceDiagram
   S-->>C: { url }: consent page, with state and code_challenge
   C->>P: Opens the URL
   U->>P: Grants the scopes
-  P-->>S: GET /services/{service}/callback?state&code (no session)
-  S->>S: Take the state: once, unexpired, same Service
+  P-->>C: Redirect to WEB_URL/services/{service}/callback?state&code
+  C->>S: POST /services/{service}/callback { state, code } (session)
+  S->>S: Take the state: once, unexpired, same Service, same user
   S->>P: Code + PKCE verifier + client secret
   P-->>S: Access token, refresh token, expiry, scopes
-  S->>S: Seal both tokens, store them for the state's owner
-  S-->>C: 302 to WEB_URL/services?connected={service}
+  S->>S: Seal both tokens, store them for the caller
+  S-->>C: 204
 ```
 
-| Stage      | Choice                                                                                                                                                                                                                                        |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Start      | `state`: 256 random bits; the server keeps its SHA-256 with the owner, the Service and the PKCE verifier ([RFC 7636](https://www.rfc-editor.org/rfc/rfc7636), S256) in `OAuthState`, 10 min. Starting again removes the user's expired states |
-| Callback   | Public: the provider's redirect carries no session. The owner is the one stored with `state`, never the browser's: a callback link an attacker sends a victim connects the attacker's account, never the victim's                             |
-| Refused    | Unknown, used, expired or other-Service `state` → `?error=state_invalid`; the user declined → `access_denied`; the provider refused the code → `connection_failed`. The `state` is used up in every case                                      |
-| Storage    | `Subscription`, one per (user, Service): both tokens sealed with AES-256-GCM, scopes granted, expiry ([SEC-CRYPTO](../security/SEC-CRYPTO.md)). Connecting again replaces the row                                                             |
-| Use        | `ctx.fetch` adds `Authorization: Bearer` for the workflow's owner, after checking the URL is one of the Service's `origins`, and replaces the node's own header; a node never holds a token                                                   |
-| Refresh    | 60 s before expiry, once per account at a time; a new refresh token replaces the old one, else the old one stays                                                                                                                              |
-| Dead token | The provider answers `invalid_grant`, or the token expired with no refresh token: the account is disconnected and the run fails as `not_connected`; a trigger keeps polling and resumes once the user connects again                          |
-| Tampered   | A token that fails its integrity check is never sent: the run fails as `not_connected`, and the server logs the Service, never the value                                                                                                      |
-| Disconnect | `DELETE /subscriptions/{service}` deletes the row first, then revokes the token at the provider ([RFC 7009](https://www.rfc-editor.org/rfc/rfc7009)) when it has a `revokeUrl`. A failed revocation is logged; the account stays disconnected |
-| Logs       | No token, `code` or `state` is logged: request logs drop the query string; provider errors keep only their error code                                                                                                                         |
+| Stage      | Choice                                                                                                                                                                                                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Start      | `state`: 256 random bits; the server keeps its SHA-256 with the owner, the Service and the PKCE verifier ([RFC 7636](https://www.rfc-editor.org/rfc/rfc7636), S256) in `OAuthState`, 10 min. Starting again replaces the user's earlier link for that Service and removes their expired ones     |
+| Callback   | The provider returns to the web client's page, which posts `state` and `code` signed in. A `state` started by another user is refused: a consent link an attacker sends a victim never connects the victim's account to the attacker's ([RFC 9700](https://www.rfc-editor.org/rfc/rfc9700) §4.7) |
+| Refused    | Unknown, used, expired, other-Service or other-user `state` → 400 `STATE_INVALID`; the user declined → 400 `ACCESS_DENIED`; the provider refused the code → 502 `CONNECTION_FAILED`. The `state` is used up in every case                                                                        |
+| Storage    | `Subscription`, one per (user, Service): both tokens sealed with AES-256-GCM, scopes granted, expiry ([SEC-CRYPTO](../security/SEC-CRYPTO.md)). Connecting again replaces the row                                                                                                                |
+| Use        | `ctx.fetch` adds `Authorization: Bearer` for the workflow's owner, after checking the URL is one of the Service's `origins`, and replaces the node's own header; a node never holds a token                                                                                                      |
+| Refresh    | 60 s before expiry, once per account at a time; a new refresh token replaces the old one, else the old one stays                                                                                                                                                                                 |
+| Dead token | The provider answers `invalid_grant`, or the token expired with no refresh token: the account is disconnected and the run fails as `not_connected`; a trigger keeps polling and resumes once the user connects again                                                                             |
+| Tampered   | A token that fails its integrity check is never sent: the run fails as `not_connected`, and the server logs the Service, never the value                                                                                                                                                         |
+| Disconnect | `DELETE /subscriptions/{service}` deletes the row first, then revokes the token at the provider ([RFC 7009](https://www.rfc-editor.org/rfc/rfc7009)) when it has a `revokeUrl`. A failed revocation is logged; the account stays disconnected                                                    |
+| Logs       | No token, `code` or `state` is logged: `code` and `state` reach the server in a request body, which Fastify does not log; provider errors keep only their error code. The web client removes them from its address bar                                                                           |
 
-| Option rejected for this project                     | Why                                                                                                          |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `state` in a signed cookie                           | The callback is on the server's origin, the session is a bearer token in JavaScript: no cookie to bind it to |
-| One OAuth library (`openid-client`, `simple-oauth2`) | A dependency for four requests; GitHub-like providers bend the standard (error with a 200, comma scopes)     |
-| Refresh in a background job                          | Refreshing on use costs one request only when the token is needed, with no scheduler                         |
+| Option rejected for this project                                     | Why                                                                                                                              |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Public callback on the server, `state` bound to the user server-side | Whoever completes the flow is not checked: a victim granting the attacker's link connects the victim's account to the attacker's |
+| `state` in a cookie on the server's origin                           | The connection starts with a cross-origin `fetch` from the web client: the cookie needs CORS credentials and `SameSite=None`     |
+| One OAuth library (`openid-client`, `simple-oauth2`)                 | A dependency for four requests; GitHub-like providers bend the standard (error with a 200, comma scopes)                         |
+| Refresh in a background job                                          | Refreshing on use costs one request only when the token is needed, with no scheduler                                             |
 
-| Cost or limit                                                                | How we survive it                                                                                                                     |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Single-flight refresh holds within one server process                        | One process today. A second one: a refresh racing on a rotated token gets `invalid_grant`, sees the row changed and keeps the account |
-| Key rotation is not built                                                    | See [SEC-CRYPTO limits](../security/SEC-CRYPTO.md#limits)                                                                             |
-| Android connects at the Final: the callback redirects to the web client only | —                                                                                                                                     |
+| Cost or limit                                                                                | How we survive it                                                                                                                     |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Single-flight refresh holds within one server process                                        | One process today. A second one: a refresh racing on a rotated token gets `invalid_grant`, sees the row changed and keeps the account |
+| Key rotation is not built                                                                    | See [SEC-CRYPTO limits](../security/SEC-CRYPTO.md#limits)                                                                             |
+| The web client needs a callback page that posts the query and clears it from the address bar | Part of the Services screen; Android at the Final, with its own redirect URI                                                          |

@@ -6,10 +6,9 @@ import { ConfigError, loadConfig, loadOAuthClients } from '../src/config.ts';
 const DATABASE_URL = 'postgres://area:secret@db:5432/area';
 const SMTP_URL = 'smtp://mailpit:1025';
 const WEB_URL = 'http://localhost:5173';
-const API_URL = 'http://localhost:8080';
 // A test key: 32 bytes of 0x01
 const TOKEN_ENCRYPTION_KEY = Buffer.alloc(32, 1).toString('base64');
-const REQUIRED = { DATABASE_URL, SMTP_URL, WEB_URL, API_URL, TOKEN_ENCRYPTION_KEY };
+const REQUIRED = { DATABASE_URL, SMTP_URL, WEB_URL, TOKEN_ENCRYPTION_KEY };
 
 test('reads every setting from the environment', () => {
   assert.deepEqual(loadConfig({ PORT: '3000', ...REQUIRED }), {
@@ -17,7 +16,6 @@ test('reads every setting from the environment', () => {
     databaseUrl: DATABASE_URL,
     smtpUrl: SMTP_URL,
     webUrl: WEB_URL,
-    apiUrl: API_URL,
     tokenKey: Buffer.alloc(32, 1),
   });
 });
@@ -32,7 +30,6 @@ test('accepts the other scheme of each URL too', () => {
     DATABASE_URL: 'postgresql://area:secret@localhost/area',
     SMTP_URL: 'smtps://user:pass@relay.example.com:465',
     WEB_URL: 'https://area.example.com',
-    API_URL: 'https://api.area.example.com',
     TOKEN_ENCRYPTION_KEY,
   };
   assert.deepEqual(loadConfig(env), {
@@ -40,7 +37,6 @@ test('accepts the other scheme of each URL too', () => {
     databaseUrl: env.DATABASE_URL,
     smtpUrl: env.SMTP_URL,
     webUrl: env.WEB_URL,
-    apiUrl: env.API_URL,
     tokenKey: Buffer.alloc(32, 1),
   });
 });
@@ -54,7 +50,7 @@ for (const port of ['0', '65536', '-1', '80.5', '8080abc', 'http']) {
   });
 }
 
-for (const name of ['DATABASE_URL', 'SMTP_URL', 'WEB_URL', 'API_URL'] as const) {
+for (const name of ['DATABASE_URL', 'SMTP_URL', 'WEB_URL'] as const) {
   test(`rejects a missing ${name}`, () => {
     assert.throws(() => loadConfig({ ...REQUIRED, [name]: undefined }), ConfigError);
     assert.throws(() => loadConfig({ ...REQUIRED, [name]: '' }), new RegExp(`${name} is required`));

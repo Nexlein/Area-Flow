@@ -22,9 +22,9 @@ export const CONNECTION_LIFETIME_MS = 10 * 60_000;
 /** Why a connection did not complete; the web client translates it. */
 export type ConnectionFailure = 'access_denied' | 'state_invalid' | 'connection_failed';
 
-/** What the provider appends to the callback URL. */
+/** What the provider appended to the web client's callback URL, which the client posts back signed in. */
 export interface Callback {
-  state?: string;
+  state: string;
   code?: string;
   error?: string;
 }
@@ -38,8 +38,8 @@ export interface ConnectionDeps {
   sealer: Sealer;
   /** The app registered with each OAuth2 Service's provider (src/config.ts). */
   clients: ReadonlyMap<string, OAuthClient>;
-  /** The server's public address, where the provider sends the user back. */
-  apiUrl: string;
+  /** The web client's address: the provider sends the user back to its callback page, which posts to the server. */
+  webUrl: string;
   log: ConnectionLog;
 }
 
@@ -47,7 +47,11 @@ export interface Connections {
   /** The provider's consent page; the state it carries is stored for the callback. */
   start(userId: string, service: OAuth2Service): Promise<URL>;
   /** Uses the state once, exchanges the code and stores the tokens sealed; null when connected. */
-  complete(service: OAuth2Service, callback: Callback): Promise<ConnectionFailure | null>;
+  complete(
+    userId: string,
+    service: OAuth2Service,
+    callback: Callback,
+  ): Promise<ConnectionFailure | null>;
   /** Deletes the account and revokes its token at the provider if it can; false if it was not connected. */
   disconnect(userId: string, service: OAuth2Service): Promise<boolean>;
   list(userId: string): Promise<ConnectedService[]>;
@@ -79,7 +83,7 @@ export function createConnections({
   store,
   sealer,
   clients,
-  apiUrl,
+  webUrl,
   log,
 }: ConnectionDeps): Connections {
   const clientOf = (service: OAuth2Service): OAuthClient => {
@@ -88,7 +92,7 @@ export function createConnections({
     if (!client) throw new Error(`no OAuth2 app configured for ${service.id}`);
     return client;
   };
-  const base = apiUrl.endsWith('/') ? apiUrl : `${apiUrl}/`;
+  const base = webUrl.endsWith('/') ? webUrl : `${webUrl}/`;
   const redirectUri = (service: OAuth2Service) =>
     new URL(`services/${service.id}/callback`, base).href;
 
@@ -110,11 +114,13 @@ export function createConnections({
       });
     },
 
-    async complete(service, { state, code, error }) {
-      // The state comes first: it proves the user started this connection, so nothing else is trusted without it
-      if (!state) return 'state_invalid';
+    async complete(userId, service, { state, code, error }) {
+      // The state comes first: it proves the caller started this connection. Another user's state is refused, so a
+      // consent link sent to a victim never connects the victim's account to the sender's (RFC 9700, section 4.7)
       const pending = await store.takeConnection(hashToken(state), new Date());
-      if (!pending || pending.serviceId !== service.id) return 'state_invalid';
+      if (!pending || pending.serviceId !== service.id || pending.userId !== userId) {
+        return 'state_invalid';
+      }
       if (error !== undefined || !code) {
         return error === 'access_denied' ? 'access_denied' : 'connection_failed';
       }

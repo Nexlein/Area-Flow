@@ -1,7 +1,7 @@
 // Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
 import { smtpMailer } from './accounts/mail.ts';
 import { prismaAccountStore } from './accounts/store.ts';
-import { buildApp, LOGGER } from './app.ts';
+import { buildApp } from './app.ts';
 import {
   ConfigError,
   loadConfig,
@@ -48,16 +48,16 @@ const subscriptionDeps = {
   // Called only once the app below exists
   log: { warn: (details: object, message: string) => app.log.warn(details, message) },
 };
-const connections = createConnections({ ...subscriptionDeps, apiUrl: config.apiUrl });
+const connections = createConnections({ ...subscriptionDeps, webUrl: config.webUrl });
 const app = await buildApp({
   registry,
-  logger: LOGGER,
+  logger: true,
   accounts: {
     store: prismaAccountStore(db),
     sendMail: smtpMailer(config.smtpUrl),
     webUrl: config.webUrl,
   },
-  subscriptions: { connections, webUrl: config.webUrl },
+  subscriptions: { connections },
 });
 // Hosts only: the full URLs hold passwords
 app.log.info(

@@ -27,7 +27,7 @@ export interface ConnectedService {
 }
 
 export interface SubscriptionStore {
-  /** Also deletes the user's expired pending connections, the only clean-up they get. */
+  /** Also deletes the user's expired pending connections and their earlier one for this Service: one link at a time. */
   startConnection(
     stateHash: string,
     pending: PendingConnection,
@@ -79,7 +79,12 @@ export function prismaSubscriptionStore(db: Db): SubscriptionStore {
   return {
     startConnection: async (stateHash, pending, expiresAt, now) => {
       await db.$transaction([
-        db.oAuthState.deleteMany({ where: { userId: pending.userId, expiresAt: { lte: now } } }),
+        db.oAuthState.deleteMany({
+          where: {
+            userId: pending.userId,
+            OR: [{ expiresAt: { lte: now } }, { serviceId: pending.serviceId }],
+          },
+        }),
         db.oAuthState.create({ data: { stateHash, ...pending, expiresAt } }),
       ]);
     },

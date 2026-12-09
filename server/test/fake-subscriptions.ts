@@ -28,7 +28,11 @@ export function fakeSubscriptions(): FakeSubscriptions {
     owners,
     startConnection: (stateHash, connection, expiresAt, now) => {
       for (const [hash, row] of pending)
-        if (row.userId === connection.userId && row.expiresAt <= now) pending.delete(hash);
+        if (
+          row.userId === connection.userId &&
+          (row.expiresAt <= now || row.serviceId === connection.serviceId)
+        )
+          pending.delete(hash);
       pending.set(stateHash, { ...connection, expiresAt });
       return Promise.resolve();
     },

@@ -5,10 +5,8 @@ export interface Config {
   databaseUrl: string;
   /** Where the server's own emails go: smtp://mailpit:1025 in Docker Compose. */
   smtpUrl: string;
-  /** The web client's address, for the links in emails and the end of an OAuth2 connection. */
+  /** The web client's address, for the links in emails and the page an OAuth2 provider sends the user back to. */
   webUrl: string;
-  /** The server's public address: an OAuth2 provider sends the user back to its callback there. */
-  apiUrl: string;
   /** The AES-256-GCM key of the Service tokens at rest; outside the repository and the database (SEC-CRYPTO). */
   tokenKey: Buffer;
 }
@@ -35,7 +33,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     databaseUrl: readUrl('DATABASE_URL', env.DATABASE_URL, ['postgres:', 'postgresql:']),
     smtpUrl: readUrl('SMTP_URL', env.SMTP_URL, ['smtp:', 'smtps:']),
     webUrl: readUrl('WEB_URL', env.WEB_URL, ['http:', 'https:']),
-    apiUrl: readUrl('API_URL', env.API_URL, ['http:', 'https:']),
     tokenKey: readKey('TOKEN_ENCRYPTION_KEY', env.TOKEN_ENCRYPTION_KEY),
   };
 }

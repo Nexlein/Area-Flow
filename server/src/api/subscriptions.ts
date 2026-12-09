@@ -1,18 +1,27 @@
-// Service accounts: list them, connect one with OAuth2 (start, then the provider's callback) and disconnect it.
+// Service accounts: list them, connect one with OAuth2 (start, then complete with the callback) and disconnect it.
 // Flow and lifecycle: docs/architecture/auth.md, "Service accounts".
 import type { FastifyInstance } from 'fastify';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import { Type } from 'typebox';
 import { NAME, type Registry } from '../engine/contract/index.ts';
-import type { Connections, OAuth2Service } from '../subscriptions/connections.ts';
+import type {
+  ConnectionFailure,
+  Connections,
+  OAuth2Service,
+} from '../subscriptions/connections.ts';
 import { sessionOf } from './auth.ts';
 import { HttpError, errorResponses } from './errors.ts';
 
 export interface SubscriptionDeps {
   connections: Connections;
-  /** The web client's address: the callback sends the user back to its Services page. */
-  webUrl: string;
 }
+
+/** How the callback answers each failure: its status, the code the web client shows, and why. */
+const FAILURES: Record<ConnectionFailure, [status: number, code: string, message: string]> = {
+  state_invalid: [400, 'STATE_INVALID', 'Unknown, used or expired link; connect again'],
+  access_denied: [400, 'ACCESS_DENIED', 'The consent was refused on the Service'],
+  connection_failed: [502, 'CONNECTION_FAILED', 'The Service refused the connection'],
+};
 
 const ServiceParams = Type.Object({
   service: Type.String({ pattern: NAME.source, maxLength: 64 }),
@@ -32,7 +41,7 @@ const NoContent = Type.Unsafe<undefined>({ type: 'null', description: 'No body' 
 
 export function subscriptionRoutes(
   fastify: FastifyInstance,
-  { connections, webUrl }: SubscriptionDeps,
+  { connections }: SubscriptionDeps,
   registry: Registry,
 ): void {
   const app = fastify.withTypeProvider<TypeBoxTypeProvider>();
@@ -71,8 +80,10 @@ export function subscriptionRoutes(
         tags: ['services'],
         summary: 'Start connecting an account: the URL of the provider’s consent page',
         description:
-          'Open `url` in the browser. The provider then sends the user to `/services/{service}/callback`, which ' +
-          'redirects to the web client. Valid 10 minutes; connecting again replaces the account’s tokens.',
+          'Open `url` in the browser. The provider then sends the user to the web client’s ' +
+          '`/services/{service}/callback` page, which posts what it received to the route of the same path. ' +
+          'Valid 10 minutes, and replaces any earlier link for this Service; connecting again replaces the ' +
+          'account’s tokens.',
         params: ServiceParams,
         response: {
           200: Type.Object(
@@ -90,43 +101,35 @@ export function subscriptionRoutes(
     },
   );
 
-  app.get(
+  app.post(
     '/services/:service/callback',
     {
-      // The provider sends the browser here, with no bearer session: the state stored at connect names the user
-      config: { public: true },
+      // Signed in, unlike a redirect from the provider: only the user who started the connection completes it
       schema: {
         tags: ['services'],
-        summary: 'Where the provider sends the user back; redirects to the web client',
+        summary:
+          'Complete a connection with what the provider sent to the web client’s callback page',
         description:
-          'Redirects to `WEB_URL/services?connected={service}`, or on failure to ' +
-          '`WEB_URL/services?service={service}&error={code}` where `code` is `access_denied` (the user refused), ' +
-          '`state_invalid` (unknown, used or expired link: connect again) or `connection_failed` (the provider ' +
-          'refused the code).',
+          'Post the `state` and the `code` or `error` of the callback page’s query. `STATE_INVALID`: unknown, ' +
+          'used, expired, or started by another user. `ACCESS_DENIED`: the user refused the consent. ' +
+          '`CONNECTION_FAILED`: the provider refused the code.',
         params: ServiceParams,
-        // Providers may add their own parameters (`scope`, `iss`…); only these three are read
-        querystring: Type.Object({
-          state: Type.Optional(Type.String({ maxLength: 512 })),
-          code: Type.Optional(Type.String({ maxLength: 2048 })),
-          error: Type.Optional(Type.String({ maxLength: 256 })),
-        }),
-        response: {
-          302: Type.Unsafe<undefined>({ type: 'null', description: 'To the web client' }),
-          ...errorResponses(404, 409),
-        },
+        body: Type.Object(
+          {
+            state: Type.String({ minLength: 1, maxLength: 512 }),
+            code: Type.Optional(Type.String({ minLength: 1, maxLength: 2048 })),
+            error: Type.Optional(Type.String({ maxLength: 256 })),
+          },
+          { additionalProperties: false },
+        ),
+        response: { 204: NoContent, ...errorResponses(400, 404, 409, 502) },
       },
     },
     async (request, reply) => {
       const service = oauth2Service(request.params.service);
-      const failure = await connections.complete(service, request.query);
-      const back = new URL('/services', webUrl);
-      if (failure) {
-        back.searchParams.set('service', service.id);
-        back.searchParams.set('error', failure);
-      } else {
-        back.searchParams.set('connected', service.id);
-      }
-      return reply.redirect(back.href, 302);
+      const failure = await connections.complete(sessionOf(request).userId, service, request.body);
+      if (failure) throw new HttpError(...FAILURES[failure]);
+      return reply.code(204).send(undefined);
     },
   );
 

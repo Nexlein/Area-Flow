@@ -13,7 +13,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `CLAUDE.md` (56): Area-Flow
 - `HOWTOCONTRIBUTE.md` (325): How to contribute
 - `README.md` (83): Area-Flow
-- `compose.yaml` (67): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
+- `compose.yaml` (65): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
 ## .claude
@@ -157,7 +157,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## docs/architecture
 
 - `README.md` (108): Architecture
-- `auth.md` (151): Authentication and delegated access
+- `auth.md` (153): Authentication and delegated access
 - `hooks.md` (19): Hooks
 - `persistence-model.md` (49): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
@@ -260,8 +260,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src
 
-- `app.ts` (64): Builds the Fastify application without listening, so tests can use inject().
-- `config.ts` (88): Reads and validates the server's settings from the environment.
+- `app.ts` (45): Builds the Fastify application without listening, so tests can use inject().
+- `config.ts` (85): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
 - `server.ts` (103): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
 
@@ -280,7 +280,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `health.ts` (21): Liveness probe for Docker Compose: public, no dependency checked.
 - `me.ts` (34): Example endpoint to copy: the caller's account.
 - `openapi.ts` (51): Generates the OpenAPI description from the route schemas and serves it with a browsable UI.
-- `subscriptions.ts` (154): Service accounts: list them, connect one with OAuth2 (start, then the provider's callback) and disconnect it.
+- `subscriptions.ts` (157): Service accounts: list them, connect one with OAuth2 (start, then complete with the callback) and disconnect it.
 
 ## server/src/engine/contract
 
@@ -315,11 +315,11 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/subscriptions
 
-- `connections.ts` (179): Connects and disconnects a user's account on an OAuth2 Service; its tokens are stored sealed, never plain.
+- `connections.ts` (185): Connects and disconnects a user's account on an OAuth2 Service; its tokens are stored sealed, never plain.
 - `credentials.ts` (115): Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
 - `oauth2.ts` (174): Talks to an OAuth2 provider: the consent URL (with PKCE), the code exchange, the refresh and the revocation.
 - `sealing.ts` (65): Seals the Service tokens at rest with AES-256-GCM, so a database dump shows ciphertext only (SEC-CRYPTO).
-- `store.ts` (171): What the Service account connections read and write, and its PostgreSQL implementation.
+- `store.ts` (176): What the Service account connections read and write, and its PostgreSQL implementation.
 
 ## server/test
 
@@ -328,22 +328,22 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `app.test.ts` (28): Tests of the public routes and the not-found answer.
 - `auth.test.ts` (95): Tests of the bearer session guard.
 - `boundaries.test.ts` (92): Tests of the dependency rules of ADR 0005: ESLint refuses each forbidden import, every Service is a flat folder, and each engine folder i...
-- `config.test.ts` (111): Tests of the environment configuration.
+- `config.test.ts` (107): Tests of the environment configuration.
 - `context.test.ts` (114): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
 - `contract.test.ts` (67): Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
 - `credentials.test.ts` (169): Tests of the tokens the engine gets: opened from their seal, refreshed before they expire, once per account, and refused when tampered wi...
 - `errors.test.ts` (107): Tests that every failure answers in the one error shape.
 - `executor.test.ts` (258): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 - `fake-accounts.ts` (108): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
-- `fake-subscriptions.ts` (149): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
+- `fake-subscriptions.ts` (153): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `hooks.test.ts` (222): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `oauth2.test.ts` (183): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
-- `openapi.test.ts` (66): Tests that the committed OpenAPI description matches the routes, and that it is served.
+- `openapi.test.ts` (65): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `passwords.test.ts` (39): Tests of password hashing: Argon2id with OWASP parameters, a salt per hash, and a refused malformed hash.
 - `registry.test.ts` (198): Tests of the registry: which Service declarations start the server and which stop it.
 - `sealing.test.ts` (57): Tests of token sealing: what a database dump shows is ciphertext, and any changed byte is refused.
-- `subscriptions.test.ts` (300): Tests of the Service account routes: connect with OAuth2 (state, PKCE, callback), list and disconnect, on their success and failure paths...
+- `subscriptions.test.ts` (314): Tests of the Service account routes: connect with OAuth2 (state, PKCE, callback), list and disconnect, on their success and failure paths...
 - `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
 
 ## server/test/fixtures
