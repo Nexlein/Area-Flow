@@ -27,11 +27,13 @@ model User {
   workflows     Workflow[]
 }
 
-/// Only the token's SHA-256 is stored, as for sessions.
+/// Only the token's SHA-256 is stored, as for sessions. Each link confirms the password it was created with,
+/// so registering the same email again cannot swap the password of a link already sent.
 model EmailConfirmation {
-  tokenHash String   @id
-  userId    String   @db.Uuid
-  expiresAt DateTime
+  tokenHash    String   @id
+  userId       String   @db.Uuid
+  passwordHash String
+  expiresAt    DateTime
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])

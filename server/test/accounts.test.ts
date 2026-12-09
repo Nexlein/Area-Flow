@@ -132,19 +132,44 @@ test('registering a confirmed email answers the same and changes nothing', async
   assert.equal((await login(app)).statusCode, 200, 'the password is unchanged');
 });
 
-test('registering again before confirming replaces the password and the link', async (t) => {
+test("registering someone's unconfirmed email cannot change the password its owner confirms", async (t) => {
+  const { app, accounts } = await setup(t);
+  await post(app, '/auth/register', { email: EMAIL, password: PASSWORD });
+  const owners = lastLinkToken(accounts);
+  // Someone else registers the same email before the owner has confirmed
+  await post(app, '/auth/register', { email: EMAIL, password: 'the attacker password' });
+  const attackers = lastLinkToken(accounts);
+
+  assert.equal((await post(app, '/auth/confirm', { token: owners })).statusCode, 204);
+
+  assert.equal(accounts.users.size, 1);
+  assert.equal((await login(app, PASSWORD)).statusCode, 200, "the owner's password works");
+  assert.equal((await login(app, 'the attacker password')).statusCode, 401);
+  assert.equal(
+    (await post(app, '/auth/confirm', { token: attackers })).statusCode,
+    410,
+    'the other link died with the confirmation',
+  );
+  assert.equal((await login(app, 'the attacker password')).statusCode, 401);
+});
+
+test('registering again before confirming keeps the earlier link, each confirming its own password', async (t) => {
   const { app, accounts } = await setup(t);
   await post(app, '/auth/register', { email: EMAIL, password: PASSWORD });
   const first = lastLinkToken(accounts);
   await post(app, '/auth/register', { email: EMAIL, password: 'a new password' });
+  const second = lastLinkToken(accounts);
 
-  assert.equal((await post(app, '/auth/confirm', { token: first })).statusCode, 410);
+  assert.equal(accounts.confirmations.size, 2);
   assert.equal(
-    (await post(app, '/auth/confirm', { token: lastLinkToken(accounts) })).statusCode,
-    204,
+    (await login(app, PASSWORD)).statusCode,
+    403,
+    'the first password still logs in only once confirmed',
   );
-  assert.equal(accounts.users.size, 1);
+  assert.equal((await post(app, '/auth/confirm', { token: second })).statusCode, 204);
   assert.equal((await login(app, 'a new password')).statusCode, 200);
+  assert.equal((await login(app, PASSWORD)).statusCode, 401);
+  assert.equal((await post(app, '/auth/confirm', { token: first })).statusCode, 410);
 });
 
 test('a confirmation link works once', async (t) => {

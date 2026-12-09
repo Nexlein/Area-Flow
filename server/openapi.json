@@ -572,7 +572,7 @@
         "tags": [
           "accounts"
         ],
-        "description": "Answers 202 whether or not the email is already registered, so nobody can test which emails have an account. Registering again before confirming replaces the password and sends a new link.",
+        "description": "Answers 202 whether or not the email is already registered, so nobody can test which emails have an account. Registering again before confirming sends another link and keeps the earlier ones: each link confirms the password it was sent for.",
         "requestBody": {
           "required": true,
           "content": {

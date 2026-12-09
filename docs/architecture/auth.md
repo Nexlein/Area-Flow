@@ -59,24 +59,25 @@ sequenceDiagram
   S-->>W: 200 {token, expiresAt}; 403 EMAIL_NOT_CONFIRMED before confirming
 ```
 
-| Aspect                   | Choice                                                                                                                   | Why                                                                                          |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Password hash            | Argon2id, 19 MiB, 2 passes, 1 lane, 16-byte salt, stored as a PHC string (`$argon2id$v=19$m=…`)                          | OWASP's first choice; built into Node 26, no dependency; parameters read back from each hash |
-| Password rules           | 8 to 128 characters, nothing else                                                                                        | NIST SP 800-63B: length, no composition rules; the maximum bounds the hashing work           |
-| Email                    | Stored in lower case                                                                                                     | `Ada@x.com` and `ada@x.com` are one account                                                  |
-| Register, email taken    | Same 202. Unconfirmed: new password and new link (old link dead). Confirmed: nothing changes, no email                   | The API does not tell who has an account; only the inbox owner can confirm                   |
-| Confirmation link        | Opens the web client's `/confirm` page (#115), which posts the token; 24 h, single use, deleted when used                | A page the user can read, not raw JSON                                                       |
-| Login, wrong credentials | 401 `INVALID_CREDENTIALS`, same for an unknown email, which is checked against a decoy hash                              | Neither the answer nor its timing tells which emails exist                                   |
-| Login, unconfirmed       | 403 `EMAIL_NOT_CONFIRMED`, only after the right password                                                                 | Tells the owner what to do, and nobody else anything                                         |
-| Mail                     | SMTP through nodemailer to `SMTP_URL`; a failure answers 503 `MAIL_UNAVAILABLE` and logs the error code, not the address | Same code for Mailpit and a real relay; registering again resends                            |
-| Clean-up                 | Links deleted when used or replaced; a user's expired sessions deleted at their next login                               | No timer to run; a leftover row is a hash past its expiry, of no use                         |
+| Aspect                   | Choice                                                                                                                         | Why                                                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Password hash            | Argon2id, 19 MiB, 2 passes, 1 lane, 16-byte salt, stored as a PHC string (`$argon2id$v=19$m=…`)                                | OWASP's first choice; built into Node 26, no dependency; parameters read back from each hash                                            |
+| Password rules           | 8 to 128 characters, nothing else                                                                                              | NIST SP 800-63B: length, no composition rules; the maximum bounds the hashing work                                                      |
+| Email                    | Stored in lower case                                                                                                           | `Ada@x.com` and `ada@x.com` are one account                                                                                             |
+| Register, email taken    | Same 202. Unconfirmed: another link, earlier ones kept, each confirming its own password. Confirmed: nothing changes, no email | The API does not tell who has an account; only the inbox owner can confirm, and registering again never changes a password already sent |
+| Confirmation link        | Opens the web client's `/confirm` page (#115), which posts the token; 24 h, single use, deleted when used                      | A page the user can read, not raw JSON                                                                                                  |
+| Login, wrong credentials | 401 `INVALID_CREDENTIALS`, same for an unknown email, which is checked against a decoy hash                                    | Neither the answer nor its timing tells which emails exist                                                                              |
+| Login, unconfirmed       | 403 `EMAIL_NOT_CONFIRMED`, only after the right password                                                                       | Tells the owner what to do, and nobody else anything                                                                                    |
+| Mail                     | SMTP through nodemailer to `SMTP_URL`; a failure answers 503 `MAIL_UNAVAILABLE` and logs the error code, not the address       | Same code for Mailpit and a real relay; registering again resends                                                                       |
+| Clean-up                 | Links deleted when used (and the account's others with it) or expired; a user's expired sessions deleted at their next login   | No timer to run; a leftover row is a hash past its expiry, of no use                                                                    |
 
-| Cost or limit                                                      | How we survive it                                                               |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| No rate limit: passwords can be guessed online                     | Each guess costs an Argon2id hash; a limit (`@fastify/rate-limit`) at the Final |
-| A confirmed email answers register a little faster (no email sent) | —                                                                               |
-| An account never confirmed stays in the database                   | —                                                                               |
-| A lost password cannot be reset                                    | —                                                                               |
+| Cost or limit                                                                                                           | How we survive it                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| No rate limit: passwords can be guessed online                                                                          | Each guess costs an Argon2id hash; a limit (`@fastify/rate-limit`) at the Final        |
+| A confirmed email answers register a little faster (no email sent)                                                      | —                                                                                      |
+| An account never confirmed stays in the database                                                                        | —                                                                                      |
+| Someone who registers your unconfirmed email sends you a second link; if you open theirs, their password is the one set | Confirming asks for the password at the Final, so the owner proves which one is theirs |
+| A lost password cannot be reset                                                                                         | —                                                                                      |
 
 ## Sessions
 

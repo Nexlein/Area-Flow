@@ -9,9 +9,14 @@ interface Expiring {
   expiresAt: Date;
 }
 
+/** A confirmation link also carries the password it confirms. */
+interface Confirmation extends Expiring {
+  passwordHash: string;
+}
+
 export interface FakeAccounts extends AccountDeps {
   users: Map<string, Account>;
-  confirmations: Map<string, Expiring>;
+  confirmations: Map<string, Confirmation>;
   sessions: Map<string, Expiring>;
   outbox: Mail[];
   /** Makes the next sendMail fail, as an unreachable SMTP server would. */
@@ -22,7 +27,7 @@ export const WEB_URL = 'http://web.test';
 
 export function fakeAccounts(): FakeAccounts {
   const users = new Map<string, Account>();
-  const confirmations = new Map<string, Expiring>();
+  const confirmations = new Map<string, Confirmation>();
   const sessions = new Map<string, Expiring>();
   const byEmail = (email: string): Account | undefined =>
     [...users.values()].find((user) => user.email === email);
@@ -31,21 +36,29 @@ export function fakeAccounts(): FakeAccounts {
     register: (email, passwordHash, link) => {
       let user = byEmail(email);
       if (user?.confirmedAt) return Promise.resolve('already-confirmed');
-      if (user) user.passwordHash = passwordHash;
-      else {
+      // As the real store: an existing account keeps its password, earlier links stay, only expired ones go
+      if (!user) {
         user = { id: randomUUID(), email, passwordHash, confirmedAt: null };
         users.set(user.id, user);
       }
       for (const [hash, row] of confirmations)
-        if (row.userId === user.id) confirmations.delete(hash);
-      confirmations.set(link.tokenHash, { userId: user.id, expiresAt: link.expiresAt });
+        if (row.userId === user.id && row.expiresAt <= new Date()) confirmations.delete(hash);
+      confirmations.set(link.tokenHash, {
+        userId: user.id,
+        passwordHash,
+        expiresAt: link.expiresAt,
+      });
       return Promise.resolve('pending');
     },
     confirm: (tokenHash, now) => {
       const link = confirmations.get(tokenHash);
       confirmations.delete(tokenHash);
       if (!link || link.expiresAt <= now) return Promise.resolve(false);
-      users.get(link.userId)!.confirmedAt = now;
+      const user = users.get(link.userId)!;
+      user.confirmedAt = now;
+      user.passwordHash = link.passwordHash;
+      for (const [hash, row] of confirmations)
+        if (row.userId === user.id) confirmations.delete(hash);
       return Promise.resolve(true);
     },
     findByEmail: (email) => Promise.resolve(byEmail(email) ?? null),

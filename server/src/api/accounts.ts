@@ -49,7 +49,7 @@ export function accountRoutes(
         summary: 'Create an account and email a confirmation link',
         description:
           'Answers 202 whether or not the email is already registered, so nobody can test which emails have an account. ' +
-          'Registering again before confirming replaces the password and sends a new link.',
+          'Registering again before confirming sends another link and keeps the earlier ones: each link confirms the password it was sent for.',
         body: Type.Object({ email: Email, password: NewPassword }, { additionalProperties: false }),
         response: { 202: NoContent, ...errorResponses(503) },
       },

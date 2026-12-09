@@ -14,7 +14,11 @@ export type Registration = 'pending' | 'already-confirmed';
 
 /** Every token arrives as its SHA-256 (hashToken): the store never sees a usable one. */
 export interface AccountStore {
-  /** Creates the account, or for an unconfirmed one replaces its password and links; a confirmed one is left as is. */
+  /**
+   * Creates the account, or for an unconfirmed one adds a link beside the earlier ones; a confirmed one is left as is.
+   * Each link carries the password hash it was created with and confirming applies that one, so a later registration
+   * can never change what an earlier link confirms.
+   */
   register(
     email: string,
     passwordHash: string,
@@ -36,14 +40,18 @@ export function prismaAccountStore(db: Db): AccountStore {
       db.$transaction(async (tx) => {
         const existing = await tx.user.findUnique({ where: { email } });
         if (existing?.confirmedAt) return 'already-confirmed';
-        // Upsert: two registrations racing on a new email cannot both insert it
+        // Upsert: two registrations racing on a new email cannot both insert it. An existing row keeps its password:
+        // anyone can register an email, so only a link, sent to its owner, may change it
         const user = await tx.user.upsert({
           where: { email },
           create: { email, passwordHash },
-          update: { passwordHash },
+          update: {},
         });
-        await tx.emailConfirmation.deleteMany({ where: { userId: user.id } });
-        await tx.emailConfirmation.create({ data: { ...link, userId: user.id } });
+        // Earlier links stay valid, so the owner's own link still works whoever registered after; only dead ones go
+        await tx.emailConfirmation.deleteMany({
+          where: { userId: user.id, expiresAt: { lte: new Date() } },
+        });
+        await tx.emailConfirmation.create({ data: { ...link, passwordHash, userId: user.id } });
         return 'pending';
       }),
 
@@ -54,7 +62,12 @@ export function prismaAccountStore(db: Db): AccountStore {
         // Deleted before use: of two requests with the same link, only one deletes the row
         const { count } = await tx.emailConfirmation.deleteMany({ where: { tokenHash } });
         if (count === 0 || link.expiresAt <= now) return false;
-        await tx.user.update({ where: { id: link.userId }, data: { confirmedAt: now } });
+        await tx.user.update({
+          where: { id: link.userId },
+          data: { confirmedAt: now, passwordHash: link.passwordHash },
+        });
+        // The account is confirmed: its other links would only confirm another password
+        await tx.emailConfirmation.deleteMany({ where: { userId: link.userId } });
         return true;
       }),
 
