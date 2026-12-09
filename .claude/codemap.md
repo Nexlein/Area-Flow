@@ -206,7 +206,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `app.ts` (29): Builds the Fastify application without listening, so tests can use inject().
 - `config.ts` (39): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
-- `server.ts` (47): Server entry point: loads the configuration and serves the HTTP API.
+- `server.ts` (56): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
 
 ## server/src/api
 
@@ -223,6 +223,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `contract.ts` (166): The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
 - `executor.ts` (170): Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
 - `format.ts` (87): The stored shape of a workflow, as one TypeBox schema: the route schemas validate requests with it, the OpenAPI publishes it, and the Typ...
+- `hooks.ts` (165): The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
 - `memory-store.ts` (138): The engine's store kept in memory: what the server runs on until H1 and H2 store it in PostgreSQL, and what the engine's tests read.
 - `registry.ts` (141): Checks the Service declarations once and answers lookups: the one catalogue about.json, the save checks and the executor read.
 - `store.ts` (64): What the hook loop and the run loop need stored, as one interface: memory-store.ts here, PostgreSQL in H1 and H2.
@@ -243,10 +244,11 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `errors.test.ts` (104): Tests that every failure answers in the one error shape.
 - `executor.test.ts` (183): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
+- `hooks.test.ts` (153): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `openapi.test.ts` (52): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `registry.test.ts` (166): Tests of the registry: which Service declarations start the server and which stop it.
 - `substitute.test.ts` (144): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
 
 ## server/test/fixtures
 
-- `test-service.ts` (118): A Service for the engine's tests only: an Action fed by the test and REActions that echo, fail, hang or misbehave.
+- `test-service.ts` (123): A Service for the engine's tests only: an Action fed by the test and REActions that echo, fail, hang or misbehave.
