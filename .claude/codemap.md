@@ -200,7 +200,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `hooks.md` (19): Hooks
 - `persistence-model.md` (47): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
-- `workflow-model.md` (158): Workflow model and failure semantics
+- `workflow-model.md` (199): Workflow model and failure semantics
 
 ## docs/features
 

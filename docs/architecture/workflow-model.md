@@ -36,7 +36,7 @@ A tree, not a graph: a trigger, a chain of reactions, then at most one condition
 | 5. No condition, one reaction      | `condition: null`, `steps` of one                        |
 | 6. At least four, no maximum       | `steps`, `then`, `else` are lists without a length limit |
 
-The builder's form is chosen in W2 (#118). Whatever it is (blocks, a step list, a form wizard), it edits this tree: the trigger first, `steps` in order, the condition wrapping `then` and `else`, a key path inserted in a parameter.
+The builder's form is a step list: see [Builder form](#builder-form). Whatever the form, it edits this tree: the trigger first, `steps` in order, the condition wrapping `then` and `else`, a key path inserted in a parameter.
 
 ## Storage
 
@@ -141,6 +141,47 @@ Codes in `fields` (a place is a path in the document: `trigger.type`, `steps.0.p
 | Key path      | `key_path_malformed`, `key_path_unclosed`, `key_path_in_trigger`, `unknown_node`, `node_not_earlier`, `unknown_key`, `key_type_mismatch` |
 | Condition     | `operator_not_for_type`, `right_type_mismatch`, `empty_condition`                                                                        |
 | Document      | `no_reaction`, `duplicate_node_id`, `invalid_node_id`                                                                                    |
+
+## Builder form
+
+The web builder ([`client/src/web/builder/`](../../client/src/web/builder/), screen [`WorkflowEdit.tsx`](../../client/src/web/screens/WorkflowEdit.tsx)) is a **step list**: one column of cards, the trigger, the reactions in order with Move up, Move down and Remove buttons, then the condition holding two lists. W2 (#118) chose it among three forms:
+
+| Form                       | For                                                                                                                                             | Against                                                                                                                               |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **Step list** (chosen)     | Matches the document one to one: a save error's path (`steps.0.params.text`) names a card; keyboard-only and screen-reader friendly; no library | Less visual than a canvas                                                                                                             |
+| Drag-and-drop blocks       | The most familiar picture of an automation                                                                                                      | WCAG 2.2 requires an alternative to dragging (2.5.7), which is the buttons above; a library or much custom code; beyond the 9 h of W2 |
+| Wizard (one page per part) | Simple to build and to read                                                                                                                     | Editing later is tedious: moving a reaction or inserting a key path from an earlier step spans pages                                  |
+
+The tree is why a list is enough: the subject allows one condition, unnested, so there is at most one split and no branch ever merges. A graph would need a canvas; this does not.
+
+```mermaid
+flowchart TB
+  N[Name] --> T[Trigger: one Action of about.json]
+  T --> S[Steps: reactions in order<br/>Move up, Move down, Remove]
+  S --> C{Condition?}
+  C -->|none| SAVE[Save: POST or PUT /workflows]
+  C -->|one| TH[If true: reactions]
+  C --> EL[Otherwise: reactions]
+  TH --> SAVE
+  EL --> SAVE
+  SAVE -->|422 fields| ERR[each error on its card, listed in a summary]
+```
+
+| Choice                                 | Decision                                                                                                                                                                                      | Why                                                                                                       |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| The builder's data                     | `about.json` for the node types, in both languages; the saved workflow for an edit                                                                                                            | The client holds no copy of a Service's declaration                                                       |
+| Where the state lives                  | A pure model (`model.ts`: the draft and the functions that change it) under a thin Solid layer                                                                                                | The rules (ids, which keys a place may read) are tested without a screen                                  |
+| Node ids                               | `node_<n>` counting up from `node_2`, never reused after a removal; a loaded workflow continues after its highest                                                                             | A key path must never point to another node than the one it named                                         |
+| A new node                             | Starts from its Service's defaults; a required parameter with fixed choices starts on its first choice; any other parameter is left out                                                       | A missing value is reported by the save as `param_required`, never read as an empty text                  |
+| Control of a parameter                 | Fixed choices: a list. Text: a field. Number: a field. Yes/no: a list                                                                                                                         | The declaration decides, so the builder cannot produce a value the save refuses for its kind              |
+| Inserting a key path                   | A list under the text field, offering the keys the nodes before it declare; the pick is appended to the text. A number or yes/no parameter takes one key of its type instead of a fixed value | The builder offers only what the save accepts: "runs earlier" and the type of the key (see Node types)    |
+| The trigger's parameters               | Fixed values only: no key list                                                                                                                                                                | Nothing runs before the trigger                                                                           |
+| The condition                          | Starts on the first key published before it; the operators offered are those of its type; a new key of another type resets the operator and the value                                         | The save refuses an operator or a value that does not fit the key's type                                  |
+| Where a save error goes                | The place in its path is a node and a field; the field shows the message, the node shows an error about itself (unknown type), and a summary lists all, leading to the field                  | The server names every faulty place at once ([Workflow API and save check](#workflow-api-and-save-check)) |
+| Errors without a server                | A missing name or trigger is refused before sending (`name_required`, `trigger_required`)                                                                                                     | Nothing useful to ask the server                                                                          |
+| A code the builder has no sentence for | The general "this value is not accepted"                                                                                                                                                      | A node's own check (`validate`) may add codes the client does not know                                    |
+| Moving a reaction                      | Buttons that swap it with its neighbour; the id stays; focus stays on the button                                                                                                              | A keyboard user must not start over after each move                                                       |
+| Out of scope                           | The list of workflows, the on/off switch and the run history (#120); connecting a Service account (S1)                                                                                        | Other slices own them                                                                                     |
 
 ## Run lifecycle
 
