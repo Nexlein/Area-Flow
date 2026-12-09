@@ -23,7 +23,10 @@ export interface ParamSpec {
   description: Text;
   /** When set, the builder offers these values only, and save rejects any other. */
   choices?: readonly { value: Value; label: Text }[];
-  /** Value the builder puts in the field first; of `type`, and one of `choices` when they are set. */
+  /**
+   * Value the builder puts in the field first, and the executor uses when a stored workflow lacks the parameter; of
+   * `type`, and one of `choices` when they are set.
+   */
   default?: Value;
 }
 
@@ -60,49 +63,90 @@ export interface ReactionContext extends NodeContext {
   idempotencyKey: string;
 }
 
-interface NodeTypeBase {
+/** The parameters a node type declares, by name. */
+export type Params = Readonly<Record<string, ParamSpec>>;
+/** The keys a node type publishes, by name. */
+export type Outputs = Readonly<Record<string, OutputSpec>>;
+
+type ValueOf<T extends ValueType> = T extends 'string'
+  ? string
+  : T extends 'number'
+    ? number
+    : boolean;
+
+/**
+ * The parameter values a node receives, typed from its declaration: a required parameter, or one with a default the
+ * executor fills in, is always there.
+ */
+export type ParamsOf<P extends Params> = {
+  readonly [K in keyof P]: P[K] extends { required: true } | { default: Value }
+    ? ValueOf<P[K]['type']>
+    : ValueOf<P[K]['type']> | undefined;
+};
+
+/** The values a node returns, typed from its declaration: every output, optional ones may be left out. */
+export type OutputsOf<O extends Outputs> = {
+  [K in keyof O as O[K] extends { optional: true } ? never : K]: ValueOf<O[K]['type']>;
+} & {
+  [K in keyof O as O[K] extends { optional: true } ? K : never]?: ValueOf<O[K]['type']>;
+};
+
+interface NodeTypeBase<P extends Params, O extends Outputs> {
   /** Lowercase, unique in its Service; the node type id is `<service id>.<name>`, e.g. `discord.send_message`. */
   name: string;
   label: Text;
   description: Text;
-  params: Readonly<Record<string, ParamSpec>>;
-  outputs: Readonly<Record<string, OutputSpec>>;
+  params: P;
+  outputs: O;
   /**
    * Optional check beyond types and choices (e.g. a date in the future), run at save on the parameters that hold
    * constants; a parameter holding a key path is known only at run time and is left out.
    */
-  validate?(params: Readonly<Record<string, Value>>): ParamProblem[];
+  validate?(params: Partial<ParamsOf<P>>): ParamProblem[];
 }
 
-/** One occurrence of an Action. Its id is unique within the workflow's trigger: it starts at most one run. */
-export interface TriggerEvent {
-  id: string;
+/** One occurrence of an Action. Its key is unique within the workflow's trigger: it starts at most one run. */
+export interface ActionEvent<O extends Outputs = Outputs> {
+  key: string;
   /** Every declared output, optional ones excepted. */
-  outputs: Record<string, Value>;
+  outputs: OutputsOf<O>;
 }
 
-/** An Action: the hook runner polls it, with no client open. */
-export interface TriggerType extends NodeTypeBase {
-  kind: 'trigger';
+/** An Action: the hook runner polls it, with no client open. Declare one with `defineAction`. */
+export interface ActionType<
+  P extends Params = Params,
+  O extends Outputs = Outputs,
+> extends NodeTypeBase<P, O> {
   /** Returns the events after `cursor` and the next cursor; with `cursor` null, no event (first poll, workflow-model.md). */
   poll(
     ctx: NodeContext,
-    params: Readonly<Record<string, Value>>,
+    params: ParamsOf<P>,
     cursor: string | null,
-  ): Promise<{ events: TriggerEvent[]; cursor: string }>;
+  ): Promise<{ events: ActionEvent<O>[]; cursor: string }>;
 }
 
-/** A REAction: the executor runs it with its parameters already substituted. */
-export interface ReactionType extends NodeTypeBase {
-  kind: 'reaction';
+/** A REAction: the executor runs it with its parameters already substituted. Declare one with `defineReaction`. */
+export interface ReactionType<
+  P extends Params = Params,
+  O extends Outputs = Outputs,
+> extends NodeTypeBase<P, O> {
   /** Does the side effect and returns every declared output, optional ones excepted; throws when the Service refuses. */
-  run(
-    ctx: ReactionContext,
-    params: Readonly<Record<string, Value>>,
-  ): Promise<Record<string, Value>>;
+  run(ctx: ReactionContext, params: ParamsOf<P>): Promise<OutputsOf<O>>;
 }
 
-export type NodeType = TriggerType | ReactionType;
+/** Declares an Action; `poll` gets its parameters and returns its outputs typed from `params` and `outputs`. */
+export function defineAction<const P extends Params, const O extends Outputs>(
+  action: ActionType<P, O>,
+): ActionType {
+  return action;
+}
+
+/** Declares a REAction; `run` gets its parameters and returns its outputs typed from `params` and `outputs`. */
+export function defineReaction<const P extends Params, const O extends Outputs>(
+  reaction: ReactionType<P, O>,
+): ReactionType {
+  return reaction;
+}
 
 /** How the user connects their account; the OAuth2 settings are defined with the OAuth2 flow (S1, #112). */
 export type ServiceAuth = { kind: 'none' } | { kind: 'oauth2' };
@@ -117,5 +161,6 @@ export interface ServiceDefinition {
   auth: ServiceAuth;
   /** The only origins `ctx.fetch` reaches, e.g. `https://discord.com`; empty for a Service that calls nothing. */
   origins: readonly string[];
-  nodes: readonly NodeType[];
+  actions: readonly ActionType[];
+  reactions: readonly ReactionType[];
 }

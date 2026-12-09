@@ -11,7 +11,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
 - `.prettierignore` (7): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (284): How to contribute
+- `HOWTOCONTRIBUTE.md` (285): How to contribute
 - `README.md` (83): Area-Flow
 - `compose.yaml` (59): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
@@ -100,7 +100,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `0002-frontend-solid-capacitor.md` (65): ADR 0002: Front-end: Solid and Capacitor
 - `0003-persistence-postgresql.md` (59): ADR 0003: Persistence: PostgreSQL
 - `0004-access-layer-prisma.md` (56): ADR 0004: Database access layer: Prisma
-- `0005-workflow-engine-node-contract.md` (71): ADR 0005: Workflow engine: our own interpreter behind one Service contract
+- `0005-workflow-engine-node-contract.md` (73): ADR 0005: Workflow engine: our own interpreter behind one Service contract
 - `README.md` (23): Architecture Decision Records
 
 ## docs/architecture
@@ -218,9 +218,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/engine
 
-- `contract.ts` (121): The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
+- `contract.ts` (166): The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
 - `format.ts` (86): The stored shape of a workflow, as one TypeBox schema: the route schemas validate requests with it, the OpenAPI publishes it, and the Typ...
-- `registry.ts` (120): Checks the Service declarations once and answers lookups: the one catalogue about.json, the save checks and the executor read.
+- `registry.ts` (141): Checks the Service declarations once and answers lookups: the one catalogue about.json, the save checks and the executor read.
 
 ## server/src/services
 
@@ -232,7 +232,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `auth.test.ts` (65): Tests of the bearer session guard.
 - `boundaries.test.ts` (71): Tests of the dependency rules of ADR 0005: ESLint refuses each forbidden import, and every Service is a flat folder.
 - `config.test.ts` (50): Tests of the environment configuration.
+- `contract.test.ts` (67): Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
 - `errors.test.ts` (104): Tests that every failure answers in the one error shape.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `openapi.test.ts` (52): Tests that the committed OpenAPI description matches the routes, and that it is served.
-- `registry.test.ts` (143): Tests of the registry: which Service declarations start the server and which stop it.
+- `registry.test.ts` (166): Tests of the registry: which Service declarations start the server and which stop it.
