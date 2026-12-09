@@ -125,14 +125,14 @@ Each guide is written by the architecture task that builds the part ([task break
 
 ### Server
 
-| Add a…             | To write: files, interface, registration, published keys, tests                                                   | Written by |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------- | ---------- |
-| Endpoint           | [Server: add an endpoint](#server-add-an-endpoint)                                                                | B2         |
-| Table or column    | [Server: add a table or column](#server-add-a-table-or-column); test database: TBD                                | B1         |
-| Service            | [Server: add a workflow node type](#server-add-a-workflow-node-type), steps 1 and 5; OAuth2 settings: TBD (S1)    | B3         |
-| Action             | [Server: add a workflow node type](#server-add-a-workflow-node-type), `defineAction`; how hooks poll it: TBD (B4) | B3, B4     |
-| REAction           | [Server: add a workflow node type](#server-add-a-workflow-node-type), `defineReaction`; retries: TBD (ENG-RETRY)  | B3, B4     |
-| Workflow node type | [Server: add a workflow node type](#server-add-a-workflow-node-type)                                              | B3         |
+| Add a…             | To write: files, interface, registration, published keys, tests                                                                                                                        | Written by |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Endpoint           | [Server: add an endpoint](#server-add-an-endpoint)                                                                                                                                     | B2         |
+| Table or column    | [Server: add a table or column](#server-add-a-table-or-column); test database: TBD                                                                                                     | B1         |
+| Service            | [Server: add a workflow node type](#server-add-a-workflow-node-type), steps 1 and 5; OAuth2 settings: TBD (S1)                                                                         | B3         |
+| Action             | [Server: add a workflow node type](#server-add-a-workflow-node-type), `defineAction`; polled every 60 s with its cursor, 30 s deadline ([hooks](docs/architecture/hooks.md#decisions)) | B3, B4     |
+| REAction           | [Server: add a workflow node type](#server-add-a-workflow-node-type), `defineReaction`; retries: TBD (ENG-RETRY)                                                                       | B3, B4     |
+| Workflow node type | [Server: add a workflow node type](#server-add-a-workflow-node-type)                                                                                                                   | B3         |
 
 #### Server: add a table or column
 
@@ -270,9 +270,11 @@ The commit touches only `server/src/services/<service>/`, its tests and, for a n
 
    For an existing Service, add the node to its `actions` or `reactions`.
 
-4. Test it in `server/test/` with a fake `ctx.fetch`: `run` returns every declared output and throws on a refusal; `poll` returns no event when `cursor` is null; `validate` returns its code.
+4. Test it in `server/test/` with a fake `fetch` (`mock.method(globalThis, 'fetch', …)`, as in [`context.test.ts`](server/test/context.test.ts)): `run` returns every declared output and throws on a refusal; `poll` returns no event when `cursor` is null; `validate` returns its code. To see it inside a workflow, run it through `executeRun` or the engine's `tick()`, as [`executor.test.ts`](server/test/executor.test.ts) and [`hooks.test.ts`](server/test/hooks.test.ts) do with the test-only Service of [`fixtures/test-service.ts`](server/test/fixtures/test-service.ts).
 5. **New Service only:** add an import and an entry to the list in [`server/src/services/index.ts`](server/src/services/index.ts).
 6. Run `npm run check`. The registry stops the server and names a wrong declaration (a name not lowercase or used twice, a text missing in one language, an origin that is not `https://host`, wrong choices or default); the linter refuses an import leaving the Service's folder (the contract excepted), a database client and `process.env`.
+
+The node then appears in `GET /about.json` with no other change ([service discovery](docs/architecture/service-discovery.md)), and the builder offers it.
 
 What a node must do, and why: [`workflow-model.md`, Node types](docs/architecture/workflow-model.md#node-types).
 
