@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { Check } from 'typebox/value';
 import { buildApp } from '../src/app.ts';
 import { About } from '../src/api/about.ts';
-import { createRegistry } from '../src/engine/registry.ts';
+import { createRegistry } from '../src/engine/contract/index.ts';
 import { createTestService } from './fixtures/test-service.ts';
 
 async function getAbout() {

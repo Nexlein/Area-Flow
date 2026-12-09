@@ -6,7 +6,7 @@ import {
   type ActionType,
   type ServiceDefinition,
   type Text,
-} from '../../src/engine/contract.ts';
+} from '../../src/engine/contract/index.ts';
 
 const text = (en: string): Text => ({ en, fr: `${en} (fr)` });
 

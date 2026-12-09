@@ -1,7 +1,7 @@
 // Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { defineAction, defineReaction, type Text } from '../src/engine/contract.ts';
+import { defineAction, defineReaction, type Text } from '../src/engine/contract/index.ts';
 
 const text = (en: string): Text => ({ en, fr: `${en} (fr)` });
 

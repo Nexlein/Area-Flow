@@ -24,12 +24,13 @@ flowchart LR
 
 How the server is split, so each slice knows where its code goes and four people add Services without touching the engine. Why: [ADR 0005](../adr/0005-workflow-engine-node-contract.md) (proposed). Workflow format and rules: [`workflow-model.md`](workflow-model.md).
 
-| Rule                                    | In practice                                                                                                                                                                     | Checked by                                                                 |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Only the entry point knows the Services | `server.ts` imports the list of Services and builds the registry before listening; the routes and the engine receive it as a parameter; no other file imports a Service         | ESLint `no-restricted-imports`, tested by `server/test/boundaries.test.ts` |
-| A Service stays in its folder           | A flat folder; it imports its own files, `engine/contract.ts` and packages, but not another Service, the server's files, a database client (`pg`, `@prisma/*`) or `process.env` | Same lint rules and test                                                   |
-| Pure core, effects at the edges         | Checks at save, `{{ }}` substitution and the condition are plain functions: no database, no HTTP                                                                                | Unit tests without a database                                              |
-| A node never sees a token               | It calls its Service through `ctx.fetch`, which reaches only the Service's declared origins and adds the owner's credentials there                                              | The contract has no token field                                            |
+| Rule                                            | In practice                                                                                                                                                                                                                                         | Checked by                                                                 |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Only the entry point knows the Services         | `server.ts` imports the list of Services and builds the registry before listening; the routes and the engine receive it as a parameter; no other file imports a Service                                                                             | ESLint `no-restricted-imports`, tested by `server/test/boundaries.test.ts` |
+| A Service stays in its folder                   | A flat folder; it imports its own files, `engine/contract/index.ts` and packages, but not another Service, the server's files, a database client (`pg`, `@prisma/*`) or `process.env`                                                               | Same lint rules and test                                                   |
+| An engine folder is used through its `index.ts` | `engine/` has four layers, each using only those before it: `contract/`, `workflow/`, `run/`, `hooks/`. From outside a folder, import its `index.ts` (`../run/index.ts`), never another of its files; Node needs the file name, not the bare folder | Same lint rules and test                                                   |
+| Pure core, effects at the edges                 | Checks at save, `{{ }}` substitution and the condition are plain functions: no database, no HTTP                                                                                                                                                    | Unit tests without a database                                              |
+| A node never sees a token                       | It calls its Service through `ctx.fetch`, which reaches only the Service's declared origins and adds the owner's credentials there                                                                                                                  | The contract has no token field                                            |
 
 ```mermaid
 flowchart TB
@@ -38,28 +39,24 @@ flowchart TB
   E -->|passes the Registry| D[api/<br/>routes: workflows, runs, about.json]
   E -->|passes the Registry| ENG[engine/<br/>save checks, executor, hook runner]
   D --> ENG
-  SV --> C[engine/contract.ts]
+  SV --> C[engine/contract/]
   ENG --> C
 ```
 
-| Folder or file                         | Holds                                                                                                    | Task, issue               |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `engine/contract.ts`                   | What a Service, an Action and a REAction declare and receive                                             | B3, #105                  |
-| `engine/registry.ts`                   | Checks the declarations at startup; the one catalogue everyone reads                                     | B3, #105                  |
-| `engine/format.ts`                     | The workflow document as a TypeBox schema, and the key path parser                                       | B3, #105                  |
-| `engine/substitute.ts`, `condition.ts` | Key path substitution and the condition: plain functions                                                 | B4, #108                  |
-| `engine/executor.ts`, `context.ts`     | Runs one run: resolves its nodes, substitutes, calls each REAction through `ctx.fetch` with a deadline   | B4, #108                  |
-| `engine/hooks.ts`                      | The hook loop and the run loop ([ADR 0006](../adr/0006-hooks-in-process-polling.md))                     | B4, #108                  |
-| `engine/store.ts`, `memory-store.ts`   | What the loops store, as one interface; in memory until PostgreSQL                                       | B4 #108; H1 #114, H2 #119 |
-| `engine/` (to come)                    | Save checks                                                                                              | W1 #113                   |
-| `services/index.ts`                    | The list of Services: an import and an entry each                                                        | B3, #105                  |
-| `services/<id>/`                       | One Service: its declaration, Actions and REActions                                                      | H1 #114, S2 #116          |
-| `api/`                                 | Routes, one file per domain; pattern: [add an endpoint](../../HOWTOCONTRIBUTE.md#server-add-an-endpoint) | B2, #107                  |
-| `api/about.ts`                         | `GET /about.json`, built from the registry ([service discovery](service-discovery.md))                   | B4, #108                  |
+| Folder or file      | Holds                                                                                                                                      | Task, issue               |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
+| `engine/contract/`  | What a Service, an Action and a REAction declare and receive; the registry that checks them at startup                                     | B3, #105                  |
+| `engine/workflow/`  | The workflow document as a TypeBox schema, the key path parser, substitution and the condition; save checks to come                        | B3 #105, B4 #108, W1 #113 |
+| `engine/run/`       | Runs one run: resolves its nodes, substitutes, calls each REAction through `ctx.fetch` with a deadline; what a run records                 | B4, #108                  |
+| `engine/hooks/`     | The hook loop and the run loop ([ADR 0006](../adr/0006-hooks-in-process-polling.md)), and the store they share, in memory until PostgreSQL | B4 #108; H1 #114, H2 #119 |
+| `services/index.ts` | The list of Services: an import and an entry each                                                                                          | B3, #105                  |
+| `services/<id>/`    | One Service: its declaration, Actions and REActions                                                                                        | H1 #114, S2 #116          |
+| `api/`              | Routes, one file per domain; pattern: [add an endpoint](../../HOWTOCONTRIBUTE.md#server-add-an-endpoint)                                   | B2, #107                  |
+| `api/about.ts`      | `GET /about.json`, built from the registry ([service discovery](service-discovery.md))                                                     | B4, #108                  |
 
 ### Life of an event
 
-How the hook loop and the run loop use the contract ([`hooks.ts`](../../server/src/engine/hooks.ts)); why: [ADR 0006](../adr/0006-hooks-in-process-polling.md).
+How the hook loop and the run loop use the contract ([`hooks.ts`](../../server/src/engine/hooks/hooks.ts)); why: [ADR 0006](../adr/0006-hooks-in-process-polling.md).
 
 ```mermaid
 sequenceDiagram

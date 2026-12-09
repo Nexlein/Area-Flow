@@ -1,7 +1,7 @@
 // Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
-import { OriginError, serviceFetch, TimeoutError, withDeadline } from '../src/engine/context.ts';
+import { OriginError, serviceFetch, TimeoutError, withDeadline } from '../src/engine/run/index.ts';
 
 /** Replaces the global fetch with answers by URL; returns the URLs and methods asked, in order. */
 function fakeFetch(answers: Record<string, () => Response>): string[] {

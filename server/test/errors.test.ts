@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import type { FastifyInstance } from 'fastify';
 import { Type } from 'typebox';
 import { buildApp } from '../src/app.ts';
-import { createRegistry } from '../src/engine/registry.ts';
+import { createRegistry } from '../src/engine/contract/index.ts';
 import { errorResponses, HttpError, type ApiError } from '../src/api/errors.ts';
 
 const registry = createRegistry([]);

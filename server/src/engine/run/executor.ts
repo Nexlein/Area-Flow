@@ -1,12 +1,17 @@
 // Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
 // Rules: docs/architecture/workflow-model.md ("Our decisions", "Failure semantics"); flow: docs/architecture/README.md.
-import type { ActionType, Outputs, Params, ReactionType, Value } from './contract.ts';
-import { evaluate } from './condition.ts';
+import type {
+  ActionType,
+  Found,
+  Outputs,
+  Params,
+  ReactionType,
+  Registry,
+  Value,
+} from '../contract/index.ts';
 import { NODE_TIMEOUT_MS, serviceFetch, TimeoutError, withDeadline } from './context.ts';
-import type { NodeInstance, Workflow } from './format.ts';
-import type { Found, Registry } from './registry.ts';
-import type { QueuedRun, RunFailure, RunRecorder } from './store.ts';
-import { substitute } from './substitute.ts';
+import { evaluate, substitute, type NodeInstance, type Workflow } from '../workflow/index.ts';
+import type { QueuedRun, RunFailure, RunRecorder } from './record.ts';
 
 /** Longest error message kept: enough to understand a failure, too short to hold a whole response. */
 const MAX_MESSAGE = 300;

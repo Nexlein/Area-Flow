@@ -2,13 +2,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  createRegistry,
   defineAction,
   type ParamSpec,
   type ReactionType,
+  RegistryError,
   type ServiceDefinition,
   type Text,
-} from '../src/engine/contract.ts';
-import { createRegistry, RegistryError } from '../src/engine/registry.ts';
+} from '../src/engine/contract/index.ts';
 import { services } from '../src/services/index.ts';
 
 const text = (en: string): Text => ({ en, fr: `${en} (fr)` });

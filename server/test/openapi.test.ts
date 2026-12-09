@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { buildApp } from '../src/app.ts';
-import { createRegistry } from '../src/engine/registry.ts';
+import { createRegistry } from '../src/engine/contract/index.ts';
 import { OPENAPI_FILE } from '../scripts/openapi.ts';
 
 const registry = createRegistry([]);

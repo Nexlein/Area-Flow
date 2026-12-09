@@ -4,7 +4,7 @@ What the subject fixes (6 bounds, validation at save, data between nodes): [`../
 
 ## Workflow format
 
-A tree, not a graph: a trigger, a chain of reactions, then at most one condition with two branches. One TypeBox schema, [`server/src/engine/format.ts`](../../server/src/engine/format.ts), validates the requests, describes the document in the OpenAPI and gives the TypeScript types, so the server and the client never hold a second copy.
+A tree, not a graph: a trigger, a chain of reactions, then at most one condition with two branches. One TypeBox schema, [`server/src/engine/workflow/format.ts`](../../server/src/engine/workflow/format.ts), validates the requests, describes the document in the OpenAPI and gives the TypeScript types, so the server and the client never hold a second copy.
 
 ```json
 {
@@ -77,7 +77,7 @@ The builder's form is chosen in W2 (#118). Whatever it is (blocks, a step list, 
 
 ## Node types
 
-Each Service is one folder under `server/src/services/` declaring its Actions and REActions against [`server/src/engine/contract.ts`](../../server/src/engine/contract.ts), listed in [`server/src/services/index.ts`](../../server/src/services/index.ts). How to add one: [`HOWTOCONTRIBUTE.md` § 6](../../HOWTOCONTRIBUTE.md#server-add-a-workflow-node-type).
+Each Service is one folder under `server/src/services/` declaring its Actions and REActions against [`server/src/engine/contract/contract.ts`](../../server/src/engine/contract/contract.ts), listed in [`server/src/services/index.ts`](../../server/src/services/index.ts). How to add one: [`HOWTOCONTRIBUTE.md` § 6](../../HOWTOCONTRIBUTE.md#server-add-a-workflow-node-type).
 
 | Kind      | Configuration                        | Published keys              | Checked at save                                                                                                                                    |
 | --------- | ------------------------------------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |

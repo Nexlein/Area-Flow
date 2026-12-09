@@ -25,7 +25,7 @@ One question: what runs a user's workflow?
 
 ## Decision
 
-Option A. Services plug into it through one contract ([`server/src/engine/contract.ts`](../../server/src/engine/contract.ts)), checked at startup, with the workflow shape and rules of [`workflow-model.md`](../architecture/workflow-model.md). Three rules come with it:
+Option A. Services plug into it through one contract ([`server/src/engine/contract/contract.ts`](../../server/src/engine/contract/contract.ts)), checked at startup, with the workflow shape and rules of [`workflow-model.md`](../architecture/workflow-model.md). Three rules come with it:
 
 | Rule                                                                               | Why, for this project                                                                                            |
 | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -71,3 +71,4 @@ How hooks detect events and schedule polls is the hooks ADR of B4 (#108).
 - 2026-12-08: revised after Teddy's review (#126): origins for `ctx.fetch`, first poll, texts in two languages, choices and defaults, optional outputs, `validate`, malformed key paths rejected, registry built by the entry point; run scheduling moved to the hooks ADR; features aligned with the reworked plan (#124).
 - 2026-12-08: revised after Nexlein's review (#126): one question in the alternatives, registration and credentials as rules with their reasons, format as a TypeBox schema, error codes as in #127, the hooks ADR assigned to B4.
 - 2026-12-09: a Service lists its `actions` and `reactions` apart, the shape `about.json` serves, and declares each with `defineAction` or `defineReaction`, which type its parameters and outputs (#108).
+- 2026-12-09: the engine is split into `contract/`, `workflow/`, `run/` and `hooks/`, each used through its `index.ts`; a Service imports `engine/contract/index.ts` (#108).

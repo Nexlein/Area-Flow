@@ -1,11 +1,16 @@
 // The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
 // Flow: "Life of an event" in docs/architecture/README.md; why polling: docs/adr/0006-hooks-in-process-polling.md.
-import { NODE_TIMEOUT_MS, serviceFetch, withDeadline } from './context.ts';
-import { checkOutputs, executeRun, resolveWorkflow } from './executor.ts';
-import type { Workflow } from './format.ts';
-import type { Registry } from './registry.ts';
+import type { Registry } from '../contract/index.ts';
+import {
+  checkOutputs,
+  executeRun,
+  NODE_TIMEOUT_MS,
+  resolveWorkflow,
+  serviceFetch,
+  withDeadline,
+} from '../run/index.ts';
+import { substitute, type Workflow } from '../workflow/index.ts';
 import type { EngineStore } from './store.ts';
-import { substitute } from './substitute.ts';
 
 /** How often every enabled workflow's trigger is polled (ADR 0006). */
 export const POLL_EVERY_MS = 60_000;
