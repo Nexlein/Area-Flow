@@ -6,14 +6,18 @@ services:
     build:
       context: .
       dockerfile: server/Dockerfile
+      target: server
     environment:
       PORT: '8080'
       DATABASE_URL: postgres://area:${POSTGRES_PASSWORD:-local-only}@db:5432/area
+      SMTP_URL: smtp://mailpit:1025
+      # Vite's dev server until the web client has its Compose service
+      WEB_URL: ${WEB_URL:-http://localhost:5173}
     ports:
       - '8080:8080'
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       mailpit:
         condition: service_started
     healthcheck:
@@ -21,6 +25,18 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Applies pending migrations, then exits; the server starts after it succeeds
+  migrate:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgres://area:${POSTGRES_PASSWORD:-local-only}@db:5432/area
+    depends_on:
+      db:
+        condition: service_healthy
 
   db:
     image: postgres:18.7-alpine

@@ -1,0 +1,26 @@
+// The contract layer: what a Service declares and the engine checks at startup. Every Service imports this file only.
+export {
+  defineAction,
+  defineReaction,
+  LANGUAGES,
+  NAME,
+  type ActionEvent,
+  type ActionType,
+  type Language,
+  type NodeContext,
+  type OutputSpec,
+  type Outputs,
+  type OutputsOf,
+  type ParamProblem,
+  type ParamSpec,
+  type Params,
+  type ParamsOf,
+  type ReactionContext,
+  type ReactionType,
+  type ServiceAuth,
+  type ServiceDefinition,
+  type Text,
+  type Value,
+  type ValueType,
+} from './contract.ts';
+export { createRegistry, RegistryError, type Found, type Registry } from './registry.ts';

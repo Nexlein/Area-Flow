@@ -10,3 +10,5 @@ CLAUDE.local.md
 client/dist
 client/build
 client/android
+# The Prisma client: the server image generates its own
+server/src/generated
