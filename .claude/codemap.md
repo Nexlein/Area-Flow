@@ -163,10 +163,6 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `service-discovery.md` (56): Service discovery (`about.json`)
 - `workflow-model.md` (117): Workflow model and failure semantics
 
-## docs/backend
-
-- `installation.md` (3): How to start
-
 ## docs/features
 
 - `README.md` (21): Selected features: where each criterion is observed
