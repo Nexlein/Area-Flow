@@ -1,0 +1,22 @@
+/* Styles of Page: one readable column, generous space between sections, a title set tight and heavy. */
+
+.page {
+  display: grid;
+  gap: var(--space-8);
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4) var(--space-12);
+}
+
+/* Focus lands here only by script (skip link, route change): the move itself is the cue, not a ring around the whole page */
+.page:focus {
+  outline: none;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 750;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+}

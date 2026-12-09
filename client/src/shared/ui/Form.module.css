@@ -1,0 +1,42 @@
+/* Styles of Form: fields stacked with even rhythm, and an error summary framed in the danger colour. */
+
+.form {
+  display: grid;
+  gap: var(--space-6);
+  justify-items: start;
+}
+
+.form > * {
+  width: 100%;
+}
+
+.form > button {
+  width: auto;
+}
+
+.summary {
+  max-width: var(--measure);
+  padding: var(--space-4);
+  border: 3px solid var(--color-danger);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  animation: var(--animate-enter);
+}
+
+.summaryTitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+}
+
+.summaryList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
+.summaryList a {
+  color: var(--color-danger);
+  font-weight: 600;
+}

@@ -11,7 +11,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
 - `.prettierignore` (7): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (287): How to contribute
+- `HOWTOCONTRIBUTE.md` (324): How to contribute
 - `README.md` (83): Area-Flow
 - `compose.yaml` (62): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
@@ -55,9 +55,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `Dockerfile.android` (51): Debug APK of the Android client, built with no local JDK or SDK: `npm run apk -w client` writes it to client/build/apk.
 - `capacitor.config.ts` (10): Capacitor configuration: the Android app wraps the mobile build (dist/mobile), never the web one.
-- `eslint.config.ts` (18): ESLint configuration of the client: the server's type-aware rules, plus Solid's reactivity rules.
+- `eslint.config.ts` (22): ESLint configuration of the client: the server's type-aware rules, plus Solid's reactivity rules and accessibility rules on JSX.
 - `index.html` (13): Web entry point: the page Vite builds into dist/web, where the workflow builder will live.
-- `vite.config.ts` (21): Vite and Vitest configuration: the default mode builds the web entry, `--mode mobile` the Android one.
+- `vite.config.ts` (22): Vite and Vitest configuration: the default mode builds the web entry, `--mode mobile` the Android one.
 - Also: `package.json`, `tsconfig.json`
 
 ## client/mobile
@@ -73,15 +73,65 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `mount.ts` (7): Finds the element both entry points render into; code under src/shared is used by the web and Android clients alike.
 
+## client/src/shared/i18n
+
+- `en.ts` (44): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (41): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `i18n.tsx` (117): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
+
+## client/src/shared/ui
+
+- `Alert.module.css` (55): Styles of Alert: a tinted panel with an icon in the tone's colour; the icon's shape and the hidden prefix, not the colour, tell the kind.
+- `Alert.tsx` (63): Message banner of the clients: its kind shown by colour, icon and a word read aloud, announced at once only for errors.
+- `Button.module.css` (86): Styles of Button: one shape for every variant, colours from the theme tokens, a small lift on hover and a press on click.
+- `Button.tsx` (48): Button of the clients: a native button with a visual variant, a type that never submits by accident, and a busy state.
+- `Field.module.css` (59): Styles of Field, TextField and SelectField: label above, hint and error between label and control, a bar marking errors.
+- `Field.tsx` (76): Labelled form field of the clients: ties a label, a hint and an error message to one control, so they are read together.
+- `Form.module.css` (42): Styles of Form: fields stacked with even rhythm, and an error summary framed in the danger colour.
+- `Form.tsx` (125): Form of the clients: submits without reloading, is busy until the submit settles, then moves focus to the errors it is given.
+- `LanguageSwitcher.tsx` (25): Language picker of the clients: each language listed in its own name and marked with its `lang`, so it is read correctly.
+- `Page.module.css` (22): Styles of Page: one readable column, generous space between sections, a title set tight and heavy.
+- `Page.tsx` (22): Screen frame of the clients: the main landmark, the screen's one h1, and the browser tab title (WCAG 2.4.2).
+- `SelectField.tsx` (64): Select field of the clients: a native select inside a labelled Field, for a choice among a short, known list.
+- `TextField.tsx` (37): Text field of the clients: a native input inside a labelled Field, for names, emails, passwords and URLs.
+- `Toggle.module.css` (80): Styles of Toggle: a track and a knob drawn on the checkbox itself, the knob springing to the right and filling when on.
+- `Toggle.tsx` (49): On/off switch of the clients: a native checkbox exposed as a switch, showing the state its owner holds, not its own.
+- `theme.css` (114): Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables.
+
 ## client/src/web
 
-- `App.tsx` (9): Root component of the web client; the screens of W1 and the builder hang from it.
-- `main.tsx` (6): Starts the web client: mounts its root component into the page.
+- `App.tsx` (11): Root component of the web client: the translations around every screen; it shows the component gallery until F1's router (#109) lands.
+- `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
+
+## client/src/web/screens
+
+- `ComponentGallery.module.css` (25): Styles of the component gallery: sections stacked on the page rhythm, buttons wrapping on narrow screens.
+- `ComponentGallery.tsx` (113): Example screen of the web client: every shared component in use, the pattern a slice copies for its own screens.
+- `galleryApi.ts` (15): Stand-in for the profile endpoint the component gallery calls: a module of its own, so tests replace it the way they will replace the rea...
 
 ## client/test
 
-- `app.test.tsx` (21): Tests of the two entry points' root components: each renders its own page, with a named main heading.
+- `app.test.tsx` (19): Tests of the two entry points' root components: each renders its own page, with a named main heading.
+- `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
+- `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
+- `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
 - `mount.test.ts` (17): Tests of the shared mount helper: it returns the root element, and fails loudly when the page has none.
+- `setup.ts` (11): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
+- `theme.test.ts` (79): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
+
+## client/test/support
+
+- `axe.ts` (22): Automated accessibility check of the client tests: runs axe-core's WCAG 2.2 A and AA rules on rendered markup.
+- `render.tsx` (8): Renders a piece of UI the way the app does: inside the translations provider, so components can read their texts.
+
+## client/test/ui
+
+- `alert.test.tsx` (45): Tests of Alert: errors are announced at once, other messages politely, and each says its kind in words, not only in colour.
+- `button.test.tsx` (61): Tests of Button: a safe default type, a busy state that keeps focus but ignores presses, and no accessibility violation.
+- `field.test.tsx` (87): Tests of the form fields: label, hint, error and required state reach assistive technology, in both languages.
+- `form.test.tsx` (128): Tests of Form: submission without reload, an error summary that takes focus and leads to each field, and no double submission.
+- `page.test.tsx` (58): Tests of Page and LanguageSwitcher: one main landmark with its h1 and tab title, and a language picker that relabels the page.
+- `toggle.test.tsx` (60): Tests of Toggle: a named switch, operable with the keyboard, that shows the state its owner holds rather than its own.
 
 ## docs
 
