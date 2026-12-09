@@ -24,12 +24,12 @@ flowchart LR
 
 How the server is split, so each slice knows where its code goes and four people add Services without touching the engine. Why: [ADR 0005](../adr/0005-workflow-engine-node-contract.md) (proposed). Workflow format and rules: [`workflow-model.md`](workflow-model.md).
 
-| Rule                                    | In practice                                                                                                                                                                       | Checked by                                                                 |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Only the entry point knows the Services | `server.ts` imports the list of Services and builds the registry before listening; the routes and the engine receive it as a parameter (from B4); no other file imports a Service | ESLint `no-restricted-imports`, tested by `server/test/boundaries.test.ts` |
-| A Service stays in its folder           | A flat folder; it imports its own files, `engine/contract.ts` and packages, but not another Service, the server's files, a database client (`pg`, `@prisma/*`) or `process.env`   | Same lint rules and test                                                   |
-| Pure core, effects at the edges         | Checks at save, `{{ }}` substitution and the condition are plain functions: no database, no HTTP                                                                                  | Unit tests without a database                                              |
-| A node never sees a token               | It calls its Service through `ctx.fetch`, which reaches only the Service's declared origins and adds the owner's credentials there                                                | The contract has no token field                                            |
+| Rule                                    | In practice                                                                                                                                                                     | Checked by                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Only the entry point knows the Services | `server.ts` imports the list of Services and builds the registry before listening; the routes and the engine receive it as a parameter; no other file imports a Service         | ESLint `no-restricted-imports`, tested by `server/test/boundaries.test.ts` |
+| A Service stays in its folder           | A flat folder; it imports its own files, `engine/contract.ts` and packages, but not another Service, the server's files, a database client (`pg`, `@prisma/*`) or `process.env` | Same lint rules and test                                                   |
+| Pure core, effects at the edges         | Checks at save, `{{ }}` substitution and the condition are plain functions: no database, no HTTP                                                                                | Unit tests without a database                                              |
+| A node never sees a token               | It calls its Service through `ctx.fetch`, which reaches only the Service's declared origins and adds the owner's credentials there                                              | The contract has no token field                                            |
 
 ```mermaid
 flowchart TB
@@ -42,19 +42,24 @@ flowchart TB
   ENG --> C
 ```
 
-| Folder or file       | Holds                                                                                                    | Task, issue               |
-| -------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `engine/contract.ts` | What a Service, an Action and a REAction declare and receive                                             | B3, #105                  |
-| `engine/registry.ts` | Checks the declarations at startup; the one catalogue everyone reads                                     | B3, #105                  |
-| `engine/format.ts`   | The workflow document as a TypeBox schema, and the key path parser                                       | B3, #105                  |
-| `engine/` (to come)  | Substitution and condition; executor; hook runner; save checks                                           | B4 #108, H1 #114, W1 #113 |
-| `services/index.ts`  | The list of Services: an import and an entry each                                                        | B3, #105                  |
-| `services/<id>/`     | One Service: its declaration, Actions and REActions                                                      | H1 #114, S2 #116          |
-| `api/`               | Routes, one file per domain; pattern: [add an endpoint](../../HOWTOCONTRIBUTE.md#server-add-an-endpoint) | B2, #107                  |
+| Folder or file                         | Holds                                                                                                    | Task, issue               |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `engine/contract.ts`                   | What a Service, an Action and a REAction declare and receive                                             | B3, #105                  |
+| `engine/registry.ts`                   | Checks the declarations at startup; the one catalogue everyone reads                                     | B3, #105                  |
+| `engine/format.ts`                     | The workflow document as a TypeBox schema, and the key path parser                                       | B3, #105                  |
+| `engine/substitute.ts`, `condition.ts` | Key path substitution and the condition: plain functions                                                 | B4, #108                  |
+| `engine/executor.ts`, `context.ts`     | Runs one run: resolves its nodes, substitutes, calls each REAction through `ctx.fetch` with a deadline   | B4, #108                  |
+| `engine/hooks.ts`                      | The hook loop and the run loop ([ADR 0006](../adr/0006-hooks-in-process-polling.md))                     | B4, #108                  |
+| `engine/store.ts`, `memory-store.ts`   | What the loops store, as one interface; in memory until PostgreSQL                                       | B4 #108; H1 #114, H2 #119 |
+| `engine/` (to come)                    | Save checks                                                                                              | W1 #113                   |
+| `services/index.ts`                    | The list of Services: an import and an entry each                                                        | B3, #105                  |
+| `services/<id>/`                       | One Service: its declaration, Actions and REActions                                                      | H1 #114, S2 #116          |
+| `api/`                                 | Routes, one file per domain; pattern: [add an endpoint](../../HOWTOCONTRIBUTE.md#server-add-an-endpoint) | B2, #107                  |
+| `api/about.ts`                         | `GET /about.json`, built from the registry ([service discovery](service-discovery.md))                   | B4, #108                  |
 
 ### Life of an event
 
-How the hook runner and the executor are planned to use the contract. The hooks ADR of B4 (#108) decides detection and scheduling.
+How the hook loop and the run loop use the contract ([`hooks.ts`](../../server/src/engine/hooks.ts)); why: [ADR 0006](../adr/0006-hooks-in-process-polling.md).
 
 ```mermaid
 sequenceDiagram
@@ -63,11 +68,12 @@ sequenceDiagram
   participant DB as PostgreSQL
   participant X as Executor
   participant R as REAction (run)
-  H->>T: poll(params, cursor)
+  H->>T: poll(params, cursor), every 60 s
   T-->>H: new events, next cursor
-  H->>DB: one transaction: event id (unique), run "pending", cursor
-  X->>DB: take a pending run and its copy of the workflow
-  loop each step
+  H->>DB: one transaction: event key (unique), run "waiting" with a copy of the workflow and a "trigger" step holding the event's outputs, cursor
+  H->>X: wake up
+  X->>DB: take the oldest waiting run, mark it "running"
+  loop each step, then one branch of the condition
     X->>R: run(ctx, substituted params)
     R-->>X: outputs
     X->>DB: step status and outputs
@@ -75,11 +81,11 @@ sequenceDiagram
   X->>DB: run finished, never changed again
 ```
 
-| The server stops…     | Afterwards                                                                                           |
-| --------------------- | ---------------------------------------------------------------------------------------------------- |
-| during a poll         | Nothing was stored: the next poll returns the same events                                            |
-| after the transaction | The run is pending in the database; the executor takes it after the restart                          |
-| during a step         | The step is retried (ENG-RETRY) with the same idempotency key, so the Service can refuse a duplicate |
+| The server stops…     | Afterwards                                                                                                                                                                   |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| during a poll         | Nothing was stored: the next poll returns the same events                                                                                                                    |
+| after the transaction | The run is waiting in the database; the run loop takes it after the restart                                                                                                  |
+| during a step         | At startup the run fails as `interrupted`, never run twice. With ENG-RETRY (Final), the step is retried with the same idempotency key, so the Service can refuse a duplicate |
 
 The database's unique key on (workflow, event id) decides whether an event is new, so the same event never starts two runs, even with two server processes. First poll, reset on edit, missing values: [`workflow-model.md`](workflow-model.md#our-decisions).
 
@@ -89,7 +95,7 @@ The OpenAPI description is the contract between client and server members.
 
 | Question                                                  | Answer                                                                                                                                                                                                                                                             |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Written first (contract-first) or generated from the code | Generated from the route schemas, which also validate requests ([ADR 0001](../adr/0001-backend-fastify.md), proposed)                                                                                                                                              |
+| Written first (contract-first) or generated from the code | Generated from the route schemas, which also validate requests ([ADR 0001](../adr/0001-backend-fastify.md))                                                                                                                                                        |
 | Served at, with its browsable interface                   | `/docs` (UI) and `/docs/json`, public; committed as [`server/openapi.json`](../../server/openapi.json) for client generation                                                                                                                                       |
 | Test that fails when code and description disagree        | `server/test/openapi.test.ts`: the committed file equals the generated one; every operation documents a success, 500, and 401 when protected. Responses are serialized by the same schemas, and an `HttpError` whose status the route does not declare answers 500 |
 | Error format shared by every endpoint                     | `ApiError` `{ code, message, fields? }` ([`errors.ts`](../../server/src/api/errors.ts)): clients translate `code`; `fields` maps a field path to the rule it broke                                                                                                 |
