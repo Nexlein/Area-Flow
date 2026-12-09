@@ -2,8 +2,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildApp } from '../src/app.ts';
+import { createRegistry } from '../src/engine/registry.ts';
 import { hashToken, type FindSession } from '../src/api/auth.ts';
 import type { ApiError } from '../src/api/errors.ts';
+
+const registry = createRegistry([]);
 
 const TOKEN = 'a-valid-token';
 const findSession: FindSession = (hash) =>
@@ -15,7 +18,7 @@ for (const [name, authorization] of [
   ['another scheme', `Basic ${TOKEN}`],
 ] as const) {
   test(`a protected route refuses ${name} with 401`, async (t) => {
-    const app = await buildApp({ findSession });
+    const app = await buildApp({ registry, findSession });
     t.after(() => app.close());
 
     const response = await app.inject({
@@ -31,7 +34,7 @@ for (const [name, authorization] of [
 }
 
 test('a protected route answers a valid session', async (t) => {
-  const app = await buildApp({ findSession });
+  const app = await buildApp({ registry, findSession });
   t.after(() => app.close());
 
   const response = await app.inject({
@@ -46,7 +49,10 @@ test('a protected route answers a valid session', async (t) => {
 
 test('the session store only ever sees the token hash', async (t) => {
   const seen: string[] = [];
-  const app = await buildApp({ findSession: (hash) => (seen.push(hash), Promise.resolve(null)) });
+  const app = await buildApp({
+    registry,
+    findSession: (hash) => (seen.push(hash), Promise.resolve(null)),
+  });
   t.after(() => app.close());
 
   await app.inject({ method: 'GET', url: '/me', headers: { authorization: `Bearer ${TOKEN}` } });
@@ -55,7 +61,7 @@ test('the session store only ever sees the token hash', async (t) => {
 });
 
 test('a route is protected unless it says public', async (t) => {
-  const app = await buildApp();
+  const app = await buildApp({ registry });
   app.get('/forgot-to-say', () => ({}));
   t.after(() => app.close());
 

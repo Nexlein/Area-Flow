@@ -199,17 +199,18 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/scripts
 
-- `openapi.ts` (13): Writes server/openapi.json from the route schemas: npm run openapi -w server.
+- `openapi.ts` (14): Writes server/openapi.json from the route schemas: npm run openapi -w server.
 
 ## server/src
 
-- `app.ts` (29): Builds the Fastify application without listening, so tests can use inject().
+- `app.ts` (35): Builds the Fastify application without listening, so tests can use inject().
 - `config.ts` (39): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
 - `server.ts` (56): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
 
 ## server/src/api
 
+- `about.ts` (111): Serves about.json: the Services, Actions and REActions the server offers, built from the registry alone.
 - `auth.ts` (62): Bearer session guard: every route is protected unless it sets `config: { public: true }`.
 - `errors.ts` (107): The one error shape every endpoint answers with, and the handler that produces it.
 - `health.ts` (21): Liveness probe for Docker Compose: public, no dependency checked.
@@ -235,17 +236,18 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/test
 
-- `app.test.ts` (25): Tests of the public routes and the not-found answer.
-- `auth.test.ts` (65): Tests of the bearer session guard.
+- `about.test.ts` (62): Tests of about.json: the catalogue comes from the registry alone, is public, and shows nothing only the server needs.
+- `app.test.ts` (28): Tests of the public routes and the not-found answer.
+- `auth.test.ts` (71): Tests of the bearer session guard.
 - `boundaries.test.ts` (71): Tests of the dependency rules of ADR 0005: ESLint refuses each forbidden import, and every Service is a flat folder.
 - `config.test.ts` (50): Tests of the environment configuration.
 - `context.test.ts` (76): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
 - `contract.test.ts` (67): Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
-- `errors.test.ts` (104): Tests that every failure answers in the one error shape.
+- `errors.test.ts` (107): Tests that every failure answers in the one error shape.
 - `executor.test.ts` (183): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `hooks.test.ts` (153): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
-- `openapi.test.ts` (52): Tests that the committed OpenAPI description matches the routes, and that it is served.
+- `openapi.test.ts` (55): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `registry.test.ts` (166): Tests of the registry: which Service declarations start the server and which stop it.
 - `substitute.test.ts` (144): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
 

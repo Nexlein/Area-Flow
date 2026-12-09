@@ -21,7 +21,7 @@ try {
 // Before anything listens: a broken Service declaration stops the server here, naming it (ADR 0005)
 const registry = createRegistry(services);
 
-const app = await buildApp({ logger: true });
+const app = await buildApp({ registry, logger: true });
 // Host only: the full URL holds the password
 app.log.info({ databaseHost: new URL(config.databaseUrl).host }, 'configuration loaded');
 

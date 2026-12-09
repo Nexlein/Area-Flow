@@ -2,10 +2,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildApp } from '../src/app.ts';
+import { createRegistry } from '../src/engine/registry.ts';
 import type { ApiError } from '../src/api/errors.ts';
 
+const registry = createRegistry([]);
+
 test('GET /health answers 200 with status ok', async (t) => {
-  const app = await buildApp();
+  const app = await buildApp({ registry });
   t.after(() => app.close());
 
   const response = await app.inject({ method: 'GET', url: '/health' });
@@ -15,7 +18,7 @@ test('GET /health answers 200 with status ok', async (t) => {
 });
 
 test('an unknown route answers 404 in the error shape', async (t) => {
-  const app = await buildApp();
+  const app = await buildApp({ registry });
   t.after(() => app.close());
 
   const response = await app.inject({ method: 'GET', url: '/nope' });
