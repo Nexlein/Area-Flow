@@ -13,7 +13,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `CLAUDE.md` (56): Area-Flow
 - `HOWTOCONTRIBUTE.md` (361): How to contribute
 - `README.md` (83): Area-Flow
-- `compose.yaml` (65): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
+- `compose.yaml` (67): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
 ## .claude
