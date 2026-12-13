@@ -4,10 +4,11 @@ import { expect, test } from 'vitest';
 import { App as MobileApp } from '../src/mobile/App.tsx';
 import { App as WebApp } from '../src/web/App.tsx';
 
-test('the web client opens on the component gallery, in the browser language', () => {
+test('the web client opens on the login screen for a visitor, in the browser language', async () => {
   render(() => <WebApp />);
 
-  expect(screen.getByRole('heading', { level: 1, name: 'Components' })).toBeTruthy();
+  // The guard's redirect lands a moment after the first render
+  expect(await screen.findByRole('heading', { level: 1, name: 'Log in' })).toBeTruthy();
   expect(document.documentElement).toHaveAttribute('lang', 'en');
 });
 

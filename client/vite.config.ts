@@ -9,6 +9,15 @@ const here = (path: string): string => fileURLToPath(new URL(path, import.meta.u
 export default defineConfig(({ mode }) => ({
   plugins: [solid()],
   root: mode === 'mobile' ? here('mobile') : here('.'),
+  // The web client calls `/api/...` on its own origin; in development the server (port 8080 by default) answers it with the prefix removed
+  server: {
+    proxy: {
+      '/api': {
+        target: process.env['API_PROXY_TARGET'] ?? 'http://localhost:8080',
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
+    },
+  },
   build: {
     outDir: mode === 'mobile' ? here('dist/mobile') : here('dist/web'),
     emptyOutDir: true,
