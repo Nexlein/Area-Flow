@@ -4,7 +4,11 @@ import { setImmediate } from 'node:timers/promises';
 import { mock, test } from 'node:test';
 import type { Workflow } from '../src/engine/workflow/index.ts';
 import { createEngine, createMemoryStore, type EngineLog } from '../src/engine/hooks/index.ts';
-import { createRegistry } from '../src/engine/contract/index.ts';
+import {
+  createRegistry,
+  defineAction,
+  type ServiceDefinition,
+} from '../src/engine/contract/index.ts';
 import { createTestService, type TestService } from './fixtures/test-service.ts';
 
 const workflowOf = (service: string): Workflow => ({
@@ -150,3 +154,69 @@ async function until(done: () => boolean): Promise<void> {
   for (let i = 0; i < 100 && !done(); i++) await setImmediate();
   assert.ok(done(), 'the engine did not get there');
 }
+
+test('an OAuth2 trigger is polled with its owner’s token; not connected, it waits enabled', async (t) => {
+  t.after(() => mock.restoreAll());
+  const sent: (string | null)[] = [];
+  mock.method(globalThis, 'fetch', (_url: URL, init: RequestInit) => {
+    sent.push(new Headers(init.headers).get('authorization'));
+    return Promise.resolve(Response.json([]));
+  });
+  const label = { en: 'New star', fr: 'Nouvelle étoile' };
+  const acme: ServiceDefinition = {
+    id: 'acme',
+    name: 'Acme',
+    description: label,
+    auth: {
+      kind: 'oauth2',
+      authorizeUrl: 'https://acme.test/authorize',
+      tokenUrl: 'https://acme.test/token',
+      scopes: [],
+    },
+    origins: ['https://api.acme.test'],
+    actions: [
+      defineAction({
+        name: 'star',
+        label,
+        description: label,
+        params: {},
+        outputs: {},
+        poll: async (ctx, _params, cursor) => {
+          await ctx.fetch('https://api.acme.test/stars', { signal: ctx.signal });
+          return { events: [], cursor: cursor ?? 'now' };
+        },
+      }),
+    ],
+    reactions: [],
+  };
+  const document: Workflow = {
+    version: 1,
+    trigger: { id: 'trigger', type: 'acme.star', params: {} },
+    steps: [],
+    condition: null,
+  };
+  const warnings: string[] = [];
+  const log: EngineLog = { info: () => {}, warn: (_details, message) => warnings.push(message) };
+  const store = createMemoryStore();
+  store.putWorkflow('wf', document);
+
+  let connected = false;
+  const engine = createEngine({
+    registry: createRegistry([acme]),
+    store,
+    log,
+    credentials: (workflowId, service) =>
+      connected
+        ? Promise.resolve(`${workflowId}-${service.id}-token`)
+        : Promise.reject(new Error('not connected')),
+  });
+
+  await engine.tick();
+  assert.deepEqual(sent, [], 'no request without a token');
+  assert.deepEqual(warnings, ['poll failed']);
+  assert.equal(store.isEnabled('wf'), true, 'it resumes once the account is connected again');
+
+  connected = true;
+  await engine.tick();
+  assert.deepEqual(sent, ['Bearer wf-acme-token']);
+});

@@ -7,6 +7,7 @@ erDiagram
   USER ||--o{ EMAIL_CONFIRMATION : confirms
   USER ||--o{ SESSION : "logs in"
   USER ||--o{ SUBSCRIPTION : "subscribes to a Service"
+  USER ||--o{ OAUTH_STATE : "connects a Service"
   USER ||--o{ WORKFLOW : owns
   WORKFLOW ||--o| TRIGGER_STATE : "trigger cursor"
   WORKFLOW ||--o{ SEEN_OCCURRENCE : "events already seen"
@@ -14,17 +15,18 @@ erDiagram
   RUN ||--|{ RUN_STEP : "one per node run"
 ```
 
-| Table               | Key                        | Holds                                                         | Slice      |
-| ------------------- | -------------------------- | ------------------------------------------------------------- | ---------- |
-| `User`              | id; `email` unique         | Password hash, confirmation date                              | #110       |
-| `EmailConfirmation` | SHA-256 of the token       | Owner, expiry                                                 | #110       |
-| `Session`           | SHA-256 of the token       | Owner, expiry; read by the session guard ([auth](auth.md))    | #110       |
-| `Subscription`      | id; (user, Service) unique | Encrypted access and refresh tokens, scopes, expiry           | #112       |
-| `Workflow`          | id                         | Name, the whole workflow as one `jsonb` document, enabled     | #113       |
-| `TriggerState`      | workflow                   | The trigger's cursor (`jsonb`)                                | #114       |
-| `SeenOccurrence`    | (workflow, occurrence key) | When it was seen                                              | #114       |
-| `Run`               | id                         | A copy of the workflow document it ran, status, error, timing | #108, #119 |
-| `RunStep`           | (run, node id)             | Status, outputs (`jsonb`), error, timing                      | #119       |
+| Table               | Key                        | Holds                                                                               | Slice      |
+| ------------------- | -------------------------- | ----------------------------------------------------------------------------------- | ---------- |
+| `User`              | id; `email` unique         | Password hash, confirmation date                                                    | #110       |
+| `EmailConfirmation` | SHA-256 of the token       | Owner, expiry                                                                       | #110       |
+| `Session`           | SHA-256 of the token       | Owner, expiry; read by the session guard ([auth](auth.md))                          | #110       |
+| `Subscription`      | id; (user, Service) unique | Encrypted access and refresh tokens, scopes, expiry                                 | #112       |
+| `OAuthState`        | SHA-256 of the `state`     | Owner, Service, PKCE verifier, expiry; used once ([auth](auth.md#service-accounts)) | #112       |
+| `Workflow`          | id                         | Name, the whole workflow as one `jsonb` document, enabled                           | #113       |
+| `TriggerState`      | workflow                   | The trigger's cursor (`jsonb`)                                                      | #114       |
+| `SeenOccurrence`    | (workflow, occurrence key) | When it was seen                                                                    | #114       |
+| `Run`               | id                         | A copy of the workflow document it ran, status, error, timing                       | #108, #119 |
+| `RunStep`           | (run, node id)             | Status, outputs (`jsonb`), error, timing                                            | #119       |
 
 ## Decisions
 
