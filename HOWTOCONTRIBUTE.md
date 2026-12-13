@@ -10,7 +10,7 @@ Needs Git, Node.js 26 and Docker Compose v2. [mise](https://mise.jdx.dev) instal
 git clone git@github.com:Nexlein/Area-Flow.git && cd Area-Flow
 mise install   # optional
 npm install    # repo tooling and the workspaces; points git at the hooks in .husky/
-echo "TOKEN_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> .env   # once: the key of the Service tokens, never committed
+node -e "require('node:fs').appendFileSync('.env', '\nTOKEN_ENCRYPTION_KEY=' + require('node:crypto').randomBytes(32).toString('base64') + '\n')"   # once, any shell: the key of the Service tokens, never committed
 docker compose up --build   # server on http://localhost:8080, PostgreSQL, Mailpit inbox on http://localhost:8025
 ```
 

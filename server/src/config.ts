@@ -63,7 +63,7 @@ function readPort(raw: string | undefined): number {
   return port;
 }
 
-const KEY_HINT = 'generate one with: openssl rand -base64 32';
+const KEY_HINT = `generate one with: node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`;
 
 function readKey(name: string, raw: string | undefined): Buffer {
   if (raw === undefined || raw === '') throw new ConfigError(`${name} is required; ${KEY_HINT}`);
