@@ -8,6 +8,7 @@ export {
   type ActionType,
   type Language,
   type NodeContext,
+  type OAuth2Settings,
   type OutputSpec,
   type Outputs,
   type OutputsOf,

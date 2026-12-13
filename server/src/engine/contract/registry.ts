@@ -4,6 +4,7 @@ import {
   LANGUAGES,
   NAME,
   type ActionType,
+  type OAuth2Settings,
   type Outputs,
   type ParamSpec,
   type Params,
@@ -78,6 +79,24 @@ function checkService(service: ServiceDefinition): void {
     ) {
       fail(`${service.id}: origin ${origin} must be https://host, with no path`);
     }
+  }
+  if (service.auth.kind === 'oauth2') checkOAuth2(service.id, service.auth);
+}
+
+/** RFC 6749 §3.3 scope-token: the scopes travel as one space-separated list, so none holds a space or a quote. */
+const SCOPE = /^[\x21\x23-\x5b\x5d-\x7e]+$/;
+
+function checkOAuth2(id: string, auth: OAuth2Settings): void {
+  const { authorizeUrl, tokenUrl, revokeUrl } = auth;
+  for (const [field, url] of Object.entries({ authorizeUrl, tokenUrl, revokeUrl })) {
+    if (url === undefined) continue;
+    // The code, the client secret and the tokens travel through these endpoints
+    if (!URL.canParse(url) || new URL(url).protocol !== 'https:') {
+      fail(`${id}: ${field} must be an https:// URL`);
+    }
+  }
+  for (const scope of auth.scopes) {
+    if (!SCOPE.test(scope)) fail(`${id}: scope "${scope}" is not a valid scope token`);
   }
 }
 

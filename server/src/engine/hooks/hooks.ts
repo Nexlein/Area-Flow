@@ -2,12 +2,15 @@
 // Flow: "Life of an event" in docs/architecture/README.md; why polling: docs/adr/0006-hooks-in-process-polling.md.
 import type { Registry } from '../contract/index.ts';
 import {
+  authorizeFor,
   checkOutputs,
   executeRun,
   NODE_TIMEOUT_MS,
+  noCredentials,
   resolveWorkflow,
   serviceFetch,
   withDeadline,
+  type Credentials,
 } from '../run/index.ts';
 import { substitute, type Workflow } from '../workflow/index.ts';
 import type { EngineStore } from './store.ts';
@@ -27,6 +30,8 @@ export interface EngineOptions {
   log: EngineLog;
   pollEveryMs?: number;
   timeoutMs?: number;
+  /** The owner's token for each OAuth2 Service; left out, their polls and steps fail as not connected. */
+  credentials?: Credentials;
 }
 
 export interface Engine {
@@ -44,6 +49,7 @@ export function createEngine({
   log,
   pollEveryMs = POLL_EVERY_MS,
   timeoutMs = NODE_TIMEOUT_MS,
+  credentials = noCredentials,
 }: EngineOptions): Engine {
   /** Set by stop() only: tick() before start() runs everything that waits. */
   let stopped = false;
@@ -72,7 +78,7 @@ export function createEngine({
     const cursor = await store.cursor(id);
     const signal = AbortSignal.timeout(timeoutMs);
     const ctx = {
-      fetch: serviceFetch(service.origins, signal),
+      fetch: serviceFetch(service.origins, signal, authorizeFor(credentials, id, service)),
       signal,
       log: (message: string) =>
         log.info({ workflowId: id, message: String(message).slice(0, 300) }, 'trigger log'),
@@ -115,7 +121,7 @@ export function createEngine({
           run;
           run = stopped ? null : await store.takeWaitingRun()
         ) {
-          const failure = await executeRun(run, { registry, store, timeoutMs });
+          const failure = await executeRun(run, { registry, store, timeoutMs, credentials });
           log.info(
             { runId: run.id, workflowId: run.workflowId, failure },
             failure ? 'run failed' : 'run succeeded',
