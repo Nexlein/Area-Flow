@@ -176,6 +176,11 @@ test('an unusable answer is refused without repeating it', async (t) => {
   await assert.rejects(refresh(), { code: 'http_400' });
   answer = () => json({ token_type: 'bearer' });
   await assert.rejects(refresh(), { code: 'bad_response' });
+  // A token that is not printable ASCII would break its header, and the header error repeats it
+  for (const access_token of ['at\r\nx-injected: 1', 'at\0', 'jeton-é']) {
+    answer = () => json({ access_token });
+    await assert.rejects(refresh(), { code: 'bad_response' }, JSON.stringify(access_token));
+  }
   answer = () => json({ access_token: 'at', token_type: 'mac' });
   await assert.rejects(refresh(), { code: 'unsupported_token_type' });
 });

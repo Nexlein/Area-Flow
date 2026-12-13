@@ -119,7 +119,10 @@ async function tokenRequest(
   }
 
   const { access_token, refresh_token, expires_in, token_type, scope } = body;
-  if (typeof access_token !== 'string' || access_token === '') throw new OAuthError('bad_response');
+  // RFC 6749 Appendix A.12: printable ASCII. Else it breaks the Authorization header, whose error repeats it
+  if (typeof access_token !== 'string' || !/^[\x20-\x7e]+$/.test(access_token)) {
+    throw new OAuthError('bad_response');
+  }
   // RFC 6749 §7.1: we only know how to use bearer tokens
   if (typeof token_type === 'string' && token_type.toLowerCase() !== 'bearer') {
     throw new OAuthError('unsupported_token_type');
