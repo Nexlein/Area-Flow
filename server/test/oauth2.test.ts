@@ -155,6 +155,10 @@ test('a refusal carries the provider’s RFC 6749 code, even when it comes with 
   await assert.rejects(refreshTokens(settings, client, 'rt', [], NOW), {
     code: 'bad_verification_code',
   });
+
+  // A serializer that writes every field sends `error: null` with a success
+  answer = () => json({ access_token: 'at', error: null });
+  assert.equal((await refreshTokens(settings, client, 'rt', [], NOW)).accessToken, 'at');
 });
 
 test('an unusable answer is refused without repeating it', async (t) => {

@@ -114,7 +114,7 @@ async function tokenRequest(
   }
   const body = parsed as Record<string, unknown>;
   // Some providers (GitHub) answer an error with 200 and an `error` field
-  if (!response.ok || body.error !== undefined) {
+  if (!response.ok || (body.error !== undefined && body.error !== null)) {
     throw new OAuthError(errorCode(body.error) ?? `http_${response.status}`);
   }
 
