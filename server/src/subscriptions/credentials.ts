@@ -18,6 +18,9 @@ import type { SubscriptionStore } from './store.ts';
 /** Refreshed this long before it expires, so a token never lapses during the call it was given for. */
 export const REFRESH_MARGIN_MS = 60_000;
 
+/** Writes of renewed tokens tried in a row: a provider that rotates refresh tokens has already voided the stored one. */
+export const STORE_ATTEMPTS = 3;
+
 export interface CredentialDeps {
   store: SubscriptionStore;
   sealer: Sealer;
@@ -91,7 +94,9 @@ export function createCredentials({
     }
     // A provider that does not rotate refresh tokens sends none back: the current one stays valid
     const tokens = { ...renewed, refreshToken: renewed.refreshToken ?? refreshToken };
-    if (!(await store.update(owner, service.id, sealTokens(sealer, owner, service.id, tokens)))) {
+    const sealed = sealTokens(sealer, owner, service.id, tokens);
+    // A lost write would lose the account: the next refresh would send the voided token and get invalid_grant
+    if (!(await tryAgain(STORE_ATTEMPTS, () => store.update(owner, service.id, sealed)))) {
       // Disconnected during the refresh: the account stays deleted
       throw new NotConnectedError(service.name);
     }
@@ -123,4 +128,15 @@ export function createCredentials({
     refreshing.set(key, refresh);
     return refresh;
   };
+}
+
+/** Runs `write` up to `attempts` times in a row, until it does not throw; the last error is thrown. */
+async function tryAgain<T>(attempts: number, write: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await write();
+    } catch (error) {
+      if (attempt >= attempts) throw error;
+    }
+  }
 }

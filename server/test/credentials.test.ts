@@ -4,7 +4,11 @@ import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import { NotConnectedError } from '../src/engine/run/index.ts';
 import { sealTokens, tokenPlace, type TokenKind } from '../src/subscriptions/connections.ts';
-import { createCredentials, REFRESH_MARGIN_MS } from '../src/subscriptions/credentials.ts';
+import {
+  createCredentials,
+  REFRESH_MARGIN_MS,
+  STORE_ATTEMPTS,
+} from '../src/subscriptions/credentials.ts';
 import { createSealer } from '../src/subscriptions/sealing.ts';
 import {
   CLIENTS,
@@ -170,4 +174,31 @@ test('an account disconnected during its refresh stays disconnected', async (t) 
   });
   await assert.rejects(credentials('wf', oauthService), NotConnectedError);
   assert.equal(store.rows.size, 0, 'the refresh did not bring it back');
+});
+
+test('a failed write of renewed tokens is tried again, so a rotated refresh token is not lost', async (t) => {
+  scriptedProvider(t);
+  const { store, credentials, stored } = setup(soon);
+  const update = store.update.bind(store);
+  let failures = STORE_ATTEMPTS - 1;
+  store.update = (...args) =>
+    failures-- > 0 ? Promise.reject(new Error('connection reset')) : update(...args);
+
+  assert.equal(await credentials('wf', oauthService), 'access-1');
+  assert.equal(stored('refresh'), 'refresh-1');
+});
+
+test('a write that keeps failing fails the call, and the account stays connected', async (t) => {
+  scriptedProvider(t);
+  const { store, credentials, warnings } = setup(soon);
+  let attempts = 0;
+  store.update = () => {
+    attempts += 1;
+    return Promise.reject(new Error('connection reset'));
+  };
+
+  await assert.rejects(credentials('wf', oauthService), /connection reset/);
+  assert.equal(attempts, STORE_ATTEMPTS);
+  assert.ok(store.rows.has(`${OWNER}/acme`));
+  assert.deepEqual(warnings, []);
 });
