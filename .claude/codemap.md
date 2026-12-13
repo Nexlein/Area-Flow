@@ -340,7 +340,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## server/src/subscriptions
 
 - `connections.ts` (197): Connects and disconnects a user's account on an OAuth2 Service; its tokens are stored sealed, never plain.
-- `credentials.ts` (142): Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
+- `credentials.ts` (145): Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
 - `oauth2.ts` (185): Talks to an OAuth2 provider: the consent URL (with PKCE), the code exchange, the refresh and the revocation.
 - `sealing.ts` (65): Seals the Service tokens at rest with AES-256-GCM, so a database dump shows ciphertext only (SEC-CRYPTO).
 - `store.ts` (160): What the Service account connections read and write, and its PostgreSQL implementation.
@@ -355,7 +355,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `config.test.ts` (107): Tests of the environment configuration.
 - `context.test.ts` (122): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
 - `contract.test.ts` (67): Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
-- `credentials.test.ts` (204): Tests of the tokens the engine gets: opened from their seal, refreshed before they expire, once per account, and refused when tampered wi...
+- `credentials.test.ts` (215): Tests of the tokens the engine gets: opened from their seal, refreshed before they expire, once per account, and refused when tampered wi...
 - `errors.test.ts` (107): Tests that every failure answers in the one error shape.
 - `executor.test.ts` (258): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 - `fake-accounts.ts` (108): In-memory account store and mailbox for route tests: CI has no database or SMTP server.

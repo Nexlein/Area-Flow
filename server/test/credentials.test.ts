@@ -101,6 +101,17 @@ test('a refresh token the provider no longer accepts disconnects the account', a
   assert.deepEqual(warnings, [{ service: 'acme', reason: 'invalid_grant' }]);
 });
 
+test('GitHub’s own code for a dead refresh token disconnects the account too', async (t) => {
+  scriptedProvider(t, {
+    [oauth2Settings.tokenUrl]: () => Response.json({ error: 'bad_refresh_token' }),
+  });
+  const { store, credentials, warnings } = setup(soon);
+
+  await assert.rejects(credentials('wf', oauthService), NotConnectedError);
+  assert.equal(store.rows.size, 0);
+  assert.deepEqual(warnings, [{ service: 'acme', reason: 'bad_refresh_token' }]);
+});
+
 test('an invalid_grant after another refresh replaced the token keeps the account', async (t) => {
   // This call read the row, then another process refreshed and rotated the refresh token before it asked
   const { store, credentials } = setup(soon);

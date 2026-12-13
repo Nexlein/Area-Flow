@@ -18,6 +18,9 @@ import type { SubscriptionStore } from './store.ts';
 /** Refreshed this long before it expires, so a token never lapses during the call it was given for. */
 export const REFRESH_MARGIN_MS = 60_000;
 
+/** Refusals of a dead refresh token: RFC 6749's `invalid_grant`, and GitHub's own code for it, sent with a 200. */
+const DEAD_GRANT = new Set(['invalid_grant', 'bad_refresh_token']);
+
 /** Writes of renewed tokens tried in a row: a provider that rotates refresh tokens has already voided the stored one. */
 export const STORE_ATTEMPTS = 3;
 
@@ -81,8 +84,8 @@ export function createCredentials({
         now(),
       );
     } catch (error) {
-      // invalid_grant: the user revoked the app, or the refresh token expired. Anything else may pass: the step fails
-      if (error instanceof OAuthError && error.code === 'invalid_grant') {
+      // The user revoked the app, or the refresh token expired. Anything else may pass: the step fails
+      if (error instanceof OAuthError && DEAD_GRANT.has(error.code)) {
         // Unless another refresh replaced the token after this one read it: then the account is fine
         const current = await store.find(owner, service.id);
         if (current?.refreshToken && !Buffer.from(current.refreshToken).equals(sealedRefresh)) {
