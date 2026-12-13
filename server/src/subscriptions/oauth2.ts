@@ -102,12 +102,17 @@ async function tokenRequest(
   requestedScopes: readonly string[],
 ): Promise<TokenSet> {
   const response = await post(settings.tokenUrl, client, settings.clientAuth, params);
-  let body: Record<string, unknown>;
+  let parsed: unknown;
   try {
-    body = (await response.json()) as Record<string, unknown>;
+    parsed = await response.json();
   } catch {
+    parsed = undefined;
+  }
+  // Not a JSON object (text, `null`, an array): no token and no error code to read
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
     throw new OAuthError(response.ok ? 'bad_response' : `http_${response.status}`);
   }
+  const body = parsed as Record<string, unknown>;
   // Some providers (GitHub) answer an error with 200 and an `error` field
   if (!response.ok || body.error !== undefined) {
     throw new OAuthError(errorCode(body.error) ?? `http_${response.status}`);

@@ -152,6 +152,13 @@ test('an unusable answer is refused without repeating it', async (t) => {
   await assert.rejects(refresh(), { code: 'http_401' });
   answer = () => new Response('access_token=at&token_type=bearer');
   await assert.rejects(refresh(), { code: 'bad_response' });
+  // Valid JSON that is not an object: refused, never a TypeError
+  for (const body of ['null', '[]', '"at"']) {
+    answer = () => new Response(body);
+    await assert.rejects(refresh(), { code: 'bad_response' });
+  }
+  answer = () => new Response('null', { status: 400 });
+  await assert.rejects(refresh(), { code: 'http_400' });
   answer = () => json({ token_type: 'bearer' });
   await assert.rejects(refresh(), { code: 'bad_response' });
   answer = () => json({ access_token: 'at', token_type: 'mac' });
