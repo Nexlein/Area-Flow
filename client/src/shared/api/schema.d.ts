@@ -693,7 +693,7 @@ export interface paths {
         put?: never;
         /**
          * Complete a connection with what the provider sent to the web client’s callback page
-         * @description Post the `state` and the `code` or `error` of the callback page’s query. `STATE_INVALID`: unknown, used, expired, or started by another user. `ACCESS_DENIED`: the user refused the consent. `CONNECTION_FAILED`: the provider refused the code.
+         * @description Post the `state` and the `code` or `error` of the callback page’s query. `STATE_INVALID`: unknown, used, expired, or started by another user. `ACCESS_DENIED`: the user refused the consent. `CONNECTION_FAILED`: the provider sent another error or no code, or refused the code. `SERVICE_NOT_FOUND`, `NO_ACCOUNT_NEEDED` as for connect; the `state` is then kept.
          */
         post: {
             parameters: {

@@ -304,7 +304,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `health.ts` (21): Liveness probe for Docker Compose: public, no dependency checked.
 - `me.ts` (34): Example endpoint to copy: the caller's account.
 - `openapi.ts` (51): Generates the OpenAPI description from the route schemas and serves it with a browsable UI.
-- `subscriptions.ts` (159): Service accounts: list them, connect one with OAuth2 (start, then complete with the callback) and disconnect it.
+- `subscriptions.ts` (160): Service accounts: list them, connect one with OAuth2 (start, then complete with the callback) and disconnect it.
 
 ## server/src/engine/contract
 
