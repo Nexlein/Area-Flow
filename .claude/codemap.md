@@ -341,7 +341,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `connections.ts` (197): Connects and disconnects a user's account on an OAuth2 Service; its tokens are stored sealed, never plain.
 - `credentials.ts` (126): Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
-- `oauth2.ts` (179): Talks to an OAuth2 provider: the consent URL (with PKCE), the code exchange, the refresh and the revocation.
+- `oauth2.ts` (185): Talks to an OAuth2 provider: the consent URL (with PKCE), the code exchange, the refresh and the revocation.
 - `sealing.ts` (65): Seals the Service tokens at rest with AES-256-GCM, so a database dump shows ciphertext only (SEC-CRYPTO).
 - `store.ts` (160): What the Service account connections read and write, and its PostgreSQL implementation.
 
@@ -362,7 +362,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `fake-subscriptions.ts` (153): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `hooks.test.ts` (222): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
-- `oauth2.test.ts` (190): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
+- `oauth2.test.ts` (205): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
 - `openapi.test.ts` (65): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `passwords.test.ts` (39): Tests of password hashing: Argon2id with OWASP parameters, a salt per hash, and a refused malformed hash.
 - `registry.test.ts` (198): Tests of the registry: which Service declarations start the server and which stop it.

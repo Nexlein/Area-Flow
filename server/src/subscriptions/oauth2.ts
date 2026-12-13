@@ -127,12 +127,18 @@ async function tokenRequest(
   return {
     accessToken: access_token,
     refreshToken: typeof refresh_token === 'string' && refresh_token !== '' ? refresh_token : null,
-    expiresAt:
-      typeof expires_in === 'number' && expires_in > 0
-        ? new Date(now.getTime() + expires_in * 1000)
-        : null,
+    expiresAt: expiryOf(expires_in, now),
     scopes: typeof scope === 'string' ? scope.split(/[ ,]+/).filter(Boolean) : [...requestedScopes],
   };
+}
+
+/** `expires_in` in seconds (RFC 6749 §5.1), also when a provider sends it as text; none when it is no positive number. */
+function expiryOf(expiresIn: unknown, now: Date): Date | null {
+  const seconds = typeof expiresIn === 'string' ? Number(expiresIn) : expiresIn;
+  if (typeof seconds !== 'number' || !(seconds > 0)) return null;
+  const expiresAt = new Date(now.getTime() + seconds * 1000);
+  // Too far for a date (Infinity, 1e300): treated as no expiry, as a missing one is
+  return Number.isNaN(expiresAt.getTime()) ? null : expiresAt;
 }
 
 /** The app proves itself with HTTP Basic, its id and secret form-encoded first (RFC 6749 §2.3.1), or in the form. */

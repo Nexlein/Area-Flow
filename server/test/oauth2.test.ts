@@ -126,6 +126,21 @@ test('a refresh keeps the scopes the provider does not repeat, and reads comma l
   assert.deepEqual((await refreshTokens(settings, client, 'rt', [], NOW)).scopes, ['repo', 'gist']);
 });
 
+test('an expiry sent as text is read as seconds, and one that is no positive number as none', async (t) => {
+  let answer: object = {};
+  provider(t, () => json(answer));
+  const expiryOf = async (expires_in: unknown) => {
+    answer = { access_token: 'new', expires_in };
+    return (await refreshTokens(settings, client, 'rt', [], NOW)).expiresAt;
+  };
+
+  assert.deepEqual(await expiryOf('3600'), new Date(NOW.getTime() + 3_600_000));
+  assert.deepEqual(await expiryOf(3600), new Date(NOW.getTime() + 3_600_000));
+  for (const unusable of ['', 'soon', '-5', '0', 0, null, '1e400', 1e300]) {
+    assert.equal(await expiryOf(unusable), null, `expires_in ${JSON.stringify(unusable)}`);
+  }
+});
+
 test('a refusal carries the provider’s RFC 6749 code, even when it comes with a 200', async (t) => {
   let answer = () => json({ error: 'invalid_grant', error_description: 'token rt revoked' }, 400);
   provider(t, () => answer());
