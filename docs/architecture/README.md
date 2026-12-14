@@ -50,9 +50,11 @@ flowchart TB
 | `engine/run/`       | Runs one run: resolves its nodes, substitutes, calls each REAction through `ctx.fetch` with a deadline; what a run records                                             | B4, #108                  |
 | `engine/hooks/`     | The hook loop and the run loop ([ADR 0006](../adr/0006-hooks-in-process-polling.md)), and the interface of the store they share; a memory store for the engine's tests | B4 #108; H1 #114          |
 | `runs/store.ts`     | The engine's store in PostgreSQL: cursors, seen occurrences, runs and their steps                                                                                      | H1 #114, H2 #119          |
+| `runs/history.ts`   | The run history read from PostgreSQL: a workflow's runs, one run with its steps                                                                                        | H2, #119                  |
 | `services/index.ts` | The list of Services: an import and an entry each                                                                                                                      | B3, #105                  |
 | `services/<id>/`    | One Service: its declaration, Actions and REActions                                                                                                                    | H1 #114, S2 #116          |
 | `api/`              | Routes, one file per domain; pattern: [add an endpoint](../../HOWTOCONTRIBUTE.md#server-add-an-endpoint)                                                               | B2, #107                  |
+| `api/runs.ts`       | `GET /workflows/{id}/runs` and `GET /runs/{id}` ([run lifecycle](workflow-model.md#run-lifecycle))                                                                     | H2, #119                  |
 | `api/about.ts`      | `GET /about.json`, built from the registry ([service discovery](service-discovery.md))                                                                                 | B4, #108                  |
 
 ### Life of an event
