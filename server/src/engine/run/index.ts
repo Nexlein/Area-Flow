@@ -19,4 +19,5 @@ export {
   withDeadline,
   type Credentials,
 } from './context.ts';
+export { FAILURE_CODES } from './record.ts';
 export type { QueuedRun, RunFailure, RunRecorder, StepResult } from './record.ts';
