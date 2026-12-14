@@ -11,8 +11,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
 - `.prettierignore` (9): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (360): How to contribute
-- `README.md` (83): Area-Flow
+- `HOWTOCONTRIBUTE.md` (361): How to contribute
+- `README.md` (84): Area-Flow
 - `compose.yaml` (62): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
@@ -189,7 +189,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/features
 
-- `README.md` (21): Selected features: where each criterion is observed
+- `README.md` (38): Selected features: where each criterion is observed
 
 ## docs/plan
 

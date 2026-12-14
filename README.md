@@ -36,6 +36,7 @@ flowchart LR
 Needs Docker Compose v2. From the repository root:
 
 ```bash
+cp .env.example .env   # each value is described there; the placeholders work as is
 docker compose up --build
 ```
 

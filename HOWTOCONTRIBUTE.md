@@ -10,12 +10,13 @@ Needs Git, Node.js 26 and Docker Compose v2. [mise](https://mise.jdx.dev) instal
 git clone git@github.com:Nexlein/Area-Flow.git && cd Area-Flow
 mise install   # optional
 npm install    # repo tooling and the workspaces; points git at the hooks in .husky/
+cp .env.example .env        # Compose refuses to start without it; .env is gitignored
 docker compose up --build   # server on http://localhost:8080, PostgreSQL, Mailpit inbox on http://localhost:8025
 ```
 
 | Workspace | Folder    | Commands (from the root)                                                                                                                                                                          |
 | --------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Server    | `server/` | `npm start -w server` (needs `DATABASE_URL`) · `npm run check -w server` (lint, typecheck, tests)                                                                                                 |
+| Server    | `server/` | `npm start -w server` (needs the variables of `.env.example`) · `npm run check -w server` (lint, typecheck, tests)                                                                                |
 | Client    | `client/` | `npm run dev -w client` (web, http://localhost:5173) · `npm run dev:mobile -w client` · `npm run check -w client` (lint, typecheck, tests, build) · `npm run apk -w client` (debug APK in Docker) |
 
 The client is one Solid codebase with two entry points ([ADR 0002](docs/adr/0002-frontend-solid-capacitor.md)): code in `src/shared/` serves both, `src/web/` and `src/mobile/` only their own app. The Android project is generated inside the Docker build by `cap add android` and never committed, so the repository stays TypeScript only; the APK lands in `client/build/apk/` and needs no local JDK or Android SDK.
@@ -27,7 +28,7 @@ flowchart LR
   DM -->|Docker: cap add android, Gradle| APK[build/apk<br/>area-flow-debug.apk]
 ```
 
-The server reads `PORT` (default 8080) and `DATABASE_URL` (required, `postgres://`) from the environment and refuses to start without a valid value. Docker Compose sets both.
+Settings come from the environment only, never from a committed file: every variable, with a description and a placeholder, is in [`.env.example`](.env.example) (Compose and the server) and [`client/.env.example`](client/.env.example) (Vite). The server reads `PORT` (default 8080), `DATABASE_URL`, `SMTP_URL` and `WEB_URL` (all three required) and refuses to start without a valid value; Compose sets them. A new variable goes into its `.env.example` in the same PR, with its description. Logs are scrubbed of tokens, passwords and keys ([`server/src/logger.ts`](server/src/logger.ts)); log a secret's host or name, never its value, all the same.
 
 In a new git worktree, run `npm ci` once: the hooks already run there, but `pre-commit` stops until the dependencies exist.
 

@@ -35,7 +35,7 @@ sequenceDiagram
 | Refresh, expiry, revocation; hooks when a token stops working                |                                                                                                                                |
 | Account deletion: what happens to the credentials                            | Deleted with the account: sessions, Service tokens, workflows and runs cascade ([persistence](persistence-model.md#decisions)) |
 
-A third-party token is never sent to a client and never logged.
+A third-party token is never sent to a client and never logged: code logs hosts and names, not values, and every server log line is scrubbed of tokens, passwords and keys all the same ([`server/src/logger.ts`](../../server/src/logger.ts), SYS-SECRETS in [`docs/features/`](../features/README.md#sys-secrets-secrets-management)).
 
 ## Local accounts
 
