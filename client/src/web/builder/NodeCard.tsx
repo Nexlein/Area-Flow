@@ -1,8 +1,10 @@
 // One node of the workflow as a card: its title and kind, its parameters, and the buttons that move or remove it.
 import { createUniqueId, For, Show, type JSX } from 'solid-js';
+import { Dynamic } from 'solid-js/web';
 import { useI18n } from '../../shared/i18n/i18n.tsx';
 import { Alert } from '../../shared/ui/Alert.tsx';
 import { Button } from '../../shared/ui/Button.tsx';
+import { useFormContext } from '../../shared/ui/Form.tsx';
 import styles from './Builder.module.css';
 import { type CatalogueEntry, type NodeInstance, type ScopeKey, type Value } from './model.ts';
 import { ParamEditor } from './ParamEditor.tsx';
@@ -24,6 +26,8 @@ export interface NodeCardProps {
   /** Left out for the trigger, which stays first and cannot be removed. */
   onMove?: (by: -1 | 1) => void;
   onRemove?: () => void;
+  /** The heading level of the card: `h3` under a section, `h4` under a branch's own heading. */
+  level?: 'h3' | 'h4';
   /** Whether it can go up or down: the first of a list cannot go up. */
   canMoveUp?: boolean;
   canMoveDown?: boolean;
@@ -43,17 +47,26 @@ function moveAndKeepFocus(
 
 export function NodeCard(props: NodeCardProps): JSX.Element {
   const { t, locale } = useI18n();
-  const titleId = createUniqueId();
+  const form = useFormContext();
+  const fallbackId = createUniqueId();
+  // The form's id for the node's own path (`steps.0`): a summary link about the node itself, which has no field, lands here
+  const titleId = () => form?.fieldId(props.path) ?? fallbackId;
   const name = () => (props.entry ? localized(props.entry.node.label, locale()) : props.node.type);
   // The buttons name the node they act on: "Move Step 2: Send a message up", not three buttons called "Move up"
   const subject = () => t('builder.nodeTitle', { place: props.title, name: name() });
 
   return (
-    <section class={styles.card} aria-labelledby={titleId}>
+    <section class={styles.card} aria-labelledby={titleId()}>
       <div class={styles.cardHeader}>
-        <h3 id={titleId} class={styles.cardTitle}>
+        <Dynamic
+          component={props.level ?? 'h3'}
+          id={titleId()}
+          class={styles.cardTitle}
+          tabIndex={-1}
+          data-card-title=""
+        >
           {subject()}
-        </h3>
+        </Dynamic>
         <Show when={props.onMove ?? props.onRemove}>
           <div class={styles.actions}>
             <Show when={props.onMove}>

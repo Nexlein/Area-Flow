@@ -1,6 +1,6 @@
 // One parameter of a node, as the control its declaration asks for: a list for fixed choices, a field for text and
 // numbers, a yes/no list; text and numbers can also take a value an earlier node publishes.
-import { Match, Show, Switch } from 'solid-js';
+import { createEffect, createSignal, Match, on, Show, Switch } from 'solid-js';
 import { useI18n } from '../../shared/i18n/i18n.tsx';
 import { SelectField, type SelectOption } from '../../shared/ui/SelectField.tsx';
 import { TextField } from '../../shared/ui/TextField.tsx';
@@ -19,6 +19,37 @@ export interface ParamEditorProps {
   onChange: (value: Value | undefined) => void;
 }
 
+/**
+ * What a number field shows, kept apart from the number it holds: `1.5`, Backspace gives `1.`, which is the number 1,
+ * and writing that number back would rewrite the text under the cursor. The text follows the value only when the value
+ * changes for another reason (a reset); an empty field holds no number.
+ */
+export function createNumberText(
+  value: () => Value | undefined,
+  change: (value: number | undefined) => void,
+): [text: () => string, onInput: (input: HTMLInputElement) => void] {
+  const shown = (v: Value | undefined): string => (typeof v === 'number' ? String(v) : '');
+  const [text, setText] = createSignal(shown(value()));
+  createEffect(
+    on(
+      value,
+      (v) => {
+        const typed = text() === '' ? undefined : Number(text());
+        if (v !== typed) setText(shown(v));
+      },
+      { defer: true },
+    ),
+  );
+  return [
+    text,
+    (input) => {
+      setText(input.value);
+      const number = input.valueAsNumber;
+      change(input.value !== '' && Number.isFinite(number) ? number : undefined);
+    },
+  ];
+}
+
 /** The key of a node as one option: `node: key`, with a note when the node may not publish it. */
 export function keyOptions(
   keys: readonly ScopeKey[],
@@ -35,6 +66,32 @@ export function keyOptions(
       }),
     };
   });
+}
+
+/** A number parameter typed as a fixed value. */
+function NumberParam(props: {
+  name?: string;
+  label: string;
+  hint?: string;
+  required?: boolean;
+  value: Value | undefined;
+  onChange: (value: number | undefined) => void;
+}) {
+  const [text, onInput] = createNumberText(
+    () => props.value,
+    (number) => props.onChange(number),
+  );
+  return (
+    <TextField
+      name={props.name}
+      type="number"
+      label={props.label}
+      hint={props.hint}
+      required={props.required}
+      value={text()}
+      onInput={(event) => onInput(event.currentTarget)}
+    />
+  );
 }
 
 export function ParamEditor(props: ParamEditorProps) {
@@ -127,17 +184,13 @@ export function ParamEditor(props: ParamEditorProps) {
         <Show
           when={ofType('number').length > 0}
           fallback={
-            <TextField
+            <NumberParam
               name={props.path}
-              type="number"
               label={label()}
               hint={hint()}
               required={props.param.required}
-              value={typeof props.value === 'number' ? String(props.value) : ''}
-              onInput={(event) => {
-                const number = event.currentTarget.valueAsNumber;
-                props.onChange(Number.isFinite(number) ? number : undefined);
-              }}
+              value={props.value}
+              onChange={props.onChange}
             />
           }
         >
@@ -157,14 +210,10 @@ export function ParamEditor(props: ParamEditorProps) {
             }
           />
           <Show when={keyValue() === ''}>
-            <TextField
-              type="number"
+            <NumberParam
               label={t('builder.value.fixed')}
-              value={typeof props.value === 'number' ? String(props.value) : ''}
-              onInput={(event) => {
-                const number = event.currentTarget.valueAsNumber;
-                props.onChange(Number.isFinite(number) ? number : undefined);
-              }}
+              value={props.value}
+              onChange={props.onChange}
             />
           </Show>
         </Show>

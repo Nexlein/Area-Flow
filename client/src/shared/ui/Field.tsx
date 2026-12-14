@@ -1,5 +1,5 @@
 // Labelled form field of the clients: ties a label, a hint and an error message to one control, so they are read together.
-import { createUniqueId, Show, untrack, type JSX } from 'solid-js';
+import { createUniqueId, Show, type JSX } from 'solid-js';
 import { useI18n } from '../i18n/i18n.tsx';
 import styles from './Field.module.css';
 import { useFormContext } from './Form.tsx';
@@ -28,21 +28,24 @@ export interface FieldProps {
 export function Field(props: FieldProps) {
   const { t } = useI18n();
   const form = useFormContext();
-  // A field's name does not change once rendered, so its id is fixed at creation
-  const name = untrack(() => props.name);
-  const id = form && name ? form.fieldId(name) : createUniqueId();
-  const hintId = `${id}-hint`;
-  const errorId = `${id}-error`;
-  const error = () => props.error ?? (name ? form?.errorFor(name) : undefined);
+  // A name can change while the field lives (the builder's names are paths, which move with their node): the id, the
+  // error and the links between them follow it
+  const fallbackId = createUniqueId();
+  const id = () => (form && props.name ? form.fieldId(props.name) : fallbackId);
+  const hintId = () => `${id()}-hint`;
+  const errorId = () => `${id()}-error`;
+  const error = () => props.error ?? (props.name ? form?.errorFor(props.name) : undefined);
 
   // Getters keep the props reactive once the control spreads them
   const control: FieldControlProps = {
-    id,
+    get id() {
+      return id();
+    },
     get required() {
       return props.required;
     },
     get 'aria-describedby'() {
-      return [props.hint && hintId, error() && errorId].filter(Boolean).join(' ') || undefined;
+      return [props.hint && hintId(), error() && errorId()].filter(Boolean).join(' ') || undefined;
     },
     get 'aria-invalid'() {
       return error() ? true : undefined;
@@ -51,7 +54,7 @@ export function Field(props: FieldProps) {
 
   return (
     <div class={styles.field} data-invalid={error() ? '' : undefined}>
-      <label for={id} class={styles.label}>
+      <label for={id()} class={styles.label}>
         {props.label}
         <Show when={props.required}>
           {/* Hidden from screen readers: they already announce the control as required */}{' '}
@@ -61,12 +64,12 @@ export function Field(props: FieldProps) {
         </Show>
       </label>
       <Show when={props.hint}>
-        <p id={hintId} class={styles.hint}>
+        <p id={hintId()} class={styles.hint}>
           {props.hint}
         </p>
       </Show>
       <Show when={error()}>
-        <p id={errorId} class={styles.error}>
+        <p id={errorId()} class={styles.error}>
           <span class="visually-hidden">{t('ui.field.errorPrefix')}</span> {error()}
         </p>
       </Show>

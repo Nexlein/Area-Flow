@@ -34,6 +34,8 @@ interface FormContextValue {
   /** The id of the field with this name: stable, so the summary can link to it before the field is rendered. */
   fieldId: (name: string) => string;
   errorFor: (name: string) => string | undefined;
+  /** Moves focus to the field with this name, or to the nearest enclosing place that has an id (`steps.0.id` → `steps.0`). */
+  focusField: (name: string) => void;
 }
 
 const FormContext = createContext<FormContextValue>();
@@ -56,6 +58,20 @@ export function Form(props: FormProps) {
     busy,
     fieldId: (name) => `${formId}-${name}`,
     errorFor: (name) => errors().find((error) => error.field === name)?.message,
+    focusField: (name) => {
+      // An error about a place without a control of its own (a node's type) leads to the nearest place that has one
+      for (
+        let at = name;
+        at !== '';
+        at = at.includes('.') ? at.slice(0, at.lastIndexOf('.')) : ''
+      ) {
+        const element = document.getElementById(`${formId}-${at}`);
+        if (element) {
+          element.focus();
+          return;
+        }
+      }
+    },
   };
 
   async function submit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
@@ -105,7 +121,7 @@ export function Form(props: FormProps) {
                           onClick={(event) => {
                             // Focus the field without touching the URL, which a router may own
                             event.preventDefault();
-                            document.getElementById(context.fieldId(field()))?.focus();
+                            context.focusField(field());
                           }}
                         >
                           {error.message}

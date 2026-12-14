@@ -86,8 +86,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/src/shared/i18n
 
-- `en.ts` (164): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
-- `fr.ts` (160): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `en.ts` (165): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (161): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
 - `i18n.tsx` (117): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
 
 ## client/src/shared/session
@@ -101,13 +101,13 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Button.module.css` (86): Styles of Button: one shape for every variant, colours from the theme tokens, a small lift on hover and a press on click.
 - `Button.tsx` (48): Button of the clients: a native button with a visual variant, a type that never submits by accident, and a busy state.
 - `Field.module.css` (59): Styles of Field, TextField and SelectField: label above, hint and error between label and control, a bar marking errors.
-- `Field.tsx` (76): Labelled form field of the clients: ties a label, a hint and an error message to one control, so they are read together.
+- `Field.tsx` (79): Labelled form field of the clients: ties a label, a hint and an error message to one control, so they are read together.
 - `Form.module.css` (42): Styles of Form: fields stacked with even rhythm, and an error summary framed in the danger colour.
-- `Form.tsx` (125): Form of the clients: submits without reloading, is busy until the submit settles, then moves focus to the errors it is given.
+- `Form.tsx` (141): Form of the clients: submits without reloading, is busy until the submit settles, then moves focus to the errors it is given.
 - `LanguageSwitcher.tsx` (25): Language picker of the clients: each language listed in its own name and marked with its `lang`, so it is read correctly.
 - `Page.module.css` (22): Styles of Page: one readable column, generous space between sections, a title set tight and heavy.
 - `Page.tsx` (22): Screen frame of the clients: the main landmark, the screen's one h1, and the browser tab title (WCAG 2.4.2).
-- `SelectField.tsx` (64): Select field of the clients: a native select inside a labelled Field, for a choice among a short, known list.
+- `SelectField.tsx` (76): Select field of the clients: a native select inside a labelled Field, for a choice among a short, known list.
 - `TextField.tsx` (37): Text field of the clients: a native input inside a labelled Field, for names, emails, passwords and URLs.
 - `Toggle.module.css` (80): Styles of Toggle: a track and a knob drawn on the checkbox itself, the knob springing to the right and filling when on.
 - `Toggle.tsx` (49): On/off switch of the clients: a native checkbox exposed as a switch, showing the state its owner holds, not its own.
@@ -124,13 +124,13 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## client/src/web/builder
 
 - `Builder.module.css` (80): Styles of the workflow builder: sections and node cards stacked in a column, a node's actions beside its title.
-- `ConditionSection.tsx` (169): The condition of the workflow: what it compares, and the two lists of reactions it chooses between.
-- `NodeCard.tsx` (125): One node of the workflow as a card: its title and kind, its parameters, and the buttons that move or remove it.
-- `NodeList.tsx` (110): A list of reactions, in order: the steps of the workflow, or one branch of its condition, with the row that adds one.
-- `ParamEditor.tsx` (196): One parameter of a node, as the control its declaration asks for: a list for fixed choices, a field for text and numbers, a yes/no list;...
-- `WorkflowBuilder.tsx` (220): The workflow builder: one form holding the name, the trigger, the reactions and the condition, saved as one document.
-- `model.ts` (336): The builder's model: a workflow being edited, and the pure functions that change it, with no UI in them.
-- `text.ts` (52): Words of the builder: a Service's texts in the current language, and the sentence for each code of a save error.
+- `ConditionSection.tsx` (197): The condition of the workflow: what it compares, and the two lists of reactions it chooses between.
+- `NodeCard.tsx` (138): One node of the workflow as a card: its title and kind, its parameters, and the buttons that move or remove it.
+- `NodeList.tsx` (137): A list of reactions, in order: the steps of the workflow, or one branch of its condition, with the row that adds one.
+- `ParamEditor.tsx` (245): One parameter of a node, as the control its declaration asks for: a list for fixed choices, a field for text and numbers, a yes/no list;...
+- `WorkflowBuilder.tsx` (247): The workflow builder: one form holding the name, the trigger, the reactions and the condition, saved as one document.
+- `model.ts` (352): The builder's model: a workflow being edited, and the pure functions that change it, with no UI in them.
+- `text.ts` (53): Words of the builder: a Service's texts in the current language, and the sentence for each code of a save error.
 
 ## client/src/web/screens
 
@@ -146,8 +146,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `api.test.ts` (83): Tests of the typed API client: it adds the token, turns every failure into one error type, and a refused token ends the session.
 - `app.test.tsx` (20): Tests of the two entry points' root components: each renders its own page, with a named main heading.
-- `builder-model.test.ts` (206): Tests of the builder's model: edits keep the document the server expects, ids are never reused, and a place reads only earlier keys.
-- `builder.test.tsx` (314): Tests of the workflow builder screen: a workflow built from the server's catalogue is saved as the document the server expects, key paths...
+- `builder-model.test.ts` (226): Tests of the builder's model: edits keep the document the server expects, ids are never reused, and a place reads only earlier keys.
+- `builder.test.tsx` (507): Tests of the workflow builder screen: a workflow built from the server's catalogue is saved as the document the server expects, key paths...
 - `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
 - `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
 - `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
@@ -200,7 +200,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `hooks.md` (19): Hooks
 - `persistence-model.md` (49): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
-- `workflow-model.md` (208): Workflow model and failure semantics
+- `workflow-model.md` (212): Workflow model and failure semantics
 
 ## docs/features
 

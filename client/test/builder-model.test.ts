@@ -68,12 +68,16 @@ test('node ids count up from node_2 and are never reused after a removal', () =>
 });
 
 test('a saved workflow continues its ids after its highest one', () => {
-  const draft = fromDocument('Saved', {
-    version: 1,
-    trigger: { id: 'trigger', type: 'demo.new_email', params: {} },
-    steps: [{ id: 'node_7', type: 'demo.log', params: { level: 'info' } }],
-    condition: null,
-  });
+  const draft = fromDocument(
+    'Saved',
+    {
+      version: 1,
+      trigger: { id: 'trigger', type: 'demo.new_email', params: {} },
+      steps: [{ id: 'node_7', type: 'demo.log', params: { level: 'info' } }],
+      condition: null,
+    },
+    ABOUT,
+  );
 
   expect(addNode(draft, ABOUT, 'steps', 'demo.log').steps[1]?.id).toBe('node_8');
 });
@@ -203,4 +207,20 @@ test('a node path is the start of the paths the server reports', () => {
   expect(pathOf({ list: 'steps', index: 2 })).toBe('steps.2');
   expect(pathOf({ list: 'then', index: 0 })).toBe('condition.then.0');
   expect(pathOf({ list: 'else', index: 1 })).toBe('condition.else.1');
+});
+
+test('a saved parameter the Service no longer declares is dropped on load, not sent back to be refused', () => {
+  const draft = fromDocument(
+    'Saved',
+    {
+      version: 1,
+      trigger: { id: 'trigger', type: 'demo.new_email', params: { gone: 'x' } },
+      steps: [{ id: 'node_2', type: 'demo.send', params: { text: 'hi', removed: 1 } }],
+      condition: null,
+    },
+    ABOUT,
+  );
+
+  expect(draft.trigger?.params).toEqual({});
+  expect(draft.steps[0]?.params).toEqual({ text: 'hi' });
 });

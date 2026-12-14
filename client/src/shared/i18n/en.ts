@@ -89,9 +89,10 @@ export const en = {
   'builder.steps.empty': 'No reaction yet. Add the first one below.',
   'builder.steps.need': 'Choose a trigger first: reactions run after it.',
   'builder.step': 'Step {n}',
-  'builder.add.label': 'Reaction to add',
+  'builder.add.label': 'Reaction to add: {list}',
   'builder.add.choose': 'Choose a reaction',
   'builder.add.button': 'Add',
+  'builder.add.buttonFor': 'Add to {list}',
 
   'builder.condition.title': 'Condition',
   'builder.condition.intro':
@@ -119,7 +120,6 @@ export const en = {
   'builder.value.no': 'No',
   'builder.value.choose': 'Choose…',
   'builder.value.fixed': 'Enter a value',
-  'builder.value.from': 'Value from',
   'builder.insert.label': 'Insert data from an earlier node',
   'builder.insert.choose': 'Choose a value to insert',
   'builder.keyOf': '{node}: {key}',
@@ -129,6 +129,7 @@ export const en = {
   'builder.error.at': '{place}: {message}',
   'builder.error.unknown': 'This value is not accepted.',
   'builder.error.name_required': 'Give the workflow a name.',
+  'builder.error.right_required': 'Enter a number to compare with.',
   'builder.error.trigger_required': 'Choose a trigger.',
   'builder.error.unknown_node_type':
     'The server does not offer this node any more. Choose another.',

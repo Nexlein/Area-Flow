@@ -89,8 +89,20 @@ export function emptyDraft(): Draft {
   return { name: '', trigger: null, steps: [], condition: null, nextNumber: 2 };
 }
 
+/** A node without the parameters its Service no longer declares: they are hidden in the form, and the save refuses them. */
+function declaredOnly(about: About, node: NodeInstance): NodeInstance {
+  const entry = findNode(about, node.type);
+  if (!entry) return node;
+  return {
+    ...node,
+    params: Object.fromEntries(
+      Object.entries(node.params).filter(([param]) => Object.hasOwn(entry.node.params, param)),
+    ),
+  };
+}
+
 /** The draft of a saved workflow; new nodes continue after the highest `node_<n>` it holds. */
-export function fromDocument(name: string, document: Workflow): Draft {
+export function fromDocument(name: string, document: Workflow, about: About): Draft {
   const nodes = [
     document.trigger,
     ...document.steps,
@@ -99,9 +111,13 @@ export function fromDocument(name: string, document: Workflow): Draft {
   const numbers = nodes.map((node) => Number(/^node_(\d+)$/.exec(node.id)?.[1] ?? 0));
   return {
     name,
-    trigger: document.trigger,
-    steps: document.steps,
-    condition: document.condition,
+    trigger: declaredOnly(about, document.trigger),
+    steps: document.steps.map((node) => declaredOnly(about, node)),
+    condition: document.condition && {
+      ...document.condition,
+      then: document.condition.then.map((node) => declaredOnly(about, node)),
+      else: document.condition.else.map((node) => declaredOnly(about, node)),
+    },
     nextNumber: Math.max(1, ...numbers) + 1,
   };
 }

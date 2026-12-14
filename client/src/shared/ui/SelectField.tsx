@@ -20,6 +20,18 @@ export type SelectFieldProps = Omit<
   options: readonly SelectOption[];
 };
 
+/** A value that is not in the list any more stays listed, so the select does not silently show another choice. */
+function withCurrent(
+  options: readonly SelectOption[],
+  value: JSX.SelectHTMLAttributes<HTMLSelectElement>['value'],
+): readonly SelectOption[] {
+  if (value === undefined || Array.isArray(value)) return options;
+  const current = String(value);
+  return options.some((option) => option.value === current)
+    ? options
+    : [...options, { value: current, label: current }];
+}
+
 export function SelectField(props: SelectFieldProps) {
   const [field, select] = splitProps(props, [
     'label',
@@ -45,7 +57,7 @@ export function SelectField(props: SelectFieldProps) {
           {...control}
           class={[styles.control, field.class].filter(Boolean).join(' ')}
         >
-          <For each={field.options}>
+          <For each={withCurrent(field.options, field.value)}>
             {(option) => (
               // `selected` per option rather than `value` on the select: it holds whatever order the DOM is built in
               <option

@@ -11,6 +11,7 @@ export function localized(text: Text, locale: Locale): string {
 /** The codes of a save error the builder has a sentence for (workflow-model.md, "Workflow API and save check"). */
 const SAVE_CODES = [
   'name_required',
+  'right_required',
   'trigger_required',
   'unknown_node_type',
   'wrong_node_kind',

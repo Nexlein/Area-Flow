@@ -89,9 +89,10 @@ export const fr: Messages = {
   'builder.steps.empty': "Aucune réaction pour l'instant. Ajoutez la première ci-dessous.",
   'builder.steps.need': "Choisissez d'abord un déclencheur : les réactions s'exécutent après lui.",
   'builder.step': 'Étape {n}',
-  'builder.add.label': 'Réaction à ajouter',
+  'builder.add.label': 'Réaction à ajouter : {list}',
   'builder.add.choose': 'Choisir une réaction',
   'builder.add.button': 'Ajouter',
+  'builder.add.buttonFor': 'Ajouter à : {list}',
 
   'builder.condition.title': 'Condition',
   'builder.condition.intro':
@@ -119,7 +120,6 @@ export const fr: Messages = {
   'builder.value.no': 'Non',
   'builder.value.choose': 'Choisir…',
   'builder.value.fixed': 'Saisir une valeur',
-  'builder.value.from': 'Valeur issue de',
   'builder.insert.label': "Insérer une donnée d'un nœud précédent",
   'builder.insert.choose': 'Choisir une donnée à insérer',
   'builder.keyOf': '{node} : {key}',
@@ -128,6 +128,7 @@ export const fr: Messages = {
   'builder.error.at': '{place} : {message}',
   'builder.error.unknown': "Cette valeur n'est pas acceptée.",
   'builder.error.name_required': 'Donnez un nom au workflow.',
+  'builder.error.right_required': 'Saisissez un nombre de comparaison.',
   'builder.error.trigger_required': 'Choisissez un déclencheur.',
   'builder.error.unknown_node_type': "Le serveur n'offre plus ce nœud. Choisissez-en un autre.",
   'builder.error.wrong_node_kind': 'Ce nœud ne peut pas être utilisé ici.',
