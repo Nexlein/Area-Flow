@@ -1,10 +1,10 @@
 // The engine's store kept in memory, for the engine's tests: the same promises as the PostgreSQL store
-// (src/runs/store.ts), which test/engine-store.test.ts checks on both.
+// (src/runs/store.ts), which engine-store.test.ts checks on both.
 import { randomUUID } from 'node:crypto';
-import type { ActionEvent, Value } from '../contract/index.ts';
-import type { QueuedRun, RunFailure, StepResult } from '../run/index.ts';
-import type { Workflow } from '../workflow/index.ts';
-import type { EngineStore } from './store.ts';
+import type { ActionEvent, Value } from '../../src/engine/contract/index.ts';
+import type { EngineStore } from '../../src/engine/hooks/index.ts';
+import type { QueuedRun, RunFailure, StepResult } from '../../src/engine/run/index.ts';
+import type { Workflow } from '../../src/engine/workflow/index.ts';
 
 export interface StoredStep {
   nodeId: string;
@@ -118,13 +118,13 @@ export function createMemoryStore(): MemoryStore {
     failInterrupted() {
       const running = runs.filter((r) => r.status === 'running');
       for (const r of running) {
-        const cut = r.steps.find((s) => s.status === 'running');
-        if (cut)
-          Object.assign(cut, { status: 'failed', error: 'the server stopped during this step' });
+        const last = r.steps.find((s) => s.status === 'running') ?? r.steps.at(-1);
+        if (last?.status === 'running')
+          Object.assign(last, { status: 'failed', error: 'the server stopped during this step' });
         r.status = 'failed';
         r.failure = {
           code: 'interrupted',
-          node: cut?.nodeId ?? 'trigger',
+          node: last?.nodeId ?? 'trigger',
           message: 'the server stopped during this run',
         };
       }

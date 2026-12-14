@@ -5,16 +5,11 @@ import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import { createDb, type Db } from '../src/db.ts';
 import { createRegistry } from '../src/engine/contract/index.ts';
-import {
-  createEngine,
-  createMemoryStore,
-  type EngineLog,
-  type EngineStore,
-  type MemoryStore,
-} from '../src/engine/hooks/index.ts';
+import { createEngine, type EngineLog, type EngineStore } from '../src/engine/hooks/index.ts';
 import type { RunFailure } from '../src/engine/run/index.ts';
 import type { Workflow } from '../src/engine/workflow/index.ts';
 import { prismaEngineStore } from '../src/runs/store.ts';
+import { createMemoryStore, type MemoryStore } from './fixtures/memory-store.ts';
 import { createTestService } from './fixtures/test-service.ts';
 
 interface RunView {
@@ -75,6 +70,8 @@ function memoryHarness(): Harness {
 async function postgresHarness(url: string): Promise<Harness> {
   let db: Db = createDb(url);
   let store = prismaEngineStore(db);
+  // The engine reads every workflow and run of the database: a row left by another test would be polled or run here
+  await db.$executeRaw`TRUNCATE "User" CASCADE`;
   const user = await db.user.create({
     data: { email: `${randomUUID()}@engine-store.test`, passwordHash: 'unused' },
   });
@@ -166,6 +163,11 @@ for (const [name, open, skip] of stores) {
 
       const runs = await h.runs();
       assert.equal(runs.length, 2);
+      assert.deepEqual(
+        fixture.polls,
+        [null, '0', '2'],
+        'each poll gets the cursor the last one saved',
+      );
       assert.ok(runs.every((run) => run.status === 'succeeded'));
     });
 
@@ -227,6 +229,28 @@ for (const [name, open, skip] of stores) {
       assert.equal(fixture.echoed.length, 0);
     });
 
+    test('a stop between two steps fails the run at the last step started', async () => {
+      const id = await h.add(document);
+      const [workflow] = await h.store().enabledWorkflows();
+      await h.store().recordEvents(workflow!, [event('e1')], '1');
+      const run = await h.store().takeWaitingRun();
+      await h.store().startStep(run!.id, 'node_2');
+      await h
+        .store()
+        .finishStep(run!.id, 'node_2', { status: 'succeeded', outputs: { text: 'x' }, logs: [] });
+      await h.setEnabled(id, false);
+
+      await h.restart();
+      await h.store().failInterrupted();
+
+      const [after] = await h.runs();
+      assert.equal(after?.failure?.node, 'node_2');
+      assert.deepEqual(after?.steps, [
+        { nodeId: 'trigger', status: 'succeeded' },
+        { nodeId: 'node_2', status: 'succeeded' },
+      ]);
+    });
+
     test('a disabled workflow is not polled', async () => {
       await h.add(document, false);
       await engine().tick();
@@ -278,6 +302,32 @@ for (const [name, open, skip] of stores) {
 
       assert.deepEqual(await h.runs(), []);
       assert.deepEqual(fixture.polls, [null, '0', null]);
+    });
+
+    test('an output with a NUL character is skipped; the rest of the poll is saved', async () => {
+      await h.add(document);
+      await engine().tick();
+      fixture.queue({ key: 'bad', outputs: { subject: 'a\0b', size: 1 } }, event('e2'));
+      await engine().tick();
+      fixture.queue(event('e3'));
+      await engine().tick();
+
+      assert.equal((await h.runs()).length, 2);
+      assert.ok(messages.includes('event skipped: against its declaration'));
+    });
+
+    test('a step that logs or returns a NUL character still finishes its run', async () => {
+      await h.add({
+        ...document,
+        steps: [{ id: 'node_2', type: 'test.garbled', params: { text: 'x' } }],
+      });
+      await engine().tick();
+      fixture.queue(event('e1'));
+      await engine().tick();
+
+      const [run] = await h.runs();
+      assert.equal(run?.status, 'failed');
+      assert.equal(run?.failure?.code, 'invalid_output');
     });
 
     test('an occurrence older than the retention is forgotten', async () => {

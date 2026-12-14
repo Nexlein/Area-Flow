@@ -114,6 +114,18 @@ export function createTestService(id = 'test'): TestService {
       reaction('hang', () => new Promise<never>(() => {})),
       // A node bug: an output of the wrong type
       reaction('bad', () => Promise.resolve({ text: 42 } as unknown as { text: string })),
+      // Third-party text passed on uncleaned: a NUL character in its log line and its output
+      defineReaction({
+        name: 'garbled',
+        label: text('garbled'),
+        description: text('garbled'),
+        params: echoParams,
+        outputs: { text: { type: 'string', label: text('Text') } },
+        run: (ctx) => {
+          ctx.log('a\0b');
+          return Promise.resolve({ text: 'a\0b' });
+        },
+      }),
     ],
   };
 

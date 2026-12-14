@@ -1,4 +1,4 @@
-// What the hook loop and the run loop need stored, as one interface: memory-store.ts for the engine's tests,
+// What the hook loop and the run loop need stored, as one interface: test/fixtures/memory-store.ts for the tests,
 // src/runs/store.ts in PostgreSQL. The flow it serves: "Life of an event" in docs/architecture/README.md.
 import type { ActionEvent } from '../contract/index.ts';
 import type { QueuedRun, RunRecorder } from '../run/index.ts';

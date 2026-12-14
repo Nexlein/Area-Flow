@@ -9,7 +9,7 @@ import {
 } from '../src/engine/contract/index.ts';
 import { executeRun, type Credentials } from '../src/engine/run/index.ts';
 import type { NodeInstance, Workflow } from '../src/engine/workflow/index.ts';
-import { createMemoryStore } from '../src/engine/hooks/index.ts';
+import { createMemoryStore } from './fixtures/memory-store.ts';
 import { createTestService } from './fixtures/test-service.ts';
 
 const node = (id: string, type: string, params: Record<string, Value>): NodeInstance => ({
