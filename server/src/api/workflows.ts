@@ -4,7 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import { Type, type Static } from 'typebox';
 import type { Registry } from '../engine/contract/index.ts';
-import { validateWorkflow, Workflow } from '../engine/workflow/index.ts';
+import { STORABLE_TEXT, validateWorkflow, Workflow } from '../engine/workflow/index.ts';
 import type { StoredWorkflow, WorkflowStore } from '../workflows/store.ts';
 import { NoContent } from './accounts.ts';
 import { sessionOf } from './auth.ts';
@@ -19,8 +19,8 @@ export interface WorkflowDeps {
 /** Registered once on the app; the route schemas refer to it, so the OpenAPI has one `Workflow`. */
 export const WorkflowRef = Type.Unsafe<Workflow>({ $ref: 'Workflow#' });
 
-// At least one visible character, and no NUL (`\u0000`): PostgreSQL refuses it in text
-const Name = Type.String({ pattern: '^[^\\u0000]*[^\\s\\u0000][^\\u0000]*$', maxLength: 100 });
+// At least one visible character (the lookahead), and only characters PostgreSQL can store
+const Name = Type.String({ pattern: `^(?=\\s*\\S)${STORABLE_TEXT.slice(1)}`, maxLength: 100 });
 const WorkflowBody = Type.Object(
   { name: Name, document: WorkflowRef },
   { additionalProperties: false },

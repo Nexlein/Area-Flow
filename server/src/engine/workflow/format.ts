@@ -14,12 +14,18 @@ export const MAX_STEPS = 50;
 export const MAX_PARAMS = 50;
 export const MAX_TEXT = 2000;
 
-/** No NUL (`\u0000`): PostgreSQL's `jsonb` refuses it, which would answer 500 instead of 400. */
-const NO_NUL = '^[^\\u0000]*$';
+/**
+ * One character PostgreSQL can store: not a NUL (`\u0000`), and not half of a surrogate pair (the two halves that
+ * make up an emoji). `jsonb` refuses both, which would answer 500 instead of 400.
+ */
+const STORABLE_CHAR = '(?:[^\\u0000\\uD800-\\uDFFF]|[\\uD800-\\uDBFF][\\uDC00-\\uDFFF])';
+
+/** A whole text made of storable characters. */
+export const STORABLE_TEXT = `^${STORABLE_CHAR}*$`;
 
 /** A parameter value: a constant, or text holding key paths (`"Mail from {{ trigger.from }}"`). */
 const ParamValue = Type.Union([
-  Type.String({ pattern: NO_NUL, maxLength: MAX_TEXT }),
+  Type.String({ pattern: STORABLE_TEXT, maxLength: MAX_TEXT }),
   Type.Number(),
   Type.Boolean(),
 ]);
@@ -31,7 +37,7 @@ export const NodeInstance = Type.Object(
     id: Name,
     /** A registered node type id, `<service id>.<name>`. */
     type: Type.String({ pattern: `^${NAME_BODY}\\.${NAME_BODY}$`, maxLength: 129 }),
-    params: Type.Record(Type.String({ pattern: NO_NUL, maxLength: 64 }), ParamValue, {
+    params: Type.Record(Type.String({ pattern: STORABLE_TEXT, maxLength: 64 }), ParamValue, {
       maxProperties: MAX_PARAMS,
     }),
   },

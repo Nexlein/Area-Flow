@@ -5,6 +5,7 @@ export {
   NodeInstance,
   OPERATORS,
   parseTemplate,
+  STORABLE_TEXT,
   Workflow,
   type Operator,
   type ParsedTemplate,
