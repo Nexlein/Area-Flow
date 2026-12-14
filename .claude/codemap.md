@@ -28,7 +28,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `dependabot.yml` (88): Version updates go to dev, the integration branch.
 - `pull_request_template.md` (23): Pull request description: the linked issue, what changed, how it was verified, and the review checklist.
-- `renovate.json5` (15): Renovate (Mend app) keeps the tool versions of mise.toml up to date, one pull request per new release.
+- `renovate.json5` (16): Renovate (Mend app) keeps the tool versions of mise.toml up to date, one pull request per new release.
 
 ## .github/ISSUE_TEMPLATE
 
