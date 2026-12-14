@@ -25,6 +25,8 @@ export interface TestService {
   queue(...events: ActionEvent[]): void;
   /** Makes the next poll throw. */
   failNextPoll(): void;
+  /** Runs `act` while the next poll is in progress, before it answers. */
+  duringNextPoll(act: () => Promise<void>): void;
   /** Every echo call: its parameters and idempotency key, in order. */
   echoed: { params: Record<string, unknown>; idempotencyKey: string }[];
   polls: (string | null)[];
@@ -34,6 +36,7 @@ export interface TestService {
 export function createTestService(id = 'test'): TestService {
   let queued: ActionEvent[] = [];
   let failPoll = false;
+  let during: (() => Promise<void>) | null = null;
   let cursor = 0;
   const echoed: TestService['echoed'] = [];
   const polls: TestService['polls'] = [];
@@ -49,8 +52,11 @@ export function createTestService(id = 'test'): TestService {
       size: { type: 'number', label: text('Size') },
       cc: { type: 'string', label: text('Copy'), optional: true },
     },
-    poll: (_ctx, _params, from) => {
+    poll: async (_ctx, _params, from) => {
       polls.push(from);
+      const act = during;
+      during = null;
+      if (act) await act();
       if (failPoll) {
         failPoll = false;
         return Promise.reject(new Error('the Service is down'));
@@ -108,6 +114,18 @@ export function createTestService(id = 'test'): TestService {
       reaction('hang', () => new Promise<never>(() => {})),
       // A node bug: an output of the wrong type
       reaction('bad', () => Promise.resolve({ text: 42 } as unknown as { text: string })),
+      // Third-party text passed on uncleaned: a NUL character in its log line and its output
+      defineReaction({
+        name: 'garbled',
+        label: text('garbled'),
+        description: text('garbled'),
+        params: echoParams,
+        outputs: { text: { type: 'string', label: text('Text') } },
+        run: (ctx) => {
+          ctx.log('a\0b');
+          return Promise.resolve({ text: 'a\0b' });
+        },
+      }),
     ],
   };
 
@@ -116,6 +134,9 @@ export function createTestService(id = 'test'): TestService {
     queue: (...events) => queued.push(...events),
     failNextPoll: () => {
       failPoll = true;
+    },
+    duringNextPoll: (act) => {
+      during = act;
     },
     echoed,
     polls,
