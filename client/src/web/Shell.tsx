@@ -1,6 +1,6 @@
 // Frame around every screen: skip link, language picker and logout, and focus moved to the new screen on each route change.
 import { useLocation, useNavigate, type RouteSectionProps } from '@solidjs/router';
-import { createEffect, createSignal, on, Show } from 'solid-js';
+import { createEffect, on, Show } from 'solid-js';
 import { api, call } from '../shared/api/client.ts';
 import { useI18n } from '../shared/i18n/i18n.tsx';
 import { session } from '../shared/session/session.ts';
@@ -12,21 +12,17 @@ export function Shell(props: RouteSectionProps) {
   const { t } = useI18n();
   const location = useLocation();
   const navigate = useNavigate();
-  const [loggingOut, setLoggingOut] = createSignal(false);
-
-  // The server revokes the session, so a copy of the token is dead too; the device forgets it even if that call fails,
-  // so a lost network never leaves someone unable to log out
-  async function logOut() {
-    setLoggingOut(true);
-    try {
-      await call(api.POST('/auth/logout'));
-    } catch {
-      // Nothing to show: the session ends on this device all the same, and expires on the server in at most 7 days
-    } finally {
-      setLoggingOut(false);
-      session.end();
-      navigate('/login');
-    }
+  // The device forgets the session at once, so a slow or hung network never leaves someone logged in; then the server
+  // is asked to revoke it, so a copy of the token is dead too. That call carries its own copy (the session no longer
+  // has one) and is not awaited
+  function logOut() {
+    const token = session.token();
+    session.end();
+    navigate('/login');
+    if (token === null) return;
+    call(api.POST('/auth/logout', { headers: { Authorization: `Bearer ${token}` } })).catch(() => {
+      // Nothing to show: the session already ended on this device, and expires on the server by itself
+    });
   }
 
   // A single-page app does not reload, so a screen reader would not notice the new page: focus its main landmark (WCAG 2.4.3)
@@ -55,7 +51,7 @@ export function Shell(props: RouteSectionProps) {
           <LanguageSwitcher />
         </div>
         <Show when={session.isLoggedIn()}>
-          <Button variant="secondary" busy={loggingOut()} onClick={() => void logOut()}>
+          <Button variant="secondary" onClick={logOut}>
             {t('app.logout')}
           </Button>
         </Show>

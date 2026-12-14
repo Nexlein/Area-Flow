@@ -12,6 +12,13 @@
   max-width: 28rem;
 }
 
+/* A result and the ways on from it, which takes focus once shown (accountParts.tsx) */
+.outcome {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--measure);
+}
+
 /* "Already have an account? Log in": the way to the other screen, below the form */
 .aside {
   margin: 0;

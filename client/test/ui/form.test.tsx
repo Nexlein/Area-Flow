@@ -73,6 +73,28 @@ test('with both kinds, the field takes focus and the form error stays above', as
   expect(box).not.toHaveTextContent('Enter a display name');
 });
 
+test('an error whose field has no input here shows above the form and takes focus, never dropped', async () => {
+  // A server rule on a value the form builds rather than types, such as a workflow's steps
+  const stepsInvalid: FormError = { field: 'steps', message: 'Add at least one step' };
+  renderProfileForm([stepsInvalid, nameMissing]);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Save profile' }));
+
+  const box = screen.getByRole('group', { name: 'Fix the following to continue' });
+  expect(box).toHaveTextContent('Add at least one step');
+  expect(box).not.toHaveTextContent('Enter a display name');
+  // A field with an input still comes first
+  expect(screen.getByRole('textbox', { name: 'Display name' })).toHaveFocus();
+});
+
+test('with only an error whose field has no input, the box takes focus', async () => {
+  renderProfileForm([{ field: 'steps', message: 'Add at least one step' }]);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Save profile' }));
+
+  expect(screen.getByRole('group', { name: 'Fix the following to continue' })).toHaveFocus();
+});
+
 test('a field error also shows on its field, found by the field name', async () => {
   renderProfileForm([nameMissing]);
 

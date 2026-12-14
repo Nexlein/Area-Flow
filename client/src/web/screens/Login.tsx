@@ -1,6 +1,5 @@
 // Login screen, the public page the route guard leads to: email and password, and the server's refusal worded for the user.
-import { A, Navigate, useNavigate } from '@solidjs/router';
-import { createSignal, Show } from 'solid-js';
+import { A, useNavigate } from '@solidjs/router';
 import { api, call } from '../../shared/api/client.ts';
 import { toFormErrors } from '../../shared/api/formErrors.ts';
 import { useI18n } from '../../shared/i18n/i18n.tsx';
@@ -10,32 +9,27 @@ import { fieldText, Form } from '../../shared/ui/Form.tsx';
 import { Page } from '../../shared/ui/Page.tsx';
 import { TextField } from '../../shared/ui/TextField.tsx';
 import styles from './Account.module.css';
+import { createSubmit, EMAIL_RULES, EmailField, LoggedOutOnly } from './accountParts.tsx';
 
 export function Login() {
   const { t } = useI18n();
   const navigate = useNavigate();
-  // The failure itself, not its text: the texts are built at render time and follow a language switch
-  const [failure, setFailure] = createSignal<unknown>();
+  const { failure, run } = createSubmit();
 
-  async function logIn(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
-    const form = event.currentTarget;
-    try {
+  const logIn = (event: SubmitEvent & { currentTarget: HTMLFormElement }) =>
+    run(async () => {
+      const form = event.currentTarget;
       const { token } = await call(
         api.POST('/auth/login', {
           body: { email: fieldText(form, 'email'), password: fieldText(form, 'password') },
         }),
       );
-      setFailure(undefined);
       session.start(token);
       navigate('/', { replace: true });
-    } catch (error) {
-      setFailure(error);
-    }
-  }
+    });
 
   return (
-    // Someone already logged in has nothing to do here
-    <Show when={!session.isLoggedIn()} fallback={<Navigate href="/" />}>
+    <LoggedOutOnly>
       <Page title={t('login.title')}>
         <p class={styles.intro}>{t('login.intro')}</p>
         <Form
@@ -49,19 +43,13 @@ export function Login() {
               EMAIL_NOT_CONFIRMED: 'login.EMAIL_NOT_CONFIRMED',
             },
             fields: {
-              email: { format: 'account.emailInvalid' },
+              email: EMAIL_RULES,
               password: { minLength: 'login.passwordMissing' },
             },
             fieldFallback: 'account.fieldInvalid',
           })}
         >
-          <TextField
-            name="email"
-            type="email"
-            label={t('account.email')}
-            autocomplete="email"
-            required
-          />
+          <EmailField />
           <TextField
             name="password"
             type="password"
@@ -75,6 +63,6 @@ export function Login() {
           {t('login.noAccount')} <A href="/register">{t('login.toRegister')}</A>
         </p>
       </Page>
-    </Show>
+    </LoggedOutOnly>
   );
 }

@@ -1,7 +1,11 @@
 // Tests of the account screens: register, confirm, log in and log out, on their success and failure paths, in both languages.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { render, screen, waitFor } from '@solidjs/testing-library';
 import { userEvent } from '@testing-library/user-event';
 import { expect, test } from 'vitest';
+import { en } from '../src/shared/i18n/en.ts';
+import { fr } from '../src/shared/i18n/fr.ts';
 import { session } from '../src/shared/session/session.ts';
 import { App } from '../src/web/App.tsx';
 import { expectAccessible } from './support/axe.ts';
@@ -17,6 +21,12 @@ function open(path: string): HTMLElement {
 }
 
 const path = (request: Request): string => new URL(request.url).pathname;
+
+/** Focus is on the message: not fallen to the page, which would also "contain" it. */
+function expectFocusOn(message: HTMLElement): void {
+  expect(document.activeElement).not.toBe(document.body);
+  expect(document.activeElement).toContainElement(message);
+}
 
 async function fill(label: string, text: string): Promise<void> {
   await userEvent.type(screen.getByLabelText(label, { exact: false }), text);
@@ -34,6 +44,8 @@ test('registering shows "check your inbox", worded the same whether or not the e
   expect(await screen.findByText('Check your inbox')).toBeInTheDocument();
   expect(screen.getByText(/If ada@example.com is not confirmed yet/)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Create account' })).not.toBeInTheDocument();
+  // The pressed button is gone: focus moves to the message, not to the page
+  expectFocusOn(screen.getByText('Check your inbox'));
   const request = server.mock.calls[0]![0];
   expect(path(request)).toBe('/api/auth/register');
   expect(await request.json()).toEqual({ email: EMAIL, password: PASSWORD });
@@ -107,6 +119,7 @@ test('the confirmation link confirms only on a press, then leads to login', asyn
   await userEvent.click(screen.getByRole('button', { name: 'Confirm my email' }));
 
   expect(await screen.findByText('Email confirmed')).toBeInTheDocument();
+  expectFocusOn(screen.getByText('Email confirmed'));
   const request = server.mock.calls[0]![0];
   expect(path(request)).toBe('/api/auth/confirm');
   expect(await request.json()).toEqual({ token: 'link-token' });
@@ -120,10 +133,36 @@ test('a used or expired link says so and offers to register again', async () => 
 
   await userEvent.click(await screen.findByRole('button', { name: 'Confirm my email' }));
 
-  expect(await screen.findByRole('alert')).toHaveTextContent('This link no longer works');
+  const alert = await screen.findByRole('alert');
+  expect(alert).toHaveTextContent('This link no longer works');
+  expectFocusOn(alert);
   expect(screen.getByRole('link', { name: 'Register again' })).toHaveAttribute('href', '/register');
+  // Someone back on a link they already used is confirmed: registering again would send them no mail
+  expect(screen.getByText(/Already confirmed\?/)).toContainElement(
+    screen.getByRole('link', { name: 'Log in' }),
+  );
   expect(screen.queryByRole('button', { name: 'Confirm my email' })).not.toBeInTheDocument();
+  // The used token leaves the URL, so Back or a reload does not offer it again
+  await waitFor(() => expect(window.location.search).toBe(''));
+  expect(window.location.pathname).toBe('/confirm');
   await expectAccessible(container, { page: true });
+});
+
+test('a malformed link (too long, or its token given twice) is dead too, not a retry loop', async () => {
+  const server = stubServer(() =>
+    json(400, { code: 'VALIDATION_FAILED', message: 'bad', fields: { token: 'maxLength' } }),
+  );
+  open(`/confirm?token=${'x'.repeat(200)}`);
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Confirm my email' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('This link no longer works');
+  expect(screen.queryByRole('button', { name: 'Confirm my email' })).not.toBeInTheDocument();
+  expect(server).toHaveBeenCalledOnce();
+
+  server.mockClear();
+  open('/confirm?token=a&token=b');
+  expect(await screen.findAllByRole('alert')).not.toHaveLength(0);
+  expect(server).not.toHaveBeenCalled();
 });
 
 test('a link without a token is dead from the start, with no call', async () => {
@@ -238,4 +277,93 @@ test('logging out still works when the server cannot be reached', async () => {
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument();
   expect(session.isLoggedIn()).toBe(false);
+});
+
+test('someone logged in who opens login or register is sent home', async () => {
+  stubServer(() => json(200, ME));
+  session.start('session-token');
+
+  open('/login');
+  expect(await screen.findByText(`Signed in as ${EMAIL}`)).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/');
+});
+
+test('register, opened while logged in, sends home too', async () => {
+  stubServer(() => json(200, ME));
+  session.start('session-token');
+
+  open('/register');
+  expect(await screen.findByText(`Signed in as ${EMAIL}`)).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/');
+});
+
+test('logging out does not wait for a server that never answers', async () => {
+  const server = stubServer((request) =>
+    path(request) === '/api/auth/logout' ? new Promise<Response>(() => undefined) : json(200, ME),
+  );
+  session.start('session-token');
+  open('/');
+  await screen.findByText(`Signed in as ${EMAIL}`);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
+
+  expect(await screen.findByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument();
+  expect(session.isLoggedIn()).toBe(false);
+  // The revocation still went, with the token the device has just forgotten
+  const logout = server.mock.calls
+    .map(([request]) => request)
+    .find((r) => path(r) === '/api/auth/logout');
+  expect(logout?.headers.get('Authorization')).toBe('Bearer session-token');
+});
+
+test('an email address over the server limit gets its own text', async () => {
+  stubServer(() =>
+    json(400, { code: 'VALIDATION_FAILED', message: 'bad', fields: { email: 'maxLength' } }),
+  );
+  open('/register');
+
+  await fill('Email address', `${'a'.repeat(250)}@example.com`);
+  await fill('Password', PASSWORD);
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+
+  await waitFor(() =>
+    expect(screen.getByLabelText('Email address', { exact: false })).toHaveAccessibleDescription(
+      /at most 254 characters/,
+    ),
+  );
+});
+
+test("the limits the texts give are the server's, in both languages", () => {
+  // The client words the server's rules without owning them: if a limit changes in server/openapi.json, this fails
+  const openapi = JSON.parse(
+    readFileSync(join(import.meta.dirname, '../../server/openapi.json'), 'utf8'),
+  ) as {
+    paths: Record<
+      string,
+      {
+        post: {
+          requestBody: {
+            content: Record<
+              string,
+              {
+                schema: {
+                  properties: Record<string, { minLength?: number; maxLength?: number }>;
+                };
+              }
+            >;
+          };
+        };
+      }
+    >;
+  };
+  const { email, password } =
+    openapi.paths['/auth/register']!.post.requestBody.content['application/json']!.schema
+      .properties;
+  for (const texts of [en, fr]) {
+    expect(texts['register.passwordHint']).toContain(String(password!.minLength));
+    expect(texts['register.passwordHint']).toContain(String(password!.maxLength));
+    expect(texts['register.passwordTooShort']).toContain(String(password!.minLength));
+    expect(texts['register.passwordTooLong']).toContain(String(password!.maxLength));
+    expect(texts['account.emailTooLong']).toContain(String(email!.maxLength));
+  }
 });

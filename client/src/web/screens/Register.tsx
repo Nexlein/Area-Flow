@@ -1,39 +1,35 @@
 // Registration screen: email and password, then "check your inbox", worded the same whether or not the address was taken.
-import { A, Navigate } from '@solidjs/router';
+import { A } from '@solidjs/router';
 import { createSignal, Show } from 'solid-js';
 import { api, call } from '../../shared/api/client.ts';
 import { toFormErrors } from '../../shared/api/formErrors.ts';
 import { useI18n } from '../../shared/i18n/i18n.tsx';
-import { session } from '../../shared/session/session.ts';
 import { Alert } from '../../shared/ui/Alert.tsx';
 import { Button } from '../../shared/ui/Button.tsx';
 import { fieldText, Form } from '../../shared/ui/Form.tsx';
 import { Page } from '../../shared/ui/Page.tsx';
 import { TextField } from '../../shared/ui/TextField.tsx';
 import styles from './Account.module.css';
+import { createSubmit, EMAIL_RULES, EmailField, LoggedOutOnly, Outcome } from './accountParts.tsx';
 
 export function Register() {
   const { t } = useI18n();
-  const [failure, setFailure] = createSignal<unknown>();
+  const { failure, run } = createSubmit();
   // The address the link went to, once the server accepted the registration
   const [sentTo, setSentTo] = createSignal<string>();
 
-  async function register(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
-    const form = event.currentTarget;
-    const email = fieldText(form, 'email');
-    try {
+  const register = (event: SubmitEvent & { currentTarget: HTMLFormElement }) =>
+    run(async () => {
+      const form = event.currentTarget;
+      const email = fieldText(form, 'email');
       await call(
         api.POST('/auth/register', { body: { email, password: fieldText(form, 'password') } }),
       );
-      setFailure(undefined);
       setSentTo(email);
-    } catch (error) {
-      setFailure(error);
-    }
-  }
+    });
 
   return (
-    <Show when={!session.isLoggedIn()} fallback={<Navigate href="/" />}>
+    <LoggedOutOnly>
       <Page title={t('register.title')}>
         <Show
           when={sentTo()}
@@ -48,7 +44,7 @@ export function Register() {
                   codes: { MAIL_UNAVAILABLE: 'register.MAIL_UNAVAILABLE' },
                   // The rules are the server's: the screen only words what it reports
                   fields: {
-                    email: { format: 'account.emailInvalid' },
+                    email: EMAIL_RULES,
                     password: {
                       minLength: 'register.passwordTooShort',
                       maxLength: 'register.passwordTooLong',
@@ -57,13 +53,7 @@ export function Register() {
                   fieldFallback: 'account.fieldInvalid',
                 })}
               >
-                <TextField
-                  name="email"
-                  type="email"
-                  label={t('account.email')}
-                  autocomplete="email"
-                  required
-                />
+                <EmailField />
                 <TextField
                   name="password"
                   type="password"
@@ -78,15 +68,17 @@ export function Register() {
           }
         >
           {(email) => (
-            <Alert tone="success" title={t('register.sentTitle')}>
-              <p>{t('register.sent', { email: email() })}</p>
-            </Alert>
+            <Outcome>
+              <Alert tone="success" title={t('register.sentTitle')}>
+                <p>{t('register.sent', { email: email() })}</p>
+              </Alert>
+            </Outcome>
           )}
         </Show>
         <p class={styles.aside}>
           {t('register.haveAccount')} <A href="/login">{t('register.toLogin')}</A>
         </p>
       </Page>
-    </Show>
+    </LoggedOutOnly>
   );
 }

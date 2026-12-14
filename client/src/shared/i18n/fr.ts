@@ -26,6 +26,7 @@ export const fr: Messages = {
   'account.email': 'Adresse e-mail',
   'account.password': 'Mot de passe',
   'account.emailInvalid': 'Saisissez une adresse e-mail comme nom@exemple.fr',
+  'account.emailTooLong': 'Utilisez au plus 254 caractères pour votre adresse e-mail',
   'account.fieldInvalid': 'Vérifiez ce champ et réessayez',
 
   'register.title': 'Créer votre compte',
@@ -40,7 +41,7 @@ export const fr: Messages = {
     'Nous n’avons pas pu envoyer l’e-mail de confirmation. Réessayez dans quelques minutes.',
   'register.sentTitle': 'Consultez votre boîte de réception',
   'register.sent':
-    'Si {email} n’est pas encore confirmée, un lien de confirmation est en route. Ouvrez-le sous 24 heures pour terminer.',
+    'Si {email} n’est pas encore confirmée, un lien de confirmation est en route. Ouvrez-le bientôt pour terminer, avant qu’il expire.',
   'register.haveAccount': 'Vous avez déjà un compte ?',
   'register.toLogin': 'Se connecter',
 
@@ -52,7 +53,8 @@ export const fr: Messages = {
   'confirm.toLogin': 'Se connecter',
   'confirm.invalidTitle': 'Ce lien ne fonctionne plus',
   'confirm.invalid':
-    'Il est inconnu, déjà utilisé ou date de plus de 24 heures. Inscrivez-vous à nouveau avec la même adresse pour en recevoir un autre.',
+    'Il est inconnu, déjà utilisé ou expiré. Pas encore confirmée ? Inscrivez-vous à nouveau avec la même adresse pour recevoir un nouveau lien.',
+  'confirm.alreadyConfirmed': 'Déjà confirmée ?',
   'confirm.toRegister': 'S’inscrire à nouveau',
 
   'login.title': 'Connexion',

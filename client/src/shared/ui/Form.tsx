@@ -4,6 +4,7 @@ import {
   createSignal,
   createUniqueId,
   For,
+  onCleanup,
   Show,
   splitProps,
   useContext,
@@ -31,9 +32,11 @@ export type FormProps = Omit<JSX.FormHTMLAttributes<HTMLFormElement>, 'onSubmit'
 
 interface FormContextValue {
   busy: () => boolean;
-  /** The id of the field with this name: stable, so the summary can link to it before the field is rendered. */
+  /** The id of the field with this name: stable, so the form finds the field from the name an error gives. */
   fieldId: (name: string) => string;
   errorFor: (name: string) => string | undefined;
+  /** A field calls it once rendered: its error then shows on it, not in the summary. */
+  registerField: (name: string) => void;
 }
 
 const FormContext = createContext<FormContextValue>();
@@ -54,8 +57,12 @@ export function Form(props: FormProps) {
   const { t } = useI18n();
   const formId = createUniqueId();
   const errors = () => local.errors ?? [];
-  // A field's error shows on the field alone; only errors about the whole form get the box above it
-  const formErrors = () => errors().filter((error) => error.field === undefined);
+  const [fields, setFields] = createSignal<ReadonlySet<string>>(new Set());
+  // A field's error shows on its field alone. The summary above the form holds the rest: errors about the whole form,
+  // and errors whose field has no input here (a server rule on a value the form builds, such as a workflow's steps),
+  // which would otherwise be shown nowhere
+  const summaryErrors = () =>
+    errors().filter((error) => error.field === undefined || !fields().has(error.field));
   const [busy, setBusy] = createSignal(false);
   let form: HTMLFormElement | undefined;
   let summary: HTMLDivElement | undefined;
@@ -64,6 +71,16 @@ export function Form(props: FormProps) {
     busy,
     fieldId: (name) => `${formId}-${name}`,
     errorFor: (name) => errors().find((error) => error.field === name)?.message,
+    registerField: (name) => {
+      setFields((names) => new Set(names).add(name));
+      onCleanup(() =>
+        setFields((names) => {
+          const rest = new Set(names);
+          rest.delete(name);
+          return rest;
+        }),
+      );
+    },
   };
 
   async function submit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
@@ -74,7 +91,7 @@ export function Form(props: FormProps) {
       setBusy(false);
     }
     // Errors that answer a submit take focus, so screen readers read them and keyboard users start from them:
-    // the first invalid field, which reads its error with its label, else the box of form errors.
+    // the first invalid field, which reads its error with its label, else the summary.
     // Errors that change otherwise, such as their text after a language switch, leave focus where it is
     if (errors().length === 0) return;
     const invalid = form?.querySelector<HTMLElement>('[aria-invalid="true"]');
@@ -87,7 +104,8 @@ export function Form(props: FormProps) {
         ref={form}
         {...rest}
         class={[styles.form, rest.class].filter(Boolean).join(' ')}
-        // Our summary replaces the browser's validation bubbles, which differ per browser and vanish too soon
+        // Errors on the fields and in the summary replace the browser's validation bubbles, which differ per browser and
+        // vanish too soon
         noValidate
         aria-busy={busy() ? true : undefined}
         onSubmit={(event) => {
@@ -95,7 +113,7 @@ export function Form(props: FormProps) {
           if (!busy()) void submit(event);
         }}
       >
-        <Show when={formErrors().length > 0}>
+        <Show when={summaryErrors().length > 0}>
           <div
             ref={summary}
             class={styles.summary}
@@ -103,7 +121,7 @@ export function Form(props: FormProps) {
             aria-label={t('ui.form.errorSummary')}
             tabIndex={-1}
           >
-            <For each={formErrors()}>
+            <For each={summaryErrors()}>
               {(error) => <p class={styles.summaryText}>{error.message}</p>}
             </For>
           </div>

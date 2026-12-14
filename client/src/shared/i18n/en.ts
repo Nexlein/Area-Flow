@@ -27,6 +27,7 @@ export const en = {
   'account.email': 'Email address',
   'account.password': 'Password',
   'account.emailInvalid': 'Enter an email address like name@example.com',
+  'account.emailTooLong': 'Use at most 254 characters for your email address',
   'account.fieldInvalid': 'Check this field and try again',
 
   'register.title': 'Create your account',
@@ -39,7 +40,7 @@ export const en = {
     'We could not send the confirmation email. Try again in a few minutes.',
   'register.sentTitle': 'Check your inbox',
   'register.sent':
-    'If {email} is not confirmed yet, a confirmation link is on its way. Open it within 24 hours to finish.',
+    'If {email} is not confirmed yet, a confirmation link is on its way. Open it soon to finish, before it expires.',
   'register.haveAccount': 'Already have an account?',
   'register.toLogin': 'Log in',
 
@@ -51,7 +52,8 @@ export const en = {
   'confirm.toLogin': 'Log in',
   'confirm.invalidTitle': 'This link no longer works',
   'confirm.invalid':
-    'It is unknown, already used or older than 24 hours. Register again with the same address to get a new one.',
+    'It is unknown, already used or expired. Not confirmed yet? Register again with the same address to get a new link.',
+  'confirm.alreadyConfirmed': 'Already confirmed?',
   'confirm.toRegister': 'Register again',
 
   'login.title': 'Log in',
