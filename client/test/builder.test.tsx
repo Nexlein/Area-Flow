@@ -1,6 +1,6 @@
 // Tests of the workflow builder screen: a workflow built from the server's catalogue is saved as the document the server
 // expects, key paths come only from earlier nodes, and the server's save errors land on the node they are about.
-import { render, screen, waitFor, within } from '@solidjs/testing-library';
+import { fireEvent, render, screen, waitFor, within } from '@solidjs/testing-library';
 import { userEvent } from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 import { session } from '../src/shared/session/session.ts';
@@ -487,6 +487,36 @@ test('a name is limited to what the server accepts', async () => {
   server();
   open('/workflows/new');
   expect(await screen.findByRole('textbox', { name: /^Name/ })).toHaveAttribute('maxlength', '100');
+});
+
+test('a number field is never written while the user types in it', async () => {
+  server({ stored: SAVED_WITH_CONDITION });
+  open(`/workflows/${ID}`);
+  const first = await screen.findByRole('region', { name: 'Step 1: Send a message' });
+  const fields = [
+    within(first).getByRole('spinbutton', { name: 'Enter a value' }),
+    screen.getByRole('spinbutton', { name: 'With' }),
+  ];
+
+  // In a browser, `1.5` then Backspace leaves `1.` on screen while the field reports `1`. jsdom cannot show that text,
+  // so the test watches for what would erase it: any write of the value in answer to the typing.
+  const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!;
+  for (const field of fields) {
+    const writes: string[] = [];
+    native.set!.call(field, '1.5');
+    fireEvent.input(field);
+    native.set!.call(field, '1');
+    Object.defineProperty(field, 'value', {
+      configurable: true,
+      get: (): unknown => native.get!.call(field),
+      set: (value: string) => {
+        writes.push(value);
+        native.set!.call(field, value);
+      },
+    });
+    fireEvent.input(field);
+    expect(writes).toEqual([]);
+  }
 });
 
 test('the error state passes the page-level accessibility check', async () => {

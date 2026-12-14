@@ -1,6 +1,6 @@
 // One parameter of a node, as the control its declaration asks for: a list for fixed choices, a field for text and
 // numbers, a yes/no list; text and numbers can also take a value an earlier node publishes.
-import { createEffect, createSignal, Match, on, Show, Switch } from 'solid-js';
+import { createEffect, Match, Show, Switch } from 'solid-js';
 import { useI18n } from '../../shared/i18n/i18n.tsx';
 import { SelectField, type SelectOption } from '../../shared/ui/SelectField.tsx';
 import { TextField } from '../../shared/ui/TextField.tsx';
@@ -19,35 +19,34 @@ export interface ParamEditorProps {
   onChange: (value: Value | undefined) => void;
 }
 
+/** The number a number field holds; none when it is empty or half typed (`-`, `1e`). */
+function numberIn(input: HTMLInputElement): number | undefined {
+  const number = input.value === '' ? NaN : Number(input.value);
+  return Number.isFinite(number) ? number : undefined;
+}
+
 /**
- * What a number field shows, kept apart from the number it holds: `1.5`, Backspace gives `1.`, which is the number 1,
- * and writing that number back would rewrite the text under the cursor. The text follows the value only when the value
- * changes for another reason (a reset); an empty field holds no number.
+ * Ties a number field to the number it holds, without a `value` binding: `1.5`, Backspace leaves `1.` in the field,
+ * which is the number 1, and writing that 1 back would drop the point under the cursor. So the field is written only
+ * when the model holds another number than it does, i.e. the value changed for another reason than typing.
  */
-export function createNumberText(
+export function createNumberField(
   value: () => Value | undefined,
   change: (value: number | undefined) => void,
-): [text: () => string, onInput: (input: HTMLInputElement) => void] {
-  const shown = (v: Value | undefined): string => (typeof v === 'number' ? String(v) : '');
-  const [text, setText] = createSignal(shown(value()));
-  createEffect(
-    on(
-      value,
-      (v) => {
-        const typed = text() === '' ? undefined : Number(text());
-        if (v !== typed) setText(shown(v));
-      },
-      { defer: true },
-    ),
-  );
-  return [
-    text,
-    (input) => {
-      setText(input.value);
-      const number = input.valueAsNumber;
-      change(input.value !== '' && Number.isFinite(number) ? number : undefined);
+): { ref: (input: HTMLInputElement) => void; onInput: (input: HTMLInputElement) => void } {
+  let field: HTMLInputElement | undefined;
+  createEffect(() => {
+    const current = value();
+    const wanted = typeof current === 'number' ? current : undefined;
+    if (field && numberIn(field) !== wanted)
+      field.value = wanted === undefined ? '' : String(wanted);
+  });
+  return {
+    ref: (input) => {
+      field = input;
     },
-  ];
+    onInput: (input) => change(numberIn(input)),
+  };
 }
 
 /** The key of a node as one option: `node: key`, with a note when the node may not publish it. */
@@ -77,19 +76,19 @@ function NumberParam(props: {
   value: Value | undefined;
   onChange: (value: number | undefined) => void;
 }) {
-  const [text, onInput] = createNumberText(
+  const field = createNumberField(
     () => props.value,
     (number) => props.onChange(number),
   );
   return (
     <TextField
+      ref={field.ref}
       name={props.name}
       type="number"
       label={props.label}
       hint={props.hint}
       required={props.required}
-      value={text()}
-      onInput={(event) => onInput(event.currentTarget)}
+      onInput={(event) => field.onInput(event.currentTarget)}
     />
   );
 }

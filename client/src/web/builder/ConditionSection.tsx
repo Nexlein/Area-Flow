@@ -15,7 +15,7 @@ import {
   type Draft,
   type Value,
 } from './model.ts';
-import { createNumberText, keyOptions } from './ParamEditor.tsx';
+import { createNumberField, keyOptions } from './ParamEditor.tsx';
 import { NodeList } from './NodeList.tsx';
 
 export interface ConditionSectionProps {
@@ -28,17 +28,17 @@ export interface ConditionSectionProps {
 /** The value a condition compares a number with. Emptied, it holds the empty text, which the save refuses: never the old number. */
 function NumberRight(props: { value: Value; onChange: (value: Value) => void }) {
   const { t } = useI18n();
-  const [text, onInput] = createNumberText(
+  const field = createNumberField(
     () => props.value,
     (number) => props.onChange(number ?? ''),
   );
   return (
     <TextField
+      ref={field.ref}
       name="condition.right"
       label={t('builder.condition.right')}
       type="number"
-      value={text()}
-      onInput={(event) => onInput(event.currentTarget)}
+      onInput={(event) => field.onInput(event.currentTarget)}
     />
   );
 }

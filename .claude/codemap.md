@@ -127,7 +127,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `ConditionSection.tsx` (197): The condition of the workflow: what it compares, and the two lists of reactions it chooses between.
 - `NodeCard.tsx` (138): One node of the workflow as a card: its title and kind, its parameters, and the buttons that move or remove it.
 - `NodeList.tsx` (137): A list of reactions, in order: the steps of the workflow, or one branch of its condition, with the row that adds one.
-- `ParamEditor.tsx` (245): One parameter of a node, as the control its declaration asks for: a list for fixed choices, a field for text and numbers, a yes/no list;...
+- `ParamEditor.tsx` (244): One parameter of a node, as the control its declaration asks for: a list for fixed choices, a field for text and numbers, a yes/no list;...
 - `WorkflowBuilder.tsx` (247): The workflow builder: one form holding the name, the trigger, the reactions and the condition, saved as one document.
 - `model.ts` (352): The builder's model: a workflow being edited, and the pure functions that change it, with no UI in them.
 - `text.ts` (53): Words of the builder: a Service's texts in the current language, and the sentence for each code of a save error.
@@ -147,7 +147,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `api.test.ts` (83): Tests of the typed API client: it adds the token, turns every failure into one error type, and a refused token ends the session.
 - `app.test.tsx` (20): Tests of the two entry points' root components: each renders its own page, with a named main heading.
 - `builder-model.test.ts` (226): Tests of the builder's model: edits keep the document the server expects, ids are never reused, and a place reads only earlier keys.
-- `builder.test.tsx` (507): Tests of the workflow builder screen: a workflow built from the server's catalogue is saved as the document the server expects, key paths...
+- `builder.test.tsx` (537): Tests of the workflow builder screen: a workflow built from the server's catalogue is saved as the document the server expects, key paths...
 - `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
 - `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
 - `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
