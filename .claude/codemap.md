@@ -26,9 +26,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## .github
 
-- `dependabot.yml` (46): Version updates go to dev, the integration branch.
+- `dependabot.yml` (88): Version updates go to dev, the integration branch.
 - `pull_request_template.md` (23): Pull request description: the linked issue, what changed, how it was verified, and the review checklist.
-- `renovate.json5` (15): Renovate (Mend app) keeps the tool versions of mise.toml up to date, one pull request per new release.
+- `renovate.json5` (16): Renovate (Mend app) keeps the tool versions of mise.toml up to date, one pull request per new release.
 
 ## .github/ISSUE_TEMPLATE
 
@@ -179,12 +179,12 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `0000-template.md` (38): ADR 0000: Template
 - `0001-backend-fastify.md` (61): ADR 0001: Back-end framework: Fastify
-- `0002-frontend-solid-capacitor.md` (65): ADR 0002: Front-end: Solid and Capacitor
+- `0002-frontend-solid-capacitor.md` (66): ADR 0002: Front-end: Solid and Capacitor
 - `0003-persistence-postgresql.md` (59): ADR 0003: Persistence: PostgreSQL
 - `0004-access-layer-prisma.md` (56): ADR 0004: Database access layer: Prisma
 - `0005-workflow-engine-node-contract.md` (74): ADR 0005: Workflow engine: our own interpreter behind one Service contract
 - `0006-hooks-in-process-polling.md` (51): ADR 0006: Hooks: in-process polling, recorded before it runs
-- `0007-android-capacitor-9.md` (41): ADR 0007: Android wrapper: Capacitor 9
+- `0007-android-capacitor-9.md` (44): ADR 0007: Android wrapper: Capacitor 9
 - `README.md` (25): Architecture Decision Records
 
 ## docs/architecture
@@ -207,7 +207,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `features-overview.md` (88): Working overview of the 24 additional features, one line each by domain, to prepare the selection in features-selection.md.
 - `features-selection.md` (86): Additional features selection
 - `management.md` (31): Project management: method and tools
-- `scores.md` (83): Each member's own scores of the four technology matrices, filled alone before comparing, and the gaps the team discussed.
+- `scores.md` (89): Each member's own scores of the four technology matrices, filled alone before comparing, and the gaps the team discussed.
 - `task-breakdown.md` (216): Task breakdown
 - `tech-backend-languages.md` (48): Technology selection: back-end language (Go, Rust, C++)
 - `tech-backend.md` (122): Technology selection: back-end
