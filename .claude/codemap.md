@@ -331,8 +331,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## server/src/engine/workflow
 
 - `condition.ts` (37): Decides which branch of a workflow's condition runs.
-- `format.ts` (101): The stored shape of a workflow, as one TypeBox schema: the route schemas validate requests with it, the OpenAPI publishes it, and the Typ...
-- `index.ts` (15): The workflow layer: the stored document, and the plain functions that read it (key paths, the condition).
+- `format.ts` (107): The stored shape of a workflow, as one TypeBox schema: the route schemas validate requests with it, the OpenAPI publishes it, and the Typ...
+- `index.ts` (16): The workflow layer: the stored document, and the plain functions that read it (key paths, the condition).
 - `substitute.ts` (63): Replaces the key paths of a node's parameters with the values earlier nodes published: data in, data out, never code.
 - `validate.ts` (182): The save check: refuses a workflow the engine could not run, before it is stored, and names every faulty place at once.
 
@@ -379,7 +379,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
 - `validate.test.ts` (372): Tests of the save check: a workflow the engine can run passes, and each way of not being runnable names its place and code.
 - `workflow-store.test.ts` (128): Tests of what the workflow store promises its routes: ownership, newest first, and when the trigger's state resets.
-- `workflows.test.ts` (336): Tests of the workflow routes: the caller's workflows only, and a workflow that cannot run refused with every faulty place.
+- `workflows.test.ts` (360): Tests of the workflow routes: the caller's workflows only, and a workflow that cannot run refused with every faulty place.
 
 ## server/test/fixtures
 

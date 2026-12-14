@@ -167,6 +167,30 @@ test('a name needs a visible character and no NUL; a text parameter no NUL', asy
   assert.equal((await call(ADA, 'POST', '/workflows', { name: ' a ', document })).statusCode, 201);
 });
 
+test('half a surrogate pair is refused in a name and a text; a whole emoji is kept', async (t) => {
+  const { call } = await setup(t);
+  const withText = (text: string): Workflow => ({
+    ...document,
+    steps: [{ id: 'node_2', type: 'test.echo', params: { text } }],
+  });
+
+  // A high half alone, a low half alone, and the two the wrong way round
+  for (const broken of ['a\ud800b', 'a\udc00b', '\udc00\ud800']) {
+    const named = await call(ADA, 'POST', '/workflows', { name: broken, document });
+    assert.equal(named.statusCode, 400, JSON.stringify(broken));
+    const texted = await call(ADA, 'POST', '/workflows', {
+      name: 'x',
+      document: withText(broken),
+    });
+    assert.equal(texted.statusCode, 400, JSON.stringify(broken));
+  }
+  const emoji = await call(ADA, 'POST', '/workflows', {
+    name: '🚀',
+    document: withText('Sent 🚀'),
+  });
+  assert.equal(emoji.statusCode, 201);
+});
+
 test('a document over the limits is refused before the save check', async (t) => {
   const { call } = await setup(t);
   const step = (n: number) => ({ id: `node_${n}`, type: 'test.echo', params: { text: 'hi' } });
