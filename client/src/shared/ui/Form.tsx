@@ -1,4 +1,4 @@
-// Form of the clients: submits without reloading, is busy until the submit settles, then moves focus to the errors it is given.
+// Form of the clients: submits without reloading, is busy until the submit settles, then moves focus to the first error it is given.
 import {
   createContext,
   createSignal,
@@ -43,13 +43,21 @@ export function useFormContext(): FormContextValue | undefined {
   return useContext(FormContext);
 }
 
+/** The text of a field at submit, read in `onSubmit` from `event.currentTarget`; '' when the form has no such text field. */
+export function fieldText(form: HTMLFormElement, name: string): string {
+  const value = new FormData(form).get(name);
+  return typeof value === 'string' ? value : '';
+}
+
 export function Form(props: FormProps) {
   const [local, rest] = splitProps(props, ['onSubmit', 'errors', 'children']);
   const { t } = useI18n();
   const formId = createUniqueId();
-  const titleId = `${formId}-summary`;
   const errors = () => local.errors ?? [];
+  // A field's error shows on the field alone; only errors about the whole form get the box above it
+  const formErrors = () => errors().filter((error) => error.field === undefined);
   const [busy, setBusy] = createSignal(false);
+  let form: HTMLFormElement | undefined;
   let summary: HTMLDivElement | undefined;
 
   const context: FormContextValue = {
@@ -65,14 +73,18 @@ export function Form(props: FormProps) {
     } finally {
       setBusy(false);
     }
-    // Errors that answer a submit take focus, so screen readers read them and keyboard users start from them;
-    // errors that change otherwise, such as their text after a language switch, leave focus where it is
-    if (errors().length > 0) summary?.focus();
+    // Errors that answer a submit take focus, so screen readers read them and keyboard users start from them:
+    // the first invalid field, which reads its error with its label, else the box of form errors.
+    // Errors that change otherwise, such as their text after a language switch, leave focus where it is
+    if (errors().length === 0) return;
+    const invalid = form?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    (invalid ?? summary)?.focus();
   }
 
   return (
     <FormContext.Provider value={context}>
       <form
+        ref={form}
         {...rest}
         class={[styles.form, rest.class].filter(Boolean).join(' ')}
         // Our summary replaces the browser's validation bubbles, which differ per browser and vanish too soon
@@ -83,39 +95,17 @@ export function Form(props: FormProps) {
           if (!busy()) void submit(event);
         }}
       >
-        <Show when={errors().length > 0}>
+        <Show when={formErrors().length > 0}>
           <div
             ref={summary}
             class={styles.summary}
             role="group"
-            aria-labelledby={titleId}
+            aria-label={t('ui.form.errorSummary')}
             tabIndex={-1}
           >
-            <h2 id={titleId} class={styles.summaryTitle}>
-              {t('ui.form.errorSummary')}
-            </h2>
-            <ul class={styles.summaryList}>
-              <For each={errors()}>
-                {(error) => (
-                  <li>
-                    <Show when={error.field} fallback={error.message}>
-                      {(field) => (
-                        <a
-                          href={`#${context.fieldId(field())}`}
-                          onClick={(event) => {
-                            // Focus the field without touching the URL, which a router may own
-                            event.preventDefault();
-                            document.getElementById(context.fieldId(field()))?.focus();
-                          }}
-                        >
-                          {error.message}
-                        </a>
-                      )}
-                    </Show>
-                  </li>
-                )}
-              </For>
-            </ul>
+            <For each={formErrors()}>
+              {(error) => <p class={styles.summaryText}>{error.message}</p>}
+            </For>
           </div>
         </Show>
         {local.children}

@@ -1,0 +1,23 @@
+/* Styles of the account screens (register, confirm, login): one short column, a muted lead-in, the next step as a quiet line. */
+
+.intro {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+}
+
+/* Fields no wider than a line of reading: an email and a password need no more */
+.form {
+  max-width: 28rem;
+}
+
+/* "Already have an account? Log in": the way to the other screen, below the form */
+.aside {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.aside a {
+  font-weight: 600;
+}

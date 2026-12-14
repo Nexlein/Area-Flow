@@ -1,4 +1,4 @@
-// Tests of Form: submission without reload, an error summary that takes focus and leads to each field, and no double submission.
+// Tests of Form: submission without reload, focus moved to the first error (a field's, else the form's), and no double submission.
 import { screen, waitFor } from '@solidjs/testing-library';
 import { userEvent } from '@testing-library/user-event';
 import { createSignal } from 'solid-js';
@@ -41,15 +41,36 @@ test('submitting runs the action and does not reload the page', async () => {
   expect(submit.mock.calls[0]?.[0]).toHaveProperty('defaultPrevented', true);
 });
 
-test('errors returned by a submit are summarised, and the summary takes focus', async () => {
+test('a field error shows on its field alone, and the field takes focus', async () => {
+  renderProfileForm([nameMissing]);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Save profile' }));
+
+  expect(screen.getByRole('textbox', { name: 'Display name' })).toHaveFocus();
+  expect(
+    screen.queryByRole('group', { name: 'Fix the following to continue' }),
+  ).not.toBeInTheDocument();
+});
+
+test('an error about the whole form shows above it and takes focus', async () => {
+  renderProfileForm([serverDown]);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Save profile' }));
+
+  const box = screen.getByRole('group', { name: 'Fix the following to continue' });
+  expect(box).toHaveFocus();
+  expect(box).toHaveTextContent('The server did not answer. Try again in a minute.');
+});
+
+test('with both kinds, the field takes focus and the form error stays above', async () => {
   renderProfileForm([nameMissing, serverDown]);
 
   await userEvent.click(screen.getByRole('button', { name: 'Save profile' }));
 
-  const summary = screen.getByRole('group', { name: 'Fix the following to continue' });
-  expect(summary).toHaveFocus();
-  expect(summary).toHaveTextContent('Enter a display name');
-  expect(summary).toHaveTextContent('The server did not answer. Try again in a minute.');
+  expect(screen.getByRole('textbox', { name: 'Display name' })).toHaveFocus();
+  const box = screen.getByRole('group', { name: 'Fix the following to continue' });
+  expect(box).toHaveTextContent('The server did not answer. Try again in a minute.');
+  expect(box).not.toHaveTextContent('Enter a display name');
 });
 
 test('a field error also shows on its field, found by the field name', async () => {
@@ -62,15 +83,6 @@ test('a field error also shows on its field, found by the field name', async () 
     'Error: Enter a display name',
   );
   expect(screen.getByRole('textbox', { name: 'Email' })).toBeValid();
-});
-
-test('an error in the summary leads to its field', async () => {
-  renderProfileForm([nameMissing]);
-  await userEvent.click(screen.getByRole('button', { name: 'Save profile' }));
-
-  await userEvent.click(screen.getByRole('link', { name: 'Enter a display name' }));
-
-  expect(screen.getByRole('textbox', { name: 'Display name' })).toHaveFocus();
 });
 
 test('errors that change without a submit, such as after a language switch, leave focus alone', async () => {
@@ -90,11 +102,11 @@ test('errors that arrive with the server answer take focus then', async () => {
 
   server.resolve();
 
-  const summary = await screen.findByRole('group', { name: 'Fix the following to continue' });
-  await waitFor(() => expect(summary).toHaveFocus());
+  const name = screen.getByRole('textbox', { name: 'Display name' });
+  await waitFor(() => expect(name).toHaveFocus());
 });
 
-test('submitting again without a fix leads to the summary again', async () => {
+test('submitting again without a fix leads to the field again', async () => {
   renderProfileForm([nameMissing]);
   const save = screen.getByRole('button', { name: 'Save profile' });
   await userEvent.click(save);
@@ -102,7 +114,7 @@ test('submitting again without a fix leads to the summary again', async () => {
 
   await userEvent.click(save);
 
-  expect(screen.getByRole('group', { name: 'Fix the following to continue' })).toHaveFocus();
+  expect(screen.getByRole('textbox', { name: 'Display name' })).toHaveFocus();
 });
 
 test('while the server has not answered, the form ignores a new submission and its submit button is busy', async () => {
