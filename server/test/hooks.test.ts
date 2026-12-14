@@ -113,9 +113,10 @@ test('a workflow out of step with the registry is disabled, not polled', async (
 
 test('a run cut by the last stop is marked failed at startup, never run twice', async () => {
   const { engine, store } = setup();
-  const document = workflowOf('test');
-  store.putWorkflow('wf', document, false);
-  await store.recordEvents('wf', document, [event('e1')], '1');
+  store.putWorkflow('wf', workflowOf('test'));
+  const [workflow] = await store.enabledWorkflows();
+  await store.recordEvents(workflow!, [event('e1')], '1');
+  store.setEnabled('wf', false);
   await store.takeWaitingRun();
   await store.startStep(store.runs()[0]!.id, 'node_2');
 
