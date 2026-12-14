@@ -155,7 +155,7 @@ Two slices changing the schema at once: never edit a migration already on `dev`.
 
 #### Server: test against PostgreSQL
 
-A test that needs the database reads `TEST_DATABASE_URL` and skips itself when it is unset (`describe(name, { skip })`, as in [`server/test/engine-store.test.ts`](server/test/engine-store.test.ts)). CI runs a PostgreSQL service, migrates it and sets the variable. Each test creates its own user and deletes it afterwards (cascade), so no test sees another's rows. Locally:
+A test that needs the database reads `TEST_DATABASE_URL` and skips itself when it is unset (`describe(name, { skip })`, as in [`server/test/engine-store.test.ts`](server/test/engine-store.test.ts)). CI runs a PostgreSQL service, migrates it and sets the variable. Without it, `npm run check` (and so pre-push) never tests the store, and its summary does not count the suite as skipped: only CI does. The engine reads every workflow and run of the database, so `engine-store.test.ts` empties the tables before each test: keep the database tests in that one file, which runs its tests one at a time. Locally:
 
 ```bash
 docker run --rm -d --name area-test-db -p 5433:5432 -e POSTGRES_USER=area \
