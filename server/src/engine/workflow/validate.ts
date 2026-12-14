@@ -115,6 +115,8 @@ export function validateWorkflow(workflow: Workflow, registry: Registry): SaveCh
       // The executor fills in a default for a parameter left out
       if (value === undefined) {
         if (spec.required && spec.default === undefined) report(where, 'param_required');
+        // The node's own check sees what the executor will pass
+        else if (spec.default !== undefined) constants[name] = spec.default;
         continue;
       }
       const checked = checkValue(value, spec, scope, kind === 'reaction');
@@ -134,6 +136,8 @@ export function validateWorkflow(workflow: Workflow, registry: Registry): SaveCh
       const outputs = checkNode(where, node, 'reaction', scope);
       if (seenIds.has(node.id)) report(`${where}.id`, 'duplicate_node_id');
       else scope.set(node.id, outputs);
+      // `node_<n>` only: `condition` is the id the executor gives the condition in run records
+      if (!/^node_\d+$/.test(node.id)) report(`${where}.id`, 'invalid_node_id');
       seenIds.add(node.id);
     });
   }

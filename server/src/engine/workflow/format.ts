@@ -7,10 +7,22 @@ import { NAME } from '../contract/index.ts';
 /** NAME without its anchors, to build longer patterns. */
 const NAME_BODY = NAME.source.slice(1, -1);
 
-const Name = Type.String({ pattern: NAME.source });
+const Name = Type.String({ pattern: NAME.source, maxLength: 64 });
+
+/** Limits of one document, so a single save stays small: the run queue is shared by every user. */
+export const MAX_STEPS = 50;
+export const MAX_PARAMS = 50;
+export const MAX_TEXT = 2000;
+
+/** No NUL (`\u0000`): PostgreSQL's `jsonb` refuses it, which would answer 500 instead of 400. */
+const NO_NUL = '^[^\\u0000]*$';
 
 /** A parameter value: a constant, or text holding key paths (`"Mail from {{ trigger.from }}"`). */
-const ParamValue = Type.Union([Type.String(), Type.Number(), Type.Boolean()]);
+const ParamValue = Type.Union([
+  Type.String({ pattern: NO_NUL, maxLength: MAX_TEXT }),
+  Type.Number(),
+  Type.Boolean(),
+]);
 
 /** One placed node. */
 export const NodeInstance = Type.Object(
@@ -18,8 +30,10 @@ export const NodeInstance = Type.Object(
     /** `trigger` for the trigger; otherwise `node_<n>`, unique in the workflow and kept when the node moves. */
     id: Name,
     /** A registered node type id, `<service id>.<name>`. */
-    type: Type.String({ pattern: `^${NAME_BODY}\\.${NAME_BODY}$` }),
-    params: Type.Record(Type.String(), ParamValue),
+    type: Type.String({ pattern: `^${NAME_BODY}\\.${NAME_BODY}$`, maxLength: 129 }),
+    params: Type.Record(Type.String({ pattern: NO_NUL, maxLength: 64 }), ParamValue, {
+      maxProperties: MAX_PARAMS,
+    }),
   },
   { additionalProperties: false },
 );
@@ -39,8 +53,8 @@ export const Condition = Type.Object(
     // Type.Enum keeps the literal types; a Union of a mapped array would type the operator as never
     operator: Type.Enum(OPERATORS),
     right: ParamValue,
-    then: Type.Array(NodeInstance),
-    else: Type.Array(NodeInstance),
+    then: Type.Array(NodeInstance, { maxItems: MAX_STEPS }),
+    else: Type.Array(NodeInstance, { maxItems: MAX_STEPS }),
   },
   { additionalProperties: false },
 );
@@ -51,8 +65,8 @@ export const Workflow = Type.Object(
     /** Bumped when this shape changes, so stored workflows can be migrated. */
     version: Type.Literal(1),
     trigger: NodeInstance,
-    /** Reactions run in order; no maximum. */
-    steps: Type.Array(NodeInstance),
+    /** Reactions run in order, at most `MAX_STEPS`. */
+    steps: Type.Array(NodeInstance, { maxItems: MAX_STEPS }),
     condition: Type.Union([Condition, Type.Null()]),
   },
   { $id: 'Workflow', additionalProperties: false },

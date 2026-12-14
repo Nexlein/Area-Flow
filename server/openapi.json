@@ -63,18 +63,23 @@
             "properties": {
               "id": {
                 "type": "string",
-                "pattern": "^[a-z][a-z0-9_]*$"
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "maxLength": 64
               },
               "type": {
                 "type": "string",
-                "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+                "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+                "maxLength": 129
               },
               "params": {
                 "type": "object",
+                "maxProperties": 50,
                 "additionalProperties": {
                   "anyOf": [
                     {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[^\\u0000]*$",
+                      "maxLength": 2000
                     },
                     {
                       "type": "number"
@@ -100,18 +105,23 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "pattern": "^[a-z][a-z0-9_]*$"
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "maxLength": 64
                 },
                 "type": {
                   "type": "string",
-                  "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+                  "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+                  "maxLength": 129
                 },
                 "params": {
                   "type": "object",
+                  "maxProperties": 50,
                   "additionalProperties": {
                     "anyOf": [
                       {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[^\\u0000]*$",
+                        "maxLength": 2000
                       },
                       {
                         "type": "number"
@@ -124,7 +134,8 @@
                 }
               },
               "additionalProperties": false
-            }
+            },
+            "maxItems": 50
           },
           "condition": {
             "anyOf": [
@@ -147,11 +158,13 @@
                     "properties": {
                       "node": {
                         "type": "string",
-                        "pattern": "^[a-z][a-z0-9_]*$"
+                        "pattern": "^[a-z][a-z0-9_]*$",
+                        "maxLength": 64
                       },
                       "key": {
                         "type": "string",
-                        "pattern": "^[a-z][a-z0-9_]*$"
+                        "pattern": "^[a-z][a-z0-9_]*$",
+                        "maxLength": 64
                       }
                     },
                     "additionalProperties": false
@@ -168,7 +181,9 @@
                   "right": {
                     "anyOf": [
                       {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[^\\u0000]*$",
+                        "maxLength": 2000
                       },
                       {
                         "type": "number"
@@ -190,18 +205,23 @@
                       "properties": {
                         "id": {
                           "type": "string",
-                          "pattern": "^[a-z][a-z0-9_]*$"
+                          "pattern": "^[a-z][a-z0-9_]*$",
+                          "maxLength": 64
                         },
                         "type": {
                           "type": "string",
-                          "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+                          "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+                          "maxLength": 129
                         },
                         "params": {
                           "type": "object",
+                          "maxProperties": 50,
                           "additionalProperties": {
                             "anyOf": [
                               {
-                                "type": "string"
+                                "type": "string",
+                                "pattern": "^[^\\u0000]*$",
+                                "maxLength": 2000
                               },
                               {
                                 "type": "number"
@@ -214,7 +234,8 @@
                         }
                       },
                       "additionalProperties": false
-                    }
+                    },
+                    "maxItems": 50
                   },
                   "else": {
                     "type": "array",
@@ -228,18 +249,23 @@
                       "properties": {
                         "id": {
                           "type": "string",
-                          "pattern": "^[a-z][a-z0-9_]*$"
+                          "pattern": "^[a-z][a-z0-9_]*$",
+                          "maxLength": 64
                         },
                         "type": {
                           "type": "string",
-                          "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+                          "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+                          "maxLength": 129
                         },
                         "params": {
                           "type": "object",
+                          "maxProperties": 50,
                           "additionalProperties": {
                             "anyOf": [
                               {
-                                "type": "string"
+                                "type": "string",
+                                "pattern": "^[^\\u0000]*$",
+                                "maxLength": 2000
                               },
                               {
                                 "type": "number"
@@ -252,7 +278,8 @@
                         }
                       },
                       "additionalProperties": false
-                    }
+                    },
+                    "maxItems": 50
                   }
                 },
                 "additionalProperties": false
@@ -1518,7 +1545,7 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 1,
+                    "pattern": "^[^\\u0000]*[^\\s\\u0000][^\\u0000]*$",
                     "maxLength": 100
                   },
                   "document": {
@@ -1557,7 +1584,7 @@
                     },
                     "name": {
                       "type": "string",
-                      "minLength": 1,
+                      "pattern": "^[^\\u0000]*[^\\s\\u0000][^\\u0000]*$",
                       "maxLength": 100
                     },
                     "enabled": {
@@ -1656,7 +1683,7 @@
                       },
                       "name": {
                         "type": "string",
-                        "minLength": 1,
+                        "pattern": "^[^\\u0000]*[^\\s\\u0000][^\\u0000]*$",
                         "maxLength": 100
                       },
                       "enabled": {
@@ -1747,7 +1774,7 @@
                     },
                     "name": {
                       "type": "string",
-                      "minLength": 1,
+                      "pattern": "^[^\\u0000]*[^\\s\\u0000][^\\u0000]*$",
                       "maxLength": 100
                     },
                     "enabled": {
@@ -1831,7 +1858,7 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 1,
+                    "pattern": "^[^\\u0000]*[^\\s\\u0000][^\\u0000]*$",
                     "maxLength": 100
                   },
                   "document": {
@@ -1881,7 +1908,7 @@
                     },
                     "name": {
                       "type": "string",
-                      "minLength": 1,
+                      "pattern": "^[^\\u0000]*[^\\s\\u0000][^\\u0000]*$",
                       "maxLength": 100
                     },
                     "enabled": {
@@ -2069,7 +2096,7 @@
                     },
                     "name": {
                       "type": "string",
-                      "minLength": 1,
+                      "pattern": "^[^\\u0000]*[^\\s\\u0000][^\\u0000]*$",
                       "maxLength": 100
                     },
                     "enabled": {
@@ -2189,7 +2216,7 @@
                     },
                     "name": {
                       "type": "string",
-                      "minLength": 1,
+                      "pattern": "^[^\\u0000]*[^\\s\\u0000][^\\u0000]*$",
                       "maxLength": 100
                     },
                     "enabled": {

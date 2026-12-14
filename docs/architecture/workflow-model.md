@@ -27,14 +27,14 @@ A tree, not a graph: a trigger, a chain of reactions, then at most one condition
 }
 ```
 
-| Subject bound                      | Held by                                                  |
-| ---------------------------------- | -------------------------------------------------------- |
-| 1. The normal chain is linear      | `steps` is a list                                        |
-| 2. A condition has two successors  | `then` and `else`                                        |
-| 3. At most one condition, unnested | `condition` is one field; a branch holds reactions only  |
-| 4. Branches end, never merge       | nothing comes after `condition`                          |
-| 5. No condition, one reaction      | `condition: null`, `steps` of one                        |
-| 6. At least four, no maximum       | `steps`, `then`, `else` are lists without a length limit |
+| Subject bound                      | Held by                                                                            |
+| ---------------------------------- | ---------------------------------------------------------------------------------- |
+| 1. The normal chain is linear      | `steps` is a list                                                                  |
+| 2. A condition has two successors  | `then` and `else`                                                                  |
+| 3. At most one condition, unnested | `condition` is one field; a branch holds reactions only                            |
+| 4. Branches end, never merge       | nothing comes after `condition`                                                    |
+| 5. No condition, one reaction      | `condition: null`, `steps` of one                                                  |
+| 6. At least four, no maximum       | `steps`, `then`, `else` are lists, capped at 50 each so a save stays small (below) |
 
 The builder's form is chosen in W2 (#118). Whatever it is (blocks, a step list, a form wizard), it edits this tree: the trigger first, `steps` in order, the condition wrapping `then` and `else`, a key path inserted in a parameter.
 
@@ -109,15 +109,15 @@ What the engine guarantees a node, and what a node must do:
 
 Routes: [`server/src/api/workflows.ts`](../../server/src/api/workflows.ts). Save check: [`server/src/engine/workflow/validate.ts`](../../server/src/engine/workflow/validate.ts), a pure function of the document and the registry. Store: [`server/src/workflows/store.ts`](../../server/src/workflows/store.ts). Every route needs a session and reaches only the caller's workflows.
 
-| Route                          | Does                                                                              | Answers            |
-| ------------------------------ | --------------------------------------------------------------------------------- | ------------------ |
-| `POST /workflows`              | Saves a new workflow, disabled                                                    | 201; 400; 422      |
-| `GET /workflows`               | Lists the caller's workflows, newest first                                        | 200                |
-| `GET /workflows/{id}`          | Reads one                                                                         | 200; 404           |
-| `PUT /workflows/{id}`          | Replaces the name and the document                                                | 200; 400; 404; 422 |
-| `DELETE /workflows/{id}`       | Deletes it, its runs and its trigger state                                        | 204; 404           |
-| `POST /workflows/{id}/enable`  | Switches on, after the save check runs again                                      | 200; 404; 422      |
-| `POST /workflows/{id}/disable` | Switches off, with no check: a workflow that cannot run may still be switched off | 200; 404           |
+| Route                          | Does                                                                              | Answers                 |
+| ------------------------------ | --------------------------------------------------------------------------------- | ----------------------- |
+| `POST /workflows`              | Saves a new workflow, disabled                                                    | 201; 400; 401; 422      |
+| `GET /workflows`               | Lists the caller's workflows, newest first                                        | 200; 401                |
+| `GET /workflows/{id}`          | Reads one                                                                         | 200; 400; 401; 404      |
+| `PUT /workflows/{id}`          | Replaces the name and the document                                                | 200; 400; 401; 404; 422 |
+| `DELETE /workflows/{id}`       | Deletes it, its runs and its trigger state                                        | 204; 400; 401; 404      |
+| `POST /workflows/{id}/enable`  | Switches on, after the save check runs again                                      | 200; 400; 401; 404; 422 |
+| `POST /workflows/{id}/disable` | Switches off, with no check: a workflow that cannot run may still be switched off | 200; 400; 401; 404      |
 
 ```mermaid
 flowchart LR
@@ -130,7 +130,15 @@ flowchart LR
   T -->|ok| OK[200 / 201]
 ```
 
-Another user's workflow is a 404, the same answer as a missing one, so an id reveals nothing. An id that is not a UUID is a 400.
+Another user's workflow is a 404, the same answer as a missing one, so an id reveals nothing. An id that is not a UUID is a 400. Without a session, every route is a 401.
+
+| Shape rule of the request validator                                                                                                 | Why                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Unknown fields are refused (`removeAdditional: false`), for every route of the app, not only these                                  | Fastify's default deletes a forbidden field and goes on: a second `condition` would be saved without it  |
+| Types are never converted (`coerceTypes: false`)                                                                                    | The default turns `5` into `"5"` in a `string \| number \| boolean` value, and the save check refuses it |
+| At most 50 reactions in `steps`, in `then` and in `else`; 50 parameters a node; 2000 characters a text; 64 a name or parameter name | One save stays small: one run queue serves every user                                                    |
+| A workflow name has a visible character; no text of the document or name holds a NUL (`\u0000`)                                     | PostgreSQL refuses a NUL, which would answer 500 instead of 400                                          |
+| A reaction is called `node_<n>`                                                                                                     | `trigger` and `condition` are the ids the executor uses in run records                                   |
 
 Codes in `fields` (a place is a path in the document: `trigger.type`, `steps.0.params.text`, `condition.then.1.id`, `condition.left`). The client translates them; a node's own `validate` adds its own codes at `<node>.params.<param>`.
 

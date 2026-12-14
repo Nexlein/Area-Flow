@@ -34,8 +34,12 @@ export async function buildApp({
   ...options
 }: AppOptions): Promise<FastifyInstance> {
   // Fastify's validator deletes a field the schema forbids and goes on: a workflow with a second condition would be saved
-  // without it. Refused instead, as `additionalProperties: false` says
-  const app = Fastify({ ajv: { customOptions: { removeAdditional: false } }, ...options });
+  // without it. Refused instead, as `additionalProperties: false` says. It also converts types by default (`5` into
+  // `"5"` for a `string | number | boolean` union): a stored number must stay a number
+  const app = Fastify({
+    ajv: { customOptions: { removeAdditional: false, coerceTypes: false } },
+    ...options,
+  });
 
   // Hooks first: they shape every route registered after them
   installErrorHandling(app);

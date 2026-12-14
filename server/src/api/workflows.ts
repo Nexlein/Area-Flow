@@ -19,7 +19,8 @@ export interface WorkflowDeps {
 /** Registered once on the app; the route schemas refer to it, so the OpenAPI has one `Workflow`. */
 export const WorkflowRef = Type.Unsafe<Workflow>({ $ref: 'Workflow#' });
 
-const Name = Type.String({ minLength: 1, maxLength: 100 });
+// At least one visible character, and no NUL (`\u0000`): PostgreSQL refuses it in text
+const Name = Type.String({ pattern: '^[^\\u0000]*[^\\s\\u0000][^\\u0000]*$', maxLength: 100 });
 const WorkflowBody = Type.Object(
   { name: Name, document: WorkflowRef },
   { additionalProperties: false },
