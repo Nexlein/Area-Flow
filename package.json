@@ -21,8 +21,8 @@
     "check": "npm run -s format:check && npm run -s typecheck && npm run -s test && npm run -s check --workspaces"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "lint-staged": "^17.6.3",
+    "@types/node": "^26.6.12",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.2",
     "typescript": "^6.0.3"
   }
