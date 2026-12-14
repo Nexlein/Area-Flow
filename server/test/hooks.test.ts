@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
 import { mock, test } from 'node:test';
 import type { Workflow } from '../src/engine/workflow/index.ts';
-import { createEngine, createMemoryStore, type EngineLog } from '../src/engine/hooks/index.ts';
+import { createEngine, type EngineLog } from '../src/engine/hooks/index.ts';
+import { createMemoryStore } from './fixtures/memory-store.ts';
 import {
   createRegistry,
   defineAction,
@@ -113,9 +114,10 @@ test('a workflow out of step with the registry is disabled, not polled', async (
 
 test('a run cut by the last stop is marked failed at startup, never run twice', async () => {
   const { engine, store } = setup();
-  const document = workflowOf('test');
-  store.putWorkflow('wf', document, false);
-  await store.recordEvents('wf', document, [event('e1')], '1');
+  store.putWorkflow('wf', workflowOf('test'));
+  const [workflow] = await store.enabledWorkflows();
+  await store.recordEvents(workflow!, [event('e1')], '1');
+  store.setEnabled('wf', false);
   await store.takeWaitingRun();
   await store.startStep(store.runs()[0]!.id, 'node_2');
 
@@ -219,4 +221,36 @@ test('an OAuth2 trigger is polled with its owner’s token; not connected, it wa
   connected = true;
   await engine.tick();
   assert.deepEqual(sent, ['Bearer wf-acme-token']);
+});
+
+test('a run the store refuses to save fails as interrupted, and the next run still runs', async () => {
+  const fixture = createTestService();
+  const store = createMemoryStore();
+  let refusals = 1;
+  const refusing = {
+    ...store,
+    finishStep: (...args: Parameters<typeof store.finishStep>) =>
+      refusals-- > 0 ? Promise.reject(new Error('22021')) : store.finishStep(...args),
+  };
+  const warnings: string[] = [];
+  const log: EngineLog = { info: () => {}, warn: (_details, message) => warnings.push(message) };
+  const engine = createEngine({
+    registry: createRegistry([fixture.service]),
+    store: refusing,
+    log,
+  });
+  store.putWorkflow('wf', workflowOf('test'));
+  await engine.tick();
+
+  fixture.queue(event('e1'), event('e2'));
+  await engine.tick();
+
+  assert.deepEqual(
+    store.runs().map((r) => [r.status, r.failure?.code ?? null, r.failure?.node ?? null]),
+    [
+      ['failed', 'interrupted', 'node_2'],
+      ['succeeded', null, null],
+    ],
+  );
+  assert.deepEqual(warnings, ['run not saved: failed as interrupted']);
 });

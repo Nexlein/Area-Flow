@@ -15,18 +15,18 @@ erDiagram
   RUN ||--|{ RUN_STEP : "one per node run"
 ```
 
-| Table               | Key                        | Holds                                                                               | Slice      |
-| ------------------- | -------------------------- | ----------------------------------------------------------------------------------- | ---------- |
-| `User`              | id; `email` unique         | Password hash, confirmation date                                                    | #110       |
-| `EmailConfirmation` | SHA-256 of the token       | Owner, expiry                                                                       | #110       |
-| `Session`           | SHA-256 of the token       | Owner, expiry; read by the session guard ([auth](auth.md))                          | #110       |
-| `Subscription`      | id; (user, Service) unique | Encrypted access and refresh tokens, scopes, expiry                                 | #112       |
-| `OAuthState`        | SHA-256 of the `state`     | Owner, Service, PKCE verifier, expiry; used once ([auth](auth.md#service-accounts)) | #112       |
-| `Workflow`          | id                         | Name, the whole workflow as one `jsonb` document, enabled                           | #113       |
-| `TriggerState`      | workflow                   | The trigger's cursor (`jsonb`)                                                      | #114       |
-| `SeenOccurrence`    | (workflow, occurrence key) | When it was seen                                                                    | #114       |
-| `Run`               | id                         | A copy of the workflow document it ran, status, error, timing                       | #108, #119 |
-| `RunStep`           | (run, node id)             | Status, outputs (`jsonb`), error, timing                                            | #119       |
+| Table               | Key                        | Holds                                                                                                                                | Slice            |
+| ------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
+| `User`              | id; `email` unique         | Password hash, confirmation date                                                                                                     | #110             |
+| `EmailConfirmation` | SHA-256 of the token       | Owner, expiry                                                                                                                        | #110             |
+| `Session`           | SHA-256 of the token       | Owner, expiry; read by the session guard ([auth](auth.md))                                                                           | #110             |
+| `Subscription`      | id; (user, Service) unique | Encrypted access and refresh tokens, scopes, expiry                                                                                  | #112             |
+| `OAuthState`        | SHA-256 of the `state`     | Owner, Service, PKCE verifier, expiry; used once ([auth](auth.md#service-accounts))                                                  | #112             |
+| `Workflow`          | id                         | Name, the whole workflow as one `jsonb` document, enabled                                                                            | #113             |
+| `TriggerState`      | workflow                   | The trigger's cursor (`jsonb`)                                                                                                       | #114             |
+| `SeenOccurrence`    | (workflow, occurrence key) | When it was seen                                                                                                                     | #114             |
+| `Run`               | id                         | A copy of the workflow document it ran, status (waiting, running, succeeded, failed), failure (`jsonb`: code, node, message), timing | #108, #114, #119 |
+| `RunStep`           | (run, node id)             | Status, outputs (`jsonb`), error, log lines, timing                                                                                  | #114, #119       |
 
 ## Decisions
 
