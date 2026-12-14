@@ -282,7 +282,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `app.ts` (39): Builds the Fastify application without listening, so tests can use inject().
 - `config.ts` (48): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
-- `server.ts` (71): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
+- `logger.ts` (41): The server's logger: every line is scrubbed of tokens, passwords and keys before it is written (SYS-SECRETS).
+- `server.ts` (72): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
 
 ## server/src/accounts
 
@@ -346,6 +347,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `fake-accounts.ts` (108): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `hooks.test.ts` (152): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
+- `logger.test.ts` (83): Tests that no token, password or key reaches the logs: each scrub rule, then a full run grepped as an evaluator would.
 - `openapi.test.ts` (65): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `passwords.test.ts` (39): Tests of password hashing: Argon2id with OWASP parameters, a salt per hash, and a refused malformed hash.
 - `registry.test.ts` (167): Tests of the registry: which Service declarations start the server and which stop it.

@@ -6,6 +6,7 @@ import { ConfigError, loadConfig, type Config } from './config.ts';
 import { createDb } from './db.ts';
 import { createEngine, createMemoryStore } from './engine/hooks/index.ts';
 import { createRegistry } from './engine/contract/index.ts';
+import { loggerOptions } from './logger.ts';
 import { services } from './services/index.ts';
 
 let config: Config;
@@ -25,7 +26,7 @@ const registry = createRegistry(services);
 const db = createDb(config.databaseUrl);
 const app = await buildApp({
   registry,
-  logger: true,
+  logger: loggerOptions(),
   accounts: {
     store: prismaAccountStore(db),
     sendMail: smtpMailer(config.smtpUrl),
