@@ -2,7 +2,7 @@
 # The Prisma CLI lives in the build and migrate stages only, never in the server image (ADR 0004).
 
 # Every dependency, dev included, to run prisma generate and migrate
-FROM node:26.13-alpine AS build
+FROM node:26.15-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY server/package.json server/
@@ -19,7 +19,7 @@ USER node
 CMD ["npx", "prisma", "migrate", "deploy"]
 
 # The server: production dependencies and the generated client, no CLI. Last, so the default target.
-FROM node:26.13-alpine AS server
+FROM node:26.15-alpine AS server
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package.json package-lock.json ./

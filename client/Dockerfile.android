@@ -5,7 +5,7 @@
 # Only its JDK is used, copied below: pinned by tag, so no unversioned download as in the spike's image.
 FROM eclipse-temurin:21.0.13.1_2-jdk-noble AS jdk
 
-FROM node:26.13-trixie AS build
+FROM node:26.15-trixie AS build
 ENV JAVA_HOME=/opt/java/openjdk \
     ANDROID_HOME=/opt/android-sdk
 ENV PATH=$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
