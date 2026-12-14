@@ -1,4 +1,5 @@
 # Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
+# Settings come from .env, copied from .env.example: no secret is written here or baked into an image (SYS-SECRETS).
 name: area-flow
 
 services:
@@ -9,10 +10,9 @@ services:
       target: server
     environment:
       PORT: '8080'
-      DATABASE_URL: postgres://area:${POSTGRES_PASSWORD:-local-only}@db:5432/area
+      DATABASE_URL: postgres://area:${POSTGRES_PASSWORD:?copy .env.example to .env}@db:5432/area
       SMTP_URL: smtp://mailpit:1025
-      # Vite's dev server until the web client has its Compose service
-      WEB_URL: ${WEB_URL:-http://localhost:5173}
+      WEB_URL: ${WEB_URL:?copy .env.example to .env}
     ports:
       - '8080:8080'
     depends_on:
@@ -33,7 +33,7 @@ services:
       dockerfile: server/Dockerfile
       target: migrate
     environment:
-      DATABASE_URL: postgres://area:${POSTGRES_PASSWORD:-local-only}@db:5432/area
+      DATABASE_URL: postgres://area:${POSTGRES_PASSWORD:?copy .env.example to .env}@db:5432/area
     depends_on:
       db:
         condition: service_healthy
@@ -42,7 +42,7 @@ services:
     image: postgres:18.7-alpine
     environment:
       POSTGRES_USER: area
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env}
       POSTGRES_DB: area
     # No published port (ADR 0003)
     volumes:
