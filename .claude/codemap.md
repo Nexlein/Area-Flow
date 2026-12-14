@@ -36,7 +36,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## .github/workflows
 
-- `ci.yml` (127): Repo-wide checks on every contribution: secret scan over the full history, formatting, tooling tests, fresh code map.
+- `ci.yml` (145): Repo-wide checks on every contribution: secret scan over the full history, formatting, tooling tests, fresh code map.
 - `mirror.yml` (73): Pushes main to the Epitech repository once CI passed on it: Epitech grades that repository.
 - `project-board.yml` (61): Moves the cards of the GitHub Project board (Status, Priority) on issue, pull request and dev/main push events.
 
@@ -370,6 +370,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `context.test.ts` (122): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
 - `contract.test.ts` (67): Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
 - `credentials.test.ts` (215): Tests of the tokens the engine gets: opened from their seal, refreshed before they expire, once per account, and refused when tampered wi...
+- `engine-store.test.ts` (297): Tests that each engine store keeps the hooks' promises: one run per occurrence, across a restart, and none for a workflow disabled or edi...
 - `errors.test.ts` (107): Tests that every failure answers in the one error shape.
 - `executor.test.ts` (255): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 - `fake-accounts.ts` (108): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
@@ -383,6 +384,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `sealing.test.ts` (57): Tests of token sealing: what a database dump shows is ciphertext, and any changed byte is refused.
 - `subscriptions.test.ts` (314): Tests of the Service account routes: connect with OAuth2 (state, PKCE, callback), list and disconnect, on their success and failure paths...
 - `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
+- `timer.test.ts` (63): Tests of the Timer Service: ticks on the clock, one key per tick, one event after a long stop.
 
 ## server/test/fixtures
 
