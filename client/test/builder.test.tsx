@@ -33,8 +33,8 @@ const view = (name: string, document: Workflow) => ({
 });
 
 interface Scripted {
-  /** What the next save answers; by default it succeeds. */
-  save?: () => Response;
+  /** What the next save answers; by default it succeeds. A promise holds the answer back. */
+  save?: () => Response | Promise<Response>;
   /** The workflow GET /workflows/:id answers with. */
   stored?: Workflow;
 }
@@ -238,7 +238,7 @@ test("the server's errors land on the node they are about, listed in a summary t
 });
 
 test('a lost network is worded as on every screen, and the work is kept', async () => {
-  server({ save: () => Promise.reject(new TypeError('Failed to fetch')) as never });
+  server({ save: () => Promise.reject(new TypeError('Failed to fetch')) });
   open(`/workflows/${ID}`);
   await screen.findByRole('region', { name: 'Step 1: Send a message' });
 
@@ -517,6 +517,30 @@ test('a number field is never written while the user types in it', async () => {
     fireEvent.input(field);
     expect(writes).toEqual([]);
   }
+});
+
+test('the fields take no input while a save is in flight', async () => {
+  let answer: (response: Response) => void = () => {};
+  const { sent } = server({
+    save: () =>
+      new Promise<Response>((resolve) => {
+        answer = resolve;
+      }),
+  });
+  open(`/workflows/${ID}`);
+  const name = await screen.findByRole('textbox', { name: /^Name/ });
+
+  // Enter in a field submits, so the focus is inside what becomes inert
+  await userEvent.type(name, '{Enter}');
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect(name.closest('[inert]')).not.toBeNull();
+  const save = screen.getByRole('button', { name: 'Save workflow' });
+  expect(save.closest('[inert]')).toBeNull();
+
+  answer(json(200, view('Saved', SAVED)));
+  expect(await screen.findByText('Workflow saved.')).toBeInTheDocument();
+  expect(name.closest('[inert]')).toBeNull();
+  expect(name).toHaveFocus();
 });
 
 test('the error state passes the page-level accessibility check', async () => {

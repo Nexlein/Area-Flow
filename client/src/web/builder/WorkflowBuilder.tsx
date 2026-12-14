@@ -1,7 +1,7 @@
 // The workflow builder: one form holding the name, the trigger, the reactions and the condition, saved as one document.
 // The server's save check has the last word; its errors come back by place of the document and are shown on that node.
 import { useLocation, useNavigate } from '@solidjs/router';
-import { createMemo, createSignal, onMount, Show, untrack } from 'solid-js';
+import { createEffect, createMemo, createSignal, onMount, Show, untrack } from 'solid-js';
 import { createStore, reconcile, unwrap } from 'solid-js/store';
 import { api, call } from '../../shared/api/client.ts';
 import { toRequestError } from '../../shared/api/errors.ts';
@@ -68,6 +68,11 @@ export function WorkflowBuilder(props: WorkflowBuilderProps) {
   // The failure itself, worded when shown, so it too follows a language switch
   const [failure, setFailure] = createSignal<unknown>();
   const [saved, setSaved] = createSignal(false);
+  // While the request runs, the fields take no input: an edit would be shown as saved without being it, or be lost
+  const [sending, setSending] = createSignal(false);
+  let fields: HTMLDivElement | undefined;
+  // The attribute, not Solid's `inert={...}`: that sets a property, which jsdom ignores, so no test could see it
+  createEffect(() => fields?.toggleAttribute('inert', sending()));
 
   // A store, not a signal: with fine-grained updates an input keeps its focus while its node changes under it
   // Read once: the builder is mounted again for another workflow, never given a new one
@@ -130,6 +135,9 @@ export function WorkflowBuilder(props: WorkflowBuilderProps) {
     setCodes({});
 
     const body = { name: draft.name.trim(), document };
+    // Enter in a field submits too, and `inert` takes its focus away: it is given back once the answer is there
+    const focused = globalThis.document.activeElement;
+    setSending(true);
     try {
       if (props.saved) {
         await call(api.PUT('/workflows/{id}', { params: { path: { id: props.saved.id } }, body }));
@@ -144,6 +152,9 @@ export function WorkflowBuilder(props: WorkflowBuilderProps) {
       // The save check names every faulty place: show each on its node. Anything else is worded as on every screen
       if (refused.code === 'WORKFLOW_INVALID') setCodes({ ...refused.fields });
       else setFailure(refused);
+    } finally {
+      setSending(false);
+      if (focused instanceof HTMLElement && fields?.contains(focused)) focused.focus();
     }
   }
 
@@ -162,82 +173,84 @@ export function WorkflowBuilder(props: WorkflowBuilderProps) {
         </Show>
       </div>
 
-      <TextField
-        name="name"
-        label={t('builder.name')}
-        hint={t('builder.nameHint')}
-        required
-        maxLength={100}
-        value={draft.name}
-        onInput={(event) => {
-          const name = event.currentTarget.value;
-          edit((current) => setName(current, name));
-        }}
-      />
+      <div ref={fields} class={styles.fields}>
+        <TextField
+          name="name"
+          label={t('builder.name')}
+          hint={t('builder.nameHint')}
+          required
+          maxLength={100}
+          value={draft.name}
+          onInput={(event) => {
+            const name = event.currentTarget.value;
+            edit((current) => setName(current, name));
+          }}
+        />
 
-      <section class={styles.section} aria-labelledby="builder-trigger">
-        <h2 id="builder-trigger" class={styles.sectionTitle}>
-          {t('builder.trigger.title')}
-        </h2>
-        <Show
-          when={actionsOf(props.about).length > 0}
-          fallback={<p class={styles.empty}>{t('builder.trigger.none')}</p>}
-        >
-          <SelectField
-            name="trigger.type"
-            label={t('builder.trigger.label')}
-            required
-            options={[
-              ...(trigger() ? [] : [{ value: '', label: t('builder.trigger.choose') }]),
-              ...actionsOf(props.about).map(({ service, node }) => ({
-                value: node.id,
-                label: `${service.name}: ${localized(node.label, locale())}`,
-              })),
-            ]}
-            value={trigger()?.type ?? ''}
-            onChange={(event) => {
-              const typeId = event.currentTarget.value;
-              edit((current, about) => setTrigger(current, about, typeId), true);
-            }}
-          />
-        </Show>
-        <Show when={trigger()}>
-          {(node) => (
-            <NodeCard
-              title={t('builder.trigger.title')}
-              node={node()}
-              entry={findNode(props.about, node().type)}
-              path="trigger"
-              // The trigger runs first and takes fixed values only
-              keys={[]}
-              onParam={(name, value) =>
-                edit((current) => setParam(current, { list: 'trigger' }, name, value))
-              }
+        <section class={styles.section} aria-labelledby="builder-trigger">
+          <h2 id="builder-trigger" class={styles.sectionTitle}>
+            {t('builder.trigger.title')}
+          </h2>
+          <Show
+            when={actionsOf(props.about).length > 0}
+            fallback={<p class={styles.empty}>{t('builder.trigger.none')}</p>}
+          >
+            <SelectField
+              name="trigger.type"
+              label={t('builder.trigger.label')}
+              required
+              options={[
+                ...(trigger() ? [] : [{ value: '', label: t('builder.trigger.choose') }]),
+                ...actionsOf(props.about).map(({ service, node }) => ({
+                  value: node.id,
+                  label: `${service.name}: ${localized(node.label, locale())}`,
+                })),
+              ]}
+              value={trigger()?.type ?? ''}
+              onChange={(event) => {
+                const typeId = event.currentTarget.value;
+                edit((current, about) => setTrigger(current, about, typeId), true);
+              }}
             />
-          )}
-        </Show>
-      </section>
+          </Show>
+          <Show when={trigger()}>
+            {(node) => (
+              <NodeCard
+                title={t('builder.trigger.title')}
+                node={node()}
+                entry={findNode(props.about, node().type)}
+                path="trigger"
+                // The trigger runs first and takes fixed values only
+                keys={[]}
+                onParam={(name, value) =>
+                  edit((current) => setParam(current, { list: 'trigger' }, name, value))
+                }
+              />
+            )}
+          </Show>
+        </section>
 
-      <section class={styles.section} aria-labelledby="builder-steps">
-        <h2 id="builder-steps" class={styles.sectionTitle}>
-          {t('builder.steps.title')}
-        </h2>
-        <Show when={trigger()} fallback={<p class={styles.empty}>{t('builder.steps.need')}</p>}>
-          <NodeList
-            list="steps"
-            draft={draft}
-            about={props.about}
-            edit={edit}
-            problems={nodeProblems()}
-            addName="steps"
-            empty="builder.steps.empty"
-            titleOf={(n) => t('builder.step', { n })}
-            listName={t('builder.steps.title')}
-          />
-        </Show>
-      </section>
+        <section class={styles.section} aria-labelledby="builder-steps">
+          <h2 id="builder-steps" class={styles.sectionTitle}>
+            {t('builder.steps.title')}
+          </h2>
+          <Show when={trigger()} fallback={<p class={styles.empty}>{t('builder.steps.need')}</p>}>
+            <NodeList
+              list="steps"
+              draft={draft}
+              about={props.about}
+              edit={edit}
+              problems={nodeProblems()}
+              addName="steps"
+              empty="builder.steps.empty"
+              titleOf={(n) => t('builder.step', { n })}
+              listName={t('builder.steps.title')}
+            />
+          </Show>
+        </section>
 
-      <ConditionSection draft={draft} about={props.about} edit={edit} problems={nodeProblems()} />
+        <ConditionSection draft={draft} about={props.about} edit={edit} problems={nodeProblems()} />
+      </div>
 
       <Button type="submit" variant="primary">
         {t('builder.save')}

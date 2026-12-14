@@ -1,5 +1,16 @@
 /* Styles of the workflow builder: sections and node cards stacked in a column, a node's actions beside its title. */
 
+/* Everything above the save button, made inert during a save; same rhythm as the form around it */
+.fields {
+  display: grid;
+  gap: var(--space-6);
+  justify-items: start;
+}
+
+.fields > * {
+  width: 100%;
+}
+
 .section {
   display: grid;
   gap: var(--space-4);
