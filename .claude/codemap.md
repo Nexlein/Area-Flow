@@ -53,11 +53,12 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client
 
+- `.env.example` (9): Settings of the web and Android clients: copy to client/.env (gitignored, never committed).
 - `Dockerfile.android` (51): Debug APK of the Android client, built with no local JDK or SDK: `npm run apk -w client` writes it to client/build/apk.
 - `capacitor.config.ts` (10): Capacitor configuration: the Android app wraps the mobile build (dist/mobile), never the web one.
 - `eslint.config.ts` (22): ESLint configuration of the client: the server's type-aware rules, plus Solid's reactivity rules and accessibility rules on JSX.
 - `index.html` (13): Web entry point: the page Vite builds into dist/web, where the workflow builder will live.
-- `vite.config.ts` (31): Vite and Vitest configuration: the default mode builds the web entry, `--mode mobile` the Android one.
+- `vite.config.ts` (35): Vite and Vitest configuration: the default mode builds the web entry, `--mode mobile` the Android one.
 - Also: `package.json`, `tsconfig.json`
 
 ## client/mobile
