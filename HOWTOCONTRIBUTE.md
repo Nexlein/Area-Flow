@@ -30,6 +30,12 @@ flowchart LR
 
 The server reads its settings from the environment and refuses to start without a valid value: `PORT` (default 8080), `DATABASE_URL`, `SMTP_URL`, `WEB_URL` (the web client, where OAuth2 providers send the user back), `TOKEN_ENCRYPTION_KEY`, and `OAUTH_<SERVICE>_CLIENT_ID` and `_CLIENT_SECRET` for each OAuth2 Service ([`config.ts`](server/src/config.ts)). Docker Compose sets them; the key comes from `.env`, and so do the OAuth2 apps, each listed in the server's `environment` in `compose.yaml` as `OAUTH_<SERVICE>_CLIENT_ID: ${OAUTH_<SERVICE>_CLIENT_ID:-}`: without one, the server stops at startup and names it, and the other containers still start.
 
+| OAuth2 Service | Register its app                                              | Callback URL (`WEB_URL` + `services/<id>/callback`) | In `.env`                                              |
+| -------------- | ------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------ |
+| GitHub         | [New OAuth App](https://github.com/settings/applications/new) | `http://localhost:5173/services/github/callback`    | `OAUTH_GITHUB_CLIENT_ID`, `OAUTH_GITHUB_CLIENT_SECRET` |
+
+The callback must match `WEB_URL` exactly: with another `WEB_URL`, register that address. Each member registers their own app, or the team shares one: its secret never goes in the repository, an issue or a chat log.
+
 In a new git worktree, run `npm ci` once: the hooks already run there, but `pre-commit` stops until the dependencies exist.
 
 ## 2. Git flow
