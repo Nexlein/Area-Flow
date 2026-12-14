@@ -13,6 +13,11 @@ services:
       DATABASE_URL: postgres://area:${POSTGRES_PASSWORD:?copy .env.example to .env}@db:5432/area
       SMTP_URL: smtp://mailpit:1025
       WEB_URL: ${WEB_URL:?copy .env.example to .env}
+      # From .env, never a default here: the key of the Service tokens stays out of the repository. Without it the
+      # server stops at startup and says how to generate one (docs/security/SEC-CRYPTO.md)
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:-}
+      # Each OAuth2 Service adds its app here, from .env, as `OAUTH_<SERVICE>_CLIENT_ID: ${OAUTH_<SERVICE>_CLIENT_ID:-}`
+      # and the same for _CLIENT_SECRET (HOWTOCONTRIBUTE.md, "1. Setup"): without them the server stops and names them
     ports:
       - '8080:8080'
     depends_on:

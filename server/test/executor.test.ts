@@ -1,8 +1,13 @@
 // Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import { createRegistry, type Value } from '../src/engine/contract/index.ts';
-import { executeRun } from '../src/engine/run/index.ts';
+import { mock, test } from 'node:test';
+import {
+  createRegistry,
+  defineReaction,
+  type ServiceDefinition,
+  type Value,
+} from '../src/engine/contract/index.ts';
+import { executeRun, type Credentials } from '../src/engine/run/index.ts';
 import type { NodeInstance, Workflow } from '../src/engine/workflow/index.ts';
 import { createMemoryStore } from '../src/engine/hooks/index.ts';
 import { createTestService } from './fixtures/test-service.ts';
@@ -179,4 +184,75 @@ test('a node that never answers fails at its deadline', async () => {
 
   assert.equal(failure?.code, 'node_timeout');
   assert.equal(failure?.node, 'node_2');
+});
+
+test('a node of an OAuth2 Service acts with its owner’s token, and fails as not_connected without one', async (t) => {
+  t.after(() => mock.restoreAll());
+  const sent: (string | null)[] = [];
+  mock.method(globalThis, 'fetch', (_url: URL, init: RequestInit) => {
+    sent.push(new Headers(init.headers).get('authorization'));
+    return Promise.resolve(Response.json({ login: 'ada' }));
+  });
+  const label = { en: 'Who am I', fr: 'Qui suis-je' };
+  const acme: ServiceDefinition = {
+    id: 'acme',
+    name: 'Acme',
+    description: label,
+    auth: {
+      kind: 'oauth2',
+      authorizeUrl: 'https://acme.test/authorize',
+      tokenUrl: 'https://acme.test/token',
+      scopes: [],
+    },
+    origins: ['https://api.acme.test'],
+    actions: [],
+    reactions: [
+      defineReaction({
+        name: 'whoami',
+        label,
+        description: label,
+        params: {},
+        outputs: { login: { type: 'string', label } },
+        run: async (ctx) => {
+          const response = await ctx.fetch('https://api.acme.test/user', { signal: ctx.signal });
+          return { login: String(((await response.json()) as { login: unknown }).login) };
+        },
+      }),
+    ],
+  };
+  const fixture = createTestService();
+  const registry = createRegistry([fixture.service, acme]);
+  const document = workflow([{ id: 'node_2', type: 'acme.whoami', params: {} }]);
+
+  const runWith = async (credentials?: Credentials) => {
+    const store = createMemoryStore();
+    store.putWorkflow('wf', document);
+    await store.recordEvents(
+      'wf',
+      document,
+      [{ key: 'e', outputs: { subject: 's', size: 1 } }],
+      '1',
+    );
+    const queued = await store.takeWaitingRun();
+    return { failure: await executeRun(queued!, { registry, store, credentials }), store };
+  };
+
+  const asked: string[] = [];
+  const owner: Credentials = (workflowId, service) => {
+    asked.push(`${workflowId}/${service.id}`);
+    return Promise.resolve('ada-token');
+  };
+  const connected = await runWith(owner);
+  assert.equal(connected.failure, null);
+  assert.deepEqual(connected.store.runs()[0]?.steps[1]?.outputs, { login: 'ada' });
+  assert.deepEqual(sent, ['Bearer ada-token']);
+  assert.deepEqual(asked, ['wf/acme'], 'the token of the workflow’s owner, for this Service');
+
+  const disconnected = await runWith();
+  assert.deepEqual(disconnected.failure, {
+    code: 'not_connected',
+    node: 'node_2',
+    message: 'connect the Acme account again',
+  });
+  assert.equal(sent.length, 1, 'no request without a token');
 });
