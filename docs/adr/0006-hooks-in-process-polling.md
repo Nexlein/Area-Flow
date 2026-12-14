@@ -28,14 +28,14 @@ Option A. Every 60 s (`POLL_EVERY_MS`), the hook loop polls each enabled workflo
 
 ## Consequences
 
-| Cost or limit                                                                                       | How we survive it                                                                                               |
-| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| A workflow starts up to 60 s after its event                                                        | — (no use case of the MVP needs it faster)                                                                      |
-| Every enabled workflow calls its Service once a minute, even when nothing happened                  | One interval for all; an Action whose Service limits calls gets its own interval when a Service needs it        |
-| One run at a time: a slow workflow delays the others                                                | Each step stops at 30 s, so a run waits at most its steps' deadlines                                            |
-| A run cut by a restart fails instead of finishing                                                   | The user sees `interrupted` in the run history; retries and replays, with idempotency keys, come with ENG-RETRY |
-| Until H1 and H2 write the PostgreSQL store, the state is in memory: a restart is a first poll again | The memory store keeps the same interface; H1 (#114) and H2 (#119) replace it without touching the loops        |
-| One server process: a second one would poll the same workflows twice                                | The unique key still refuses a second run of the same event; scaling out is not an MVP need                     |
+| Cost or limit                                                                      | How we survive it                                                                                                                                  |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A workflow starts up to 60 s after its event                                       | — (no use case of the MVP needs it faster)                                                                                                         |
+| Every enabled workflow calls its Service once a minute, even when nothing happened | One interval for all; an Action whose Service limits calls gets its own interval when a Service needs it                                           |
+| One run at a time: a slow workflow delays the others                               | Each step stops at 30 s, so a run waits at most its steps' deadlines                                                                               |
+| A run cut by a restart fails instead of finishing                                  | The user sees `interrupted` in the run history; retries and replays, with idempotency keys, come with ENG-RETRY                                    |
+| A poll runs up to 30 s, during which the user may disable or edit the workflow     | The poll saves nothing when the workflow's row version changed; its next poll finds the events again ([hooks](../architecture/hooks.md#decisions)) |
+| One server process: a second one would poll the same workflows twice               | The unique key still refuses a second run of the same event; scaling out is not an MVP need                                                        |
 
 - **Fact:** hooks must avoid treating the same occurrence as a new event indefinitely, and how events are identified, scheduled and persisted is the group's decision. ([`SUBJECT.md`](../subject/SUBJECT.md#hooks))
 - **Fact:** ENG-ASYNC was dropped at the MVP rework: a separate worker and a queue dependency. ([`features-selection.md`](../plan/features-selection.md#considered-not-selected))
@@ -44,8 +44,10 @@ Option A. Every 60 s (`POLL_EVERY_MS`), the hook loop polls each enabled workflo
 ## Evidence
 
 - [`server/test/hooks.test.ts`](../../server/test/hooks.test.ts): the first poll starts no run; each event runs once, a repeated key never; a failing trigger does not stop another workflow, and its next poll finds the event again; a workflow out of step is disabled; a run cut by a stop fails as `interrupted`; once started, the engine polls each period with no request.
+- [`server/test/engine-store.test.ts`](../../server/test/engine-store.test.ts), on the memory store and on PostgreSQL: an occurrence polled twice, or twice in one poll, runs once; after a restart, a recorded occurrence does not run again and a waiting run runs once; a run cut by a stop fails as `interrupted`; a disabled workflow is not polled; enabling again or editing the trigger makes a first poll; a poll overtaken by a disable or an edit saves nothing; old occurrences are forgotten.
 - [`server/test/executor.test.ts`](../../server/test/executor.test.ts): a trigger, four reactions and a condition run end to end with test-only nodes; the first failure stops the run.
 
 ## History
 
 - 2026-12-09: created.
+- 2026-12-14: the state is stored in PostgreSQL (#114); a poll overtaken by a disable or an edit saves nothing; consequence and evidence updated.

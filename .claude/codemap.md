@@ -11,7 +11,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
 - `.prettierignore` (9): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (361): How to contribute
+- `HOWTOCONTRIBUTE.md` (372): How to contribute
 - `README.md` (83): Area-Flow
 - `compose.yaml` (67): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
@@ -175,15 +175,15 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `0003-persistence-postgresql.md` (59): ADR 0003: Persistence: PostgreSQL
 - `0004-access-layer-prisma.md` (56): ADR 0004: Database access layer: Prisma
 - `0005-workflow-engine-node-contract.md` (74): ADR 0005: Workflow engine: our own interpreter behind one Service contract
-- `0006-hooks-in-process-polling.md` (51): ADR 0006: Hooks: in-process polling, recorded before it runs
+- `0006-hooks-in-process-polling.md` (53): ADR 0006: Hooks: in-process polling, recorded before it runs
 - `0007-android-capacitor-9.md` (41): ADR 0007: Android wrapper: Capacitor 9
 - `README.md` (25): Architecture Decision Records
 
 ## docs/architecture
 
-- `README.md` (108): Architecture
+- `README.md` (109): Architecture
 - `auth.md` (155): Authentication and delegated access
-- `hooks.md` (19): Hooks
+- `hooks.md` (21): Hooks
 - `persistence-model.md` (49): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
 - `workflow-model.md` (118): Workflow model and failure semantics
