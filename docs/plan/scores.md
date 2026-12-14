@@ -10,6 +10,8 @@ The [bootstrap](../subject/BOOTSTRAP.md#weighted-decision-matrix) asks every mem
 | 2    | Team               | Every criterion where two members differ by more than 2 points goes under **Gaps** with how it was settled                                                                                             |
 | 3    | Owner              | Report any changed score in the `tech-*.md` and the History of its ADR, then the team accepts the ADR                                                                                                  |
 
+**Status:** only Nexlein's column is filled, on 2026-11-24, before the ADRs were accepted. The team accepted ADRs 0001 to 0004 on 2026-12-07 ([#37](https://github.com/Nexlein/Area-Flow/issues/37)) and closed [#34](https://github.com/Nexlein/Area-Flow/issues/34) without the other three columns, so no gap was compared.
+
 ## Back-end
 
 Matrix: [`tech-backend.md`](tech-backend.md). Order in each cell: NestJS / Fastify / Effect (e.g. `3 / 4 / 2`).
