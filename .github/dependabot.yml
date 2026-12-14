@@ -28,7 +28,15 @@ updates:
         versions: ['>=3.0.0']
     commit-message:
       prefix: chore(deps)
+    # A dependency joins the first group it matches, so these come before npm-minor-patch
     groups:
+      # Packages released on one version: a major moves them in one PR (#144 took @capacitor/core 9 alone)
+      capacitor:
+        patterns: ['@capacitor/*']
+        update-types: [major]
+      prisma:
+        patterns: ['prisma', '@prisma/*']
+        update-types: [major]
       npm-minor-patch:
         update-types: [minor, patch]
 
@@ -43,4 +51,38 @@ updates:
       prefix: ci(deps)
     groups:
       actions:
+        patterns: ['*']
+
+  # Base images of the Dockerfiles: the server and the Android build
+  - package-ecosystem: docker
+    directories: ['/server', '/client']
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    ignore:
+      # A major is a planned move: Node follows mise.toml, the JDK ADR 0007
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    commit-message:
+      prefix: build(deps)
+    groups:
+      docker-images:
+        patterns: ['*']
+
+  # Images of compose.yaml: PostgreSQL (minor pinned, tech-persistence.md) and Mailpit
+  - package-ecosystem: docker-compose
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    ignore:
+      # A PostgreSQL major needs a data upgrade, not a tag change
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    commit-message:
+      prefix: build(deps)
+    groups:
+      compose-images:
         patterns: ['*']
