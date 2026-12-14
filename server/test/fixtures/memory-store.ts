@@ -12,6 +12,8 @@ export interface StoredStep {
   outputs?: Readonly<Record<string, Value>>;
   error?: string;
   logs: readonly string[];
+  startedAt: Date;
+  finishedAt: Date | null;
 }
 
 export interface StoredRun {
@@ -21,6 +23,8 @@ export interface StoredRun {
   status: 'waiting' | 'running' | 'succeeded' | 'failed';
   failure: RunFailure | null;
   steps: StoredStep[];
+  startedAt: Date;
+  finishedAt: Date | null;
 }
 
 export interface MemoryStore extends EngineStore {
@@ -93,8 +97,17 @@ export function createMemoryStore(): MemoryStore {
           status: 'waiting',
           failure: null,
           steps: [
-            { nodeId: 'trigger', status: 'succeeded', outputs: { ...event.outputs }, logs: [] },
+            {
+              nodeId: 'trigger',
+              status: 'succeeded',
+              outputs: { ...event.outputs },
+              logs: [],
+              startedAt: new Date(),
+              finishedAt: new Date(),
+            },
           ],
+          startedAt: new Date(),
+          finishedAt: null,
         });
         created++;
       }
@@ -120,8 +133,13 @@ export function createMemoryStore(): MemoryStore {
       for (const r of running) {
         const last = r.steps.find((s) => s.status === 'running') ?? r.steps.at(-1);
         if (last?.status === 'running')
-          Object.assign(last, { status: 'failed', error: 'the server stopped during this step' });
+          Object.assign(last, {
+            status: 'failed',
+            error: 'the server stopped during this step',
+            finishedAt: new Date(),
+          });
         r.status = 'failed';
+        r.finishedAt = new Date();
         r.failure = {
           code: 'interrupted',
           node: last?.nodeId ?? 'trigger',
@@ -132,17 +150,30 @@ export function createMemoryStore(): MemoryStore {
     },
 
     startStep(runId, nodeId) {
-      run(runId).steps.push({ nodeId, status: 'running', logs: [] });
+      run(runId).steps.push({
+        nodeId,
+        status: 'running',
+        logs: [],
+        startedAt: new Date(),
+        finishedAt: null,
+      });
       return Promise.resolve();
     },
     finishStep(runId, nodeId, result) {
-      Object.assign(step(runId, nodeId), result);
+      const finished = step(runId, nodeId);
+      if (finished.status === 'running')
+        Object.assign(finished, result, { finishedAt: new Date() });
       return Promise.resolve();
     },
     finishRun(runId, failure) {
       const finished = run(runId);
-      finished.status = failure ? 'failed' : 'succeeded';
-      finished.failure = failure;
+      if (finished.status === 'running') {
+        Object.assign(finished, {
+          status: failure ? 'failed' : 'succeeded',
+          failure,
+          finishedAt: new Date(),
+        });
+      }
       return Promise.resolve();
     },
     disableWorkflow(workflowId) {

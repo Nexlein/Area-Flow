@@ -387,5 +387,5 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/test/fixtures
 
-- `memory-store.ts` (164): The engine's store kept in memory, for the engine's tests: the same promises as the PostgreSQL store (src/runs/store.ts), which engine-st...
+- `memory-store.ts` (195): The engine's store kept in memory, for the engine's tests: the same promises as the PostgreSQL store (src/runs/store.ts), which engine-st...
 - `test-service.ts` (144): A Service for the engine's tests only: an Action fed by the test and REActions that echo, fail, hang or misbehave.
