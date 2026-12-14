@@ -29,7 +29,7 @@
     "solid-js": "1.9.20"
   },
   "devDependencies": {
-    "@capacitor/android": "8.6.3",
+    "@capacitor/android": "9.1.1",
     "@capacitor/cli": "8.6.3",
     "@eslint/js": "10.0.1",
     "@solidjs/testing-library": "0.8.10",
