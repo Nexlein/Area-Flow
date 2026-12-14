@@ -23,14 +23,14 @@
     "check": "npm run -s api:check && npm run -s lint && npm run -s typecheck && npm run -s test && npm run -s build"
   },
   "dependencies": {
-    "@capacitor/core": "9.1.1",
+    "@capacitor/core": "9.2.0",
     "@solidjs/router": "0.16.3",
     "openapi-fetch": "0.17.0",
     "solid-js": "1.9.20"
   },
   "devDependencies": {
-    "@capacitor/android": "8.6.3",
-    "@capacitor/cli": "8.6.3",
+    "@capacitor/android": "9.2.0",
+    "@capacitor/cli": "9.2.0",
     "@eslint/js": "10.0.1",
     "@solidjs/testing-library": "0.8.10",
     "@testing-library/jest-dom": "8.0.0",

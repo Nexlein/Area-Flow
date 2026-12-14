@@ -1,6 +1,6 @@
 # Debug APK of the Android client, built with no local JDK or SDK: `npm run apk -w client` writes it to client/build/apk.
 # Built from the repository root (the workspaces share its lockfile). Compose builds it the same way (T3).
-# JDK 21 and Android SDK 36: what Capacitor 8 requires and defaults to (ADR 0002).
+# JDK 21 and Android SDK 37: what Capacitor 9 requires and defaults to (ADR 0007).
 
 # Only its JDK is used, copied below: pinned by tag, so no unversioned download as in the spike's image.
 FROM eclipse-temurin:21.0.13.1_2-jdk-noble AS jdk
@@ -11,8 +11,8 @@ ENV JAVA_HOME=/opt/java/openjdk \
 ENV PATH=$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
 COPY --from=jdk /opt/java/openjdk /opt/java/openjdk
 
-# The SDK comes before the sources, so editing the app does not download it again. Build-tools 35 and platform-tools
-# are what Capacitor 8's Android Gradle plugin asks for: installed here, Gradle downloads no SDK package itself.
+# The SDK comes before the sources, so editing the app does not download it again. Build-tools 36 and platform-tools
+# are what Capacitor 9's Android Gradle plugin asks for: installed here, Gradle downloads no SDK package itself.
 # The checksum is our own sha256 of the archive whose sha1 Google publishes in repository2-3.xml.
 # Held at 15859902: from 16111833 on, sdkmanager is a shim that downloads an unpinned "Android CLI" at build time,
 # which the checksum would no longer cover. Check bin/sdkmanager before raising it.
@@ -28,7 +28,7 @@ RUN apt-get update \
     && mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest" \
     && rm /tmp/tools.zip \
     && yes | sdkmanager --licenses >/dev/null \
-    && sdkmanager "platforms;android-36" "build-tools;35.0.0" "platform-tools"
+    && sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "platform-tools"
 
 WORKDIR /app
 COPY package.json package-lock.json ./
