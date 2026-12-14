@@ -5,7 +5,7 @@
   extends: ['config:recommended'],
   enabledManagers: ['mise'],
   baseBranchPatterns: ['dev'], // PRs into the integration branch; the config itself is read from main
-  dependencyDashboard: false,
+  dependencyDashboard: { enabled: false },
   timezone: 'Europe/Paris',
   // All of Monday, like Dependabot: the Mend app runs this repository about once a day, so a few hours get skipped
   schedule: ['* * * * 1'],
