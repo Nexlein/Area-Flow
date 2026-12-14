@@ -344,7 +344,12 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/services
 
-- `index.ts` (4): The Services the server offers: adding one is an import and an entry in this list.
+- `index.ts` (5): The Services the server offers: adding one is an import and an entry in this list.
+
+## server/src/services/timer
+
+- `every.ts` (62): Action that fires every N minutes, on the clock (UTC): every 15 minutes is :00, :15, :30 and :45.
+- `index.ts` (16): Timer: starts workflows at fixed times, with no account and no call to any site.
 
 ## server/src/subscriptions
 
