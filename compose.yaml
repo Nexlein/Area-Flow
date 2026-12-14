@@ -18,6 +18,8 @@ services:
       TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:-}
       # Each OAuth2 Service adds its app here, from .env, as `OAUTH_<SERVICE>_CLIENT_ID: ${OAUTH_<SERVICE>_CLIENT_ID:-}`
       # and the same for _CLIENT_SECRET (HOWTOCONTRIBUTE.md, "1. Setup"): without them the server stops and names them
+      OAUTH_GITHUB_CLIENT_ID: ${OAUTH_GITHUB_CLIENT_ID:-}
+      OAUTH_GITHUB_CLIENT_SECRET: ${OAUTH_GITHUB_CLIENT_SECRET:-}
     ports:
       - '8080:8080'
     depends_on:

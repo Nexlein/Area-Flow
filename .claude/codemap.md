@@ -13,7 +13,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `CLAUDE.md` (56): Area-Flow
 - `HOWTOCONTRIBUTE.md` (361): How to contribute
 - `README.md` (83): Area-Flow
-- `compose.yaml` (67): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
+- `compose.yaml` (69): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
 ## .claude
@@ -336,7 +336,14 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/services
 
-- `index.ts` (4): The Services the server offers: adding one is an import and an entry in this list.
+- `index.ts` (5): The Services the server offers: adding one is an import and an entry in this list.
+
+## server/src/services/github
+
+- `api.ts` (122): What both GitHub nodes share: the REST API call, a repository's parameters and path, and how an issue is read.
+- `create_issue.ts` (45): REAction that opens an issue in a public GitHub repository, as the connected user.
+- `index.ts` (26): GitHub: issues of public repositories, acting as the user who connects their account with OAuth2.
+- `new_issue.ts` (49): Action that fires when a new issue appears in a public GitHub repository.
 
 ## server/src/subscriptions
 
@@ -362,6 +369,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `fake-accounts.ts` (108): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
 - `fake-subscriptions.ts` (153): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
+- `github.test.ts` (272): Tests of the GitHub Service with GitHub mocked: what each node asks, what it returns, and what fails its step.
 - `hooks.test.ts` (222): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `oauth2.test.ts` (214): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
 - `openapi.test.ts` (65): Tests that the committed OpenAPI description matches the routes, and that it is served.
