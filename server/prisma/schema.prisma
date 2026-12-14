@@ -117,13 +117,14 @@ model SeenOccurrence {
   @@index([seenAt])
 }
 
-/// One execution; keeps a copy of the document it started with.
+/// One execution; keeps a copy of the document it started with. `status`: waiting, running, succeeded, failed.
+/// `failure`: the engine's RunFailure (code, node, message) when it failed.
 model Run {
   id         String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
   workflowId String    @db.Uuid
   document   Json
   status     String
-  error      String?
+  failure    Json?
   startedAt  DateTime  @default(now())
   finishedAt DateTime?
   workflow   Workflow  @relation(fields: [workflowId], references: [id], onDelete: Cascade)
@@ -139,6 +140,7 @@ model RunStep {
   status     String
   outputs    Json?
   error      String?
+  logs       String[]  @default([])
   startedAt  DateTime  @default(now())
   finishedAt DateTime?
   run        Run       @relation(fields: [runId], references: [id], onDelete: Cascade)

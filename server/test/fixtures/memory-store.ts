@@ -1,10 +1,10 @@
-// The engine's store kept in memory: what the server runs on until H1 and H2 store it in PostgreSQL, and what the
-// engine's tests read. Lost on restart; the PostgreSQL store keeps the same promises across one.
+// The engine's store kept in memory, for the engine's tests: the same promises as the PostgreSQL store
+// (src/runs/store.ts), which engine-store.test.ts checks on both.
 import { randomUUID } from 'node:crypto';
-import type { ActionEvent, Value } from '../contract/index.ts';
-import type { QueuedRun, RunFailure, StepResult } from '../run/index.ts';
-import type { Workflow } from '../workflow/index.ts';
-import type { EngineStore } from './store.ts';
+import type { ActionEvent, Value } from '../../src/engine/contract/index.ts';
+import type { EngineStore } from '../../src/engine/hooks/index.ts';
+import type { QueuedRun, RunFailure, StepResult } from '../../src/engine/run/index.ts';
+import type { Workflow } from '../../src/engine/workflow/index.ts';
 
 export interface StoredStep {
   nodeId: string;
@@ -24,18 +24,26 @@ export interface StoredRun {
 }
 
 export interface MemoryStore extends EngineStore {
-  /** Adds or replaces a workflow, as the workflow API will (W1). */
+  /** Adds or replaces a workflow and resets its trigger, as the workflow API does on a trigger edit. */
   putWorkflow(id: string, document: Workflow, enabled?: boolean): void;
+  /** As the workflow API: enabling a disabled workflow resets its trigger. */
+  setEnabled(id: string, enabled: boolean): void;
   isEnabled(id: string): boolean;
   /** Every run, oldest first. */
   runs(): readonly StoredRun[];
 }
 
 export function createMemoryStore(): MemoryStore {
-  const workflows = new Map<string, { document: Workflow; enabled: boolean }>();
+  const workflows = new Map<string, { document: Workflow; enabled: boolean; version: number }>();
   const cursors = new Map<string, string>();
-  const seen = new Set<string>();
+  const seen = new Map<string, { workflowId: string; seenAt: number }>();
   const runs: StoredRun[] = [];
+  let versions = 0;
+
+  const resetTrigger = (id: string) => {
+    cursors.delete(id);
+    for (const [key, occurrence] of seen) if (occurrence.workflowId === id) seen.delete(key);
+  };
 
   const run = (id: string): StoredRun => {
     const found = runs.find((r) => r.id === id);
@@ -50,9 +58,14 @@ export function createMemoryStore(): MemoryStore {
 
   return {
     putWorkflow(id, document, enabled = true) {
-      // Enabling again or editing resets the trigger, as H1 will (workflow-model.md, first poll)
-      cursors.delete(id);
-      workflows.set(id, { document, enabled });
+      resetTrigger(id);
+      workflows.set(id, { document, enabled, version: ++versions });
+    },
+    setEnabled(id, enabled) {
+      const workflow = workflows.get(id);
+      if (!workflow) return;
+      if (enabled && !workflow.enabled) resetTrigger(id);
+      Object.assign(workflow, { enabled, version: ++versions });
     },
     isEnabled: (id) => workflows.get(id)?.enabled ?? false,
     runs: () => runs,
@@ -61,16 +74,18 @@ export function createMemoryStore(): MemoryStore {
       Promise.resolve(
         [...workflows]
           .filter(([, w]) => w.enabled)
-          .map(([id, w]) => ({ id, document: w.document })),
+          .map(([id, w]) => ({ id, document: w.document, version: String(w.version) })),
       ),
     cursor: (workflowId) => Promise.resolve(cursors.get(workflowId) ?? null),
 
-    recordEvents(workflowId, document, events: readonly ActionEvent[], cursor) {
+    recordEvents({ id: workflowId, document, version }, events: readonly ActionEvent[], cursor) {
+      const now = workflows.get(workflowId);
+      if (!now?.enabled || String(now.version) !== version) return Promise.resolve(null);
       let created = 0;
       for (const event of events) {
         const key = JSON.stringify([workflowId, event.key]);
         if (seen.has(key)) continue;
-        seen.add(key);
+        seen.set(key, { workflowId, seenAt: Date.now() });
         runs.push({
           id: randomUUID(),
           workflowId,
@@ -103,13 +118,13 @@ export function createMemoryStore(): MemoryStore {
     failInterrupted() {
       const running = runs.filter((r) => r.status === 'running');
       for (const r of running) {
-        const cut = r.steps.find((s) => s.status === 'running');
-        if (cut)
-          Object.assign(cut, { status: 'failed', error: 'the server stopped during this step' });
+        const last = r.steps.find((s) => s.status === 'running') ?? r.steps.at(-1);
+        if (last?.status === 'running')
+          Object.assign(last, { status: 'failed', error: 'the server stopped during this step' });
         r.status = 'failed';
         r.failure = {
           code: 'interrupted',
-          node: cut?.nodeId ?? 'trigger',
+          node: last?.nodeId ?? 'trigger',
           message: 'the server stopped during this run',
         };
       }
@@ -132,8 +147,18 @@ export function createMemoryStore(): MemoryStore {
     },
     disableWorkflow(workflowId) {
       const workflow = workflows.get(workflowId);
-      if (workflow) workflow.enabled = false;
+      if (workflow) Object.assign(workflow, { enabled: false, version: ++versions });
       return Promise.resolve();
+    },
+    forgetSeenBefore(before) {
+      let forgotten = 0;
+      for (const [key, occurrence] of seen) {
+        if (occurrence.seenAt < before.getTime()) {
+          seen.delete(key);
+          forgotten++;
+        }
+      }
+      return Promise.resolve(forgotten);
     },
   };
 }

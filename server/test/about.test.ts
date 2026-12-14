@@ -30,7 +30,7 @@ test('every registered Action and REAction is listed, with no second catalogue',
   );
   assert.deepEqual(
     service?.reactions.map((r) => r.id),
-    ['test.echo', 'test.fail', 'test.hang', 'test.bad'],
+    ['test.echo', 'test.fail', 'test.hang', 'test.bad', 'test.garbled'],
   );
 });
 

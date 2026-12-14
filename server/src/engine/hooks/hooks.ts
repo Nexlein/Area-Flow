@@ -5,6 +5,7 @@ import {
   authorizeFor,
   checkOutputs,
   executeRun,
+  isStorableText,
   NODE_TIMEOUT_MS,
   noCredentials,
   resolveWorkflow,
@@ -12,11 +13,14 @@ import {
   withDeadline,
   type Credentials,
 } from '../run/index.ts';
-import { substitute, type Workflow } from '../workflow/index.ts';
-import type { EngineStore } from './store.ts';
+import { substitute } from '../workflow/index.ts';
+import type { EngineStore, PolledWorkflow } from './store.ts';
 
 /** How often every enabled workflow's trigger is polled (ADR 0006). */
 export const POLL_EVERY_MS = 60_000;
+
+/** How long a seen occurrence is remembered (docs/architecture/persistence-model.md, retention). */
+export const SEEN_KEPT_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** The two methods of the server's logger the engine uses; Fastify's `app.log` fits. */
 export interface EngineLog {
@@ -59,7 +63,8 @@ export function createEngine({
   let wokenWhileDraining = false;
 
   /** Polls one workflow's trigger and records its new events with the next cursor, all at once. */
-  async function pollWorkflow(id: string, document: Workflow): Promise<void> {
+  async function pollWorkflow(workflow: PolledWorkflow): Promise<void> {
+    const { id, document } = workflow;
     const resolved = resolveWorkflow(registry, document);
     // Trigger parameters are constants: substituting against no value only fills the defaults
     const params = resolved.ok
@@ -87,19 +92,23 @@ export function createEngine({
 
     // First poll: whatever the Action returns, nothing before "now" starts a run (workflow-model.md)
     const events = (cursor === null ? [] : polled.events).filter((event) => {
-      const problem = event.key
-        ? checkOutputs(action.outputs, event.outputs)
-        : 'an event has no key';
+      const problem = !event.key
+        ? 'an event has no key'
+        : !isStorableText(event.key)
+          ? 'a key holds a NUL character or a lone surrogate'
+          : checkOutputs(action.outputs, event.outputs);
       if (problem) log.warn({ workflowId: id, problem }, 'event skipped: against its declaration');
       return problem === null;
     });
-    await store.recordEvents(id, document, events, polled.cursor);
+    const recorded = await store.recordEvents(workflow, events, polled.cursor);
+    if (recorded === null) log.info({ workflowId: id }, 'poll dropped: workflow changed during it');
   }
 
   async function poll(): Promise<void> {
+    await store.forgetSeenBefore(new Date(Date.now() - SEEN_KEPT_MS));
     const workflows = await store.enabledWorkflows();
     // One slow or broken Service never holds the others back
-    const results = await Promise.allSettled(workflows.map((w) => pollWorkflow(w.id, w.document)));
+    const results = await Promise.allSettled(workflows.map(pollWorkflow));
     results.forEach((result, i) => {
       if (result.status === 'rejected') {
         log.warn({ workflowId: workflows[i]?.id, reason: reasonOf(result.reason) }, 'poll failed');
@@ -121,11 +130,18 @@ export function createEngine({
           run;
           run = stopped ? null : await store.takeWaitingRun()
         ) {
-          const failure = await executeRun(run, { registry, store, timeoutMs, credentials });
-          log.info(
-            { runId: run.id, workflowId: run.workflowId, failure },
-            failure ? 'run failed' : 'run succeeded',
-          );
+          try {
+            const failure = await executeRun(run, { registry, store, timeoutMs, credentials });
+            log.info(
+              { runId: run.id, workflowId: run.workflowId, failure },
+              failure ? 'run failed' : 'run succeeded',
+            );
+          } catch (error) {
+            log.warn(
+              { runId: run.id, workflowId: run.workflowId, reason: reasonOf(error) },
+              'run not saved: failed as interrupted',
+            );
+          }
         }
       } while (wokenWhileDraining && !stopped);
     })()
