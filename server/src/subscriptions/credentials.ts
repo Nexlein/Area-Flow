@@ -49,7 +49,8 @@ export function createCredentials({
     } catch (error) {
       if (!(error instanceof TamperedError)) throw error;
       log.warn(
-        { service: service.id, token: kind },
+        // `kind`, not `token`: a field named like a secret is redacted from the logs (logger.ts)
+        { service: service.id, kind },
         'stored token refused: integrity check failed',
       );
       throw new NotConnectedError(service.name);

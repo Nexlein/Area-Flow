@@ -10,8 +10,8 @@ Needs Git, Node.js 26 and Docker Compose v2. [mise](https://mise.jdx.dev) instal
 git clone git@github.com:Nexlein/Area-Flow.git && cd Area-Flow
 mise install   # optional
 npm install    # repo tooling and the workspaces; points git at the hooks in .husky/
-cp .env.example .env        # Compose refuses to start without it; .env is gitignored
-node -e "const fs=require('node:fs');fs.writeFileSync('.env',fs.readFileSync('.env','utf8').replace(/^TOKEN_ENCRYPTION_KEY=.*$/m,'TOKEN_ENCRYPTION_KEY='+require('node:crypto').randomBytes(32).toString('base64')))"   # once, any shell: your key of the Service tokens, never committed
+cp -n .env.example .env     # Compose refuses to start without it; .env is gitignored; -n keeps an existing one
+node -e "const fs=require('node:fs'),t=fs.readFileSync('.env','utf8'),k='TOKEN_ENCRYPTION_KEY='+require('node:crypto').randomBytes(32).toString('base64');if(!/^TOKEN_ENCRYPTION_KEY=./m.test(t))fs.writeFileSync('.env',/^TOKEN_ENCRYPTION_KEY=$/m.test(t)?t.replace(/^TOKEN_ENCRYPTION_KEY=$/m,k):t+'\n'+k+'\n')"   # any shell: writes your key of the Service tokens only if .env has none, so tokens already sealed stay readable
 docker compose up --build   # server on http://localhost:8080, PostgreSQL, Mailpit inbox on http://localhost:8025
 ```
 
@@ -29,7 +29,7 @@ flowchart LR
   DM -->|Docker: cap add android, Gradle| APK[build/apk<br/>area-flow-debug.apk]
 ```
 
-Settings come from the environment only, never from a committed file: every variable, with a description and a placeholder, is in [`.env.example`](.env.example) (Compose and the server) and [`client/.env.example`](client/.env.example) (Vite). The server reads `PORT` (default 8080), `DATABASE_URL`, `SMTP_URL`, `WEB_URL` (the web client, where emails link and OAuth2 providers send the user back), `TOKEN_ENCRYPTION_KEY`, and `OAUTH_<SERVICE>_CLIENT_ID` and `_CLIENT_SECRET` for each OAuth2 Service, and refuses to start without a valid value ([`config.ts`](server/src/config.ts)); Compose sets them from `.env`. A new variable goes into its `.env.example` in the same PR, with its description; an OAuth2 app is also listed in the server's `environment` in `compose.yaml` as `OAUTH_<SERVICE>_CLIENT_ID: ${OAUTH_<SERVICE>_CLIENT_ID:-}`: without one, the server stops at startup and names it, and the other containers still start. Logs are scrubbed of tokens, passwords and keys ([`server/src/logger.ts`](server/src/logger.ts)); log a secret's host or name, never its value, all the same.
+Settings come from the environment only, never from a committed file: every variable, with a description and a placeholder, is in [`.env.example`](.env.example) (Compose and the server) and [`client/.env.example`](client/.env.example) (Vite). The server refuses to start without a valid value ([`config.ts`](server/src/config.ts)); Compose sets them from `.env`. A new variable goes into its `.env.example` in the same PR, with its description; an OAuth2 app is also listed in the server's `environment` in `compose.yaml` as `OAUTH_<SERVICE>_CLIENT_ID: ${OAUTH_<SERVICE>_CLIENT_ID:-}`: without one, the server stops at startup and names it, and the other containers still start. Logs are scrubbed of tokens, passwords and keys ([`server/src/logger.ts`](server/src/logger.ts)); log a secret's host or name, never its value, all the same.
 
 In a new git worktree, run `npm ci` once: the hooks already run there, but `pre-commit` stops until the dependencies exist.
 
