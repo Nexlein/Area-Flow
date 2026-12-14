@@ -59,7 +59,7 @@ const app = await buildApp({
     webUrl: config.webUrl,
   },
   subscriptions: { connections },
-  workflows: prismaWorkflowStore(db),
+  workflows: prismaWorkflowStore(db, (details, message) => app.log.warn(details, message)),
 });
 // Hosts only: the full URLs hold passwords
 app.log.info(

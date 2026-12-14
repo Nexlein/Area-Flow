@@ -306,6 +306,59 @@ test('node ids are unique, and the trigger is called trigger', () => {
   });
 });
 
+test('a step is called node_<n>: no other id, not even the one the executor gives the condition', () => {
+  assert.deepEqual(problems(changed((w) => (w.steps[1]!.id = 'condition'))), {
+    'steps.1.id': 'invalid_node_id',
+    // Nothing is published under that id any more
+    'condition.then.0.params.text': 'unknown_node',
+  });
+});
+
+test("a node's own check sees the defaults of the parameters left out", () => {
+  const withDefault = createRegistry([
+    {
+      id: 'dflt',
+      name: 'Default',
+      description: text('A default the node check reads'),
+      auth: { kind: 'none' },
+      origins: [],
+      actions: [
+        defineAction({
+          name: 'tick',
+          label: text('Tick'),
+          description: text('Fires'),
+          params: {
+            count: {
+              type: 'number',
+              required: false,
+              default: 0,
+              label: text('Count'),
+              description: text('How many'),
+            },
+          },
+          outputs: {},
+          validate: (params) => (params.count === 0 ? [{ param: 'count', code: 'too_small' }] : []),
+          poll: () => Promise.resolve({ events: [], cursor: '0' }),
+        }),
+      ],
+      reactions: [],
+    },
+  ]);
+  const document = (params: Record<string, number>): Workflow => ({
+    version: 1,
+    trigger: { id: 'trigger', type: 'dflt.tick', params },
+    steps: [],
+    condition: null,
+  });
+
+  // Left out, the default 0 is what runs, so it is refused as a written 0 is
+  const left = validateWorkflow(document({}), withDefault);
+  assert.ok(!left.ok && left.fields['trigger.params.count'] === 'too_small');
+  // (`no_reaction` is the only place left: the document has no step)
+  const written = validateWorkflow(document({ count: 3 }), withDefault);
+  assert.ok(!written.ok && !('trigger.params.count' in written.fields));
+});
+
 test('every faulty place is named at once, one code per place', () => {
   const broken = changed((w) => {
     w.steps[0]!.params = { text: '{{ node_9.text }}', extra: 1 };

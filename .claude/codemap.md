@@ -200,7 +200,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `hooks.md` (19): Hooks
 - `persistence-model.md` (49): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
-- `workflow-model.md` (200): Workflow model and failure semantics
+- `workflow-model.md` (208): Workflow model and failure semantics
 
 ## docs/features
 
@@ -299,7 +299,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src
 
-- `app.ts` (53): Builds the Fastify application without listening, so tests can use inject().
+- `app.ts` (57): Builds the Fastify application without listening, so tests can use inject().
 - `config.ts` (85): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
 - `server.ts` (105): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
@@ -320,7 +320,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `me.ts` (34): Example endpoint to copy: the caller's account.
 - `openapi.ts` (51): Generates the OpenAPI description from the route schemas and serves it with a browsable UI.
 - `subscriptions.ts` (160): Service accounts: list them, connect one with OAuth2 (start, then complete with the callback) and disconnect it.
-- `workflows.ts` (210): Workflow management: create, read, list, edit, delete, enable and disable the caller's workflows, each saved only after the save check.
+- `workflows.ts` (211): Workflow management: create, read, list, edit, delete, enable and disable the caller's workflows, each saved only after the save check.
 
 ## server/src/engine/contract
 
@@ -345,10 +345,10 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## server/src/engine/workflow
 
 - `condition.ts` (37): Decides which branch of a workflow's condition runs.
-- `format.ts` (87): The stored shape of a workflow, as one TypeBox schema: the route schemas validate requests with it, the OpenAPI publishes it, and the Typ...
+- `format.ts` (101): The stored shape of a workflow, as one TypeBox schema: the route schemas validate requests with it, the OpenAPI publishes it, and the Typ...
 - `index.ts` (15): The workflow layer: the stored document, and the plain functions that read it (key paths, the condition).
 - `substitute.ts` (63): Replaces the key paths of a node's parameters with the values earlier nodes published: data in, data out, never code.
-- `validate.ts` (178): The save check: refuses a workflow the engine could not run, before it is stored, and names every faulty place at once.
+- `validate.ts` (182): The save check: refuses a workflow the engine could not run, before it is stored, and names every faulty place at once.
 
 ## server/src/services
 
@@ -364,7 +364,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/workflows
 
-- `store.ts` (126): What the workflow routes read and write, and its PostgreSQL implementation: a user's workflows, never another's.
+- `store.ts` (138): What the workflow routes read and write, and its PostgreSQL implementation: a user's workflows, never another's.
 
 ## server/test
 
@@ -391,9 +391,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `sealing.test.ts` (57): Tests of token sealing: what a database dump shows is ciphertext, and any changed byte is refused.
 - `subscriptions.test.ts` (314): Tests of the Service account routes: connect with OAuth2 (state, PKCE, callback), list and disconnect, on their success and failure paths...
 - `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
-- `validate.test.ts` (319): Tests of the save check: a workflow the engine can run passes, and each way of not being runnable names its place and code.
+- `validate.test.ts` (372): Tests of the save check: a workflow the engine can run passes, and each way of not being runnable names its place and code.
 - `workflow-store.test.ts` (128): Tests of what the workflow store promises its routes: ownership, newest first, and when the trigger's state resets.
-- `workflows.test.ts` (276): Tests of the workflow routes: the caller's workflows only, and a workflow that cannot run refused with every faulty place.
+- `workflows.test.ts` (336): Tests of the workflow routes: the caller's workflows only, and a workflow that cannot run refused with every faulty place.
 
 ## server/test/fixtures
 

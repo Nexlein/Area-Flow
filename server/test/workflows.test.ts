@@ -129,6 +129,66 @@ test('a workflow that cannot run is refused with 422 and every faulty place', as
   assert.deepEqual(await workflows.list('u-ada'), []);
 });
 
+test('a number and a yes/no stay what they are: no conversion to text', async (t) => {
+  const { call } = await setup(t);
+  const numbers: Workflow = {
+    ...document,
+    steps: [{ id: 'node_2', type: 'test.echo', params: { text: 'hi', size: 5 } }],
+    // A condition on a number: `right` is a number, compared with the trigger's `size`
+    condition: {
+      left: { node: 'trigger', key: 'size' },
+      operator: 'greater_than',
+      right: 3,
+      then: [{ id: 'node_3', type: 'test.echo', params: { text: 'big', size: 1.5 } }],
+      else: [],
+    },
+  };
+
+  const response = await call(ADA, 'POST', '/workflows', { name: 'Numbers', document: numbers });
+
+  assert.equal(response.statusCode, 201, response.body);
+  assert.deepEqual(response.json<View>().document, numbers);
+});
+
+test('a name needs a visible character and no NUL; a text parameter no NUL', async (t) => {
+  const { call } = await setup(t);
+  const withText = (text: string): Workflow => ({
+    ...document,
+    steps: [{ id: 'node_2', type: 'test.echo', params: { text } }],
+  });
+
+  for (const name of ['', '   ', '\n\t', 'a\u0000b']) {
+    const response = await call(ADA, 'POST', '/workflows', { name, document });
+    assert.equal(response.statusCode, 400, JSON.stringify(name));
+  }
+  const nul = await call(ADA, 'POST', '/workflows', { name: 'x', document: withText('a\u0000b') });
+  assert.equal(nul.statusCode, 400);
+  // A name with spaces around a visible character is fine
+  assert.equal((await call(ADA, 'POST', '/workflows', { name: ' a ', document })).statusCode, 201);
+});
+
+test('a document over the limits is refused before the save check', async (t) => {
+  const { call } = await setup(t);
+  const step = (n: number) => ({ id: `node_${n}`, type: 'test.echo', params: { text: 'hi' } });
+
+  const tooMany = { ...document, steps: Array.from({ length: 51 }, (_, i) => step(i + 2)) };
+  const tooLong = { ...document, steps: [{ ...step(2), params: { text: 'x'.repeat(2001) } }] };
+  const atLimit = { ...document, steps: Array.from({ length: 50 }, (_, i) => step(i + 2)) };
+
+  assert.equal(
+    (await call(ADA, 'POST', '/workflows', { name: 'a', document: tooMany })).statusCode,
+    400,
+  );
+  assert.equal(
+    (await call(ADA, 'POST', '/workflows', { name: 'a', document: tooLong })).statusCode,
+    400,
+  );
+  assert.equal(
+    (await call(ADA, 'POST', '/workflows', { name: 'a', document: atLimit })).statusCode,
+    201,
+  );
+});
+
 test('a workflow with no reaction is refused', async (t) => {
   const { call } = await setup(t);
 

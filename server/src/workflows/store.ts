@@ -60,7 +60,10 @@ function toStored(row: Row): StoredWorkflow {
   return { ...row, document: row.document };
 }
 
-export function prismaWorkflowStore(db: Db): WorkflowStore {
+/** Where the store reports a row it skips; the server passes its logger. */
+export type WorkflowLog = (details: { workflowId: string }, message: string) => void;
+
+export function prismaWorkflowStore(db: Db, log: WorkflowLog = () => {}): WorkflowStore {
   return {
     create: async (userId, name, document) =>
       toStored(await db.workflow.create({ data: { userId, name, document } })),
@@ -73,9 +76,18 @@ export function prismaWorkflowStore(db: Db): WorkflowStore {
     list: async (userId) => {
       const rows = await db.workflow.findMany({
         where: { userId },
-        orderBy: { createdAt: 'desc' },
+        // Two saves in the same millisecond: the later id (uuidv7) comes first
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       });
-      return rows.map(toStored);
+      // One invalid row (edited by hand) must not take the whole list down: skipped and logged
+      return rows.flatMap((row) => {
+        try {
+          return [toStored(row)];
+        } catch {
+          log({ workflowId: row.id }, 'workflow skipped: its document is invalid');
+          return [];
+        }
+      });
     },
 
     update: (userId, id, name, document) =>
