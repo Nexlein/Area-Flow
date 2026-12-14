@@ -3,6 +3,7 @@ export {
   authorizeFor,
   checkOutputs,
   executeRun,
+  isStorableText,
   reactionsOf,
   resolveWorkflow,
   type ExecuteOptions,

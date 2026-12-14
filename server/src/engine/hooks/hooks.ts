@@ -5,6 +5,7 @@ import {
   authorizeFor,
   checkOutputs,
   executeRun,
+  isStorableText,
   NODE_TIMEOUT_MS,
   noCredentials,
   resolveWorkflow,
@@ -91,9 +92,11 @@ export function createEngine({
 
     // First poll: whatever the Action returns, nothing before "now" starts a run (workflow-model.md)
     const events = (cursor === null ? [] : polled.events).filter((event) => {
-      const problem = event.key
-        ? checkOutputs(action.outputs, event.outputs)
-        : 'an event has no key';
+      const problem = !event.key
+        ? 'an event has no key'
+        : !isStorableText(event.key)
+          ? 'a key holds a NUL character or a lone surrogate'
+          : checkOutputs(action.outputs, event.outputs);
       if (problem) log.warn({ workflowId: id, problem }, 'event skipped: against its declaration');
       return problem === null;
     });
@@ -127,11 +130,18 @@ export function createEngine({
           run;
           run = stopped ? null : await store.takeWaitingRun()
         ) {
-          const failure = await executeRun(run, { registry, store, timeoutMs, credentials });
-          log.info(
-            { runId: run.id, workflowId: run.workflowId, failure },
-            failure ? 'run failed' : 'run succeeded',
-          );
+          try {
+            const failure = await executeRun(run, { registry, store, timeoutMs, credentials });
+            log.info(
+              { runId: run.id, workflowId: run.workflowId, failure },
+              failure ? 'run failed' : 'run succeeded',
+            );
+          } catch (error) {
+            log.warn(
+              { runId: run.id, workflowId: run.workflowId, reason: reasonOf(error) },
+              'run not saved: failed as interrupted',
+            );
+          }
         }
       } while (wokenWhileDraining && !stopped);
     })()

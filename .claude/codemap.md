@@ -319,7 +319,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/engine/hooks
 
-- `hooks.ts` (182): The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
+- `hooks.ts` (192): The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
 - `index.ts` (16): The hooks layer: the hook loop and the run loop, and the store they share.
 - `memory-store.ts` (164): The engine's store kept in memory, for the engine's tests: the same promises as the PostgreSQL store (src/runs/store.ts), which test/engi...
 - `store.ts` (38): What the hook loop and the run loop need stored, as one interface: memory-store.ts for the engine's tests, src/runs/store.ts in PostgreSQL.
@@ -327,8 +327,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## server/src/engine/run
 
 - `context.ts` (92): What a node gets from the engine to reach its Service: a fetch held to the Service's origins, and a deadline.
-- `executor.ts` (205): Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
-- `index.ts` (21): The run layer: executes one run, and gives each node its context (a fetch held to its Service, a deadline).
+- `executor.ts` (241): Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
+- `index.ts` (22): The run layer: executes one run, and gives each node its context (a fetch held to its Service, a deadline).
 - `record.ts` (44): What one run records while the executor runs it: the part of the store the executor sees.
 
 ## server/src/engine/workflow
@@ -340,7 +340,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/runs
 
-- `store.ts` (168): The engine's store in PostgreSQL: what the hook loop and the run loop keep across a restart (EngineStore).
+- `store.ts` (172): The engine's store in PostgreSQL: what the hook loop and the run loop keep across a restart (EngineStore).
 
 ## server/src/services
 

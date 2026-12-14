@@ -90,12 +90,16 @@ export function prismaEngineStore(db: Db): EngineStore {
       db.$transaction(async (tx) => {
         const running = await tx.run.findMany({
           where: { status: 'running' },
-          select: { id: true, steps: { where: { status: 'running' }, select: { nodeId: true } } },
+          select: {
+            id: true,
+            steps: { orderBy: { startedAt: 'desc' }, select: { nodeId: true, status: true } },
+          },
         });
         const now = new Date();
         for (const run of running) {
-          const cut = run.steps[0]?.nodeId;
-          if (cut) {
+          const last = run.steps.find((step) => step.status === 'running') ?? run.steps[0];
+          const cut = last?.nodeId ?? 'trigger';
+          if (last?.status === 'running') {
             await tx.runStep.update({
               where: { runId_nodeId: { runId: run.id, nodeId: cut } },
               data: {
@@ -111,7 +115,7 @@ export function prismaEngineStore(db: Db): EngineStore {
               status: 'failed',
               failure: {
                 code: 'interrupted',
-                node: cut ?? 'trigger',
+                node: cut,
                 message: 'the server stopped during this run',
               },
               finishedAt: now,
