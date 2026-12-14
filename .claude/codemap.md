@@ -348,7 +348,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/services/timer
 
-- `every.ts` (62): Action that fires every N minutes, on the clock (UTC): every 15 minutes is :00, :15, :30 and :45.
+- `every.ts` (65): Action that fires every N minutes, counted from midnight UTC each day: every 15 minutes is :00, :15, :30 and :45; every 100 minutes is 00...
 - `index.ts` (16): Timer: starts workflows at fixed times, with no account and no call to any site.
 
 ## server/src/subscriptions
@@ -384,7 +384,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `sealing.test.ts` (57): Tests of token sealing: what a database dump shows is ciphertext, and any changed byte is refused.
 - `subscriptions.test.ts` (314): Tests of the Service account routes: connect with OAuth2 (state, PKCE, callback), list and disconnect, on their success and failure paths...
 - `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
-- `timer.test.ts` (63): Tests of the Timer Service: ticks on the clock, one key per tick, one event after a long stop.
+- `timer.test.ts` (82): Tests of the Timer Service: ticks counted from midnight UTC, one key per tick, one event after a long stop.
 
 ## server/test/fixtures
 

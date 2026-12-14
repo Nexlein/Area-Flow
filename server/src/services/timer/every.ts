@@ -1,7 +1,9 @@
-// Action that fires every N minutes, on the clock (UTC): every 15 minutes is :00, :15, :30 and :45.
+// Action that fires every N minutes, counted from midnight UTC each day: every 15 minutes is :00, :15, :30 and :45;
+// every 100 minutes is 00:00, 01:40 … 23:20, then 00:00 again.
 import { defineAction, type Text } from '../../engine/contract/index.ts';
 
 const MINUTE_MS = 60_000;
+const DAY_MS = 1440 * MINUTE_MS;
 
 const text = (en: string, fr: string): Text => ({ en, fr });
 
@@ -9,8 +11,8 @@ export const every = defineAction({
   name: 'every',
   label: text('Every N minutes', 'Toutes les N minutes'),
   description: text(
-    'Starts the workflow at fixed times, counted from midnight UTC',
-    'Lance le workflow à heures fixes, comptées depuis minuit UTC',
+    'Starts the workflow at fixed times, counted from midnight UTC each day',
+    'Lance le workflow à heures fixes, comptées depuis minuit UTC chaque jour',
   ),
   params: {
     minutes: {
@@ -43,7 +45,8 @@ export const every = defineAction({
     if (cursor === null) return Promise.resolve({ events: [], cursor: next });
 
     const period = minutes * MINUTE_MS;
-    const tick = new Date(Math.floor(now / period) * period);
+    const day = Math.floor(now / DAY_MS) * DAY_MS;
+    const tick = new Date(day + Math.floor((now - day) / period) * period);
     const events =
       tick.getTime() > Date.parse(cursor)
         ? [

@@ -1,4 +1,4 @@
-// Tests of the Timer Service: ticks on the clock, one key per tick, one event after a long stop.
+// Tests of the Timer Service: ticks counted from midnight UTC, one key per tick, one event after a long stop.
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 import type { NodeContext } from '../src/engine/contract/index.ts';
@@ -60,4 +60,23 @@ test('minutes must be a whole number from 1 to 1440', () => {
   for (const minutes of [0, -5, 2.5, 1441]) {
     assert.deepEqual(every.validate?.({ minutes }), [{ param: 'minutes', code: 'out_of_range' }]);
   }
+});
+
+test('a period that does not divide a day starts again at midnight UTC', async () => {
+  const keyAt = async (now: string, cursor: string) => {
+    at(now);
+    return (await every.poll(ctx, { minutes: 100 }, cursor)).events.map((event) => event.key);
+  };
+  assert.deepEqual(await keyAt('2026-12-14T01:45:00.000Z', '2026-12-14T01:30:00.000Z'), [
+    '2026-12-14T01:40:00.000Z',
+  ]);
+  assert.deepEqual(await keyAt('2026-12-14T23:25:00.000Z', '2026-12-14T23:15:00.000Z'), [
+    '2026-12-14T23:20:00.000Z',
+  ]);
+  assert.deepEqual(await keyAt('2026-12-15T00:00:30.000Z', '2026-12-14T23:59:30.000Z'), [
+    '2026-12-15T00:00:00.000Z',
+  ]);
+  assert.deepEqual(await keyAt('2026-12-15T01:45:00.000Z', '2026-12-15T01:30:00.000Z'), [
+    '2026-12-15T01:40:00.000Z',
+  ]);
 });

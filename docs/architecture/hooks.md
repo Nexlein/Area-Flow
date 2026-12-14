@@ -16,6 +16,6 @@ Hooks detect Actions and start the matching workflows with no client open, never
 
 ## Per Action
 
-| Service | Action                                                                     | Detection                                                                 | Event identity                                                                   | Interval              |
-| ------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------- |
-| Timer   | `timer.every`: every N minutes (1 to 1440), on the clock from midnight UTC | Computed from the clock, no call; the cursor is the time of the last poll | The tick's time (ISO 8601, UTC); after a stop, only the latest missed tick fires | 60 s, the hook loop's |
+| Service | Action                                                                                                                                          | Detection                                                                 | Event identity                                                                   | Interval              |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------- |
+| Timer   | `timer.every`: every N minutes (1 to 1440), counted from midnight UTC each day; when N does not divide 1440, the day's last interval is shorter | Computed from the clock, no call; the cursor is the time of the last poll | The tick's time (ISO 8601, UTC); after a stop, only the latest missed tick fires | 60 s, the hook loop's |
