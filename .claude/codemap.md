@@ -6,6 +6,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## (root)
 
 - `.dockerignore` (14): Files kept out of Docker builds.
+- `.env.example` (19): Settings of the Docker Compose stack: copy to .env (gitignored, never committed), then `docker compose up --build`.
 - `.gitattributes` (14): LF everywhere, also on Windows checkouts: hooks and scripts break with CRLF.
 - `.gitignore` (93): Files git never tracks: secrets, dependencies, build output, local settings.
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
