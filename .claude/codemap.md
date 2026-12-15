@@ -12,10 +12,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
 - `.prettierignore` (9): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (362): How to contribute
+- `HOWTOCONTRIBUTE.md` (373): How to contribute
 - `README.md` (85): Area-Flow
-- `HOWTOCONTRIBUTE.md` (372): How to contribute
-- `README.md` (83): Area-Flow
 - `compose.yaml` (67): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
@@ -380,8 +378,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `fake-accounts.ts` (108): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
 - `fake-subscriptions.ts` (153): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
-- `logger.test.ts` (116): Tests that no token, password or key reaches the logs: each scrub rule, then a full run grepped as an evaluator would.
 - `hooks.test.ts` (256): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
+- `logger.test.ts` (116): Tests that no token, password or key reaches the logs: each scrub rule, then a full run grepped as an evaluator would.
 - `oauth2.test.ts` (214): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
 - `openapi.test.ts` (65): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `passwords.test.ts` (39): Tests of password hashing: Argon2id with OWASP parameters, a salt per hash, and a refused malformed hash.
