@@ -64,6 +64,13 @@ export const en = {
   'gallery.form.notifyHint': 'Sent to the email address above.',
   'gallery.form.save': 'Save profile',
   'gallery.saved': 'Profile saved for {name}.',
+
+  'icons.title': 'Icons',
+  'icons.intro': 'Every icon of the app, by the name you give to <Icon name="…" />.',
+  'icons.all.title': 'All icons',
+  'icons.use.title': 'In a button',
+  'icons.use.withText': 'Delete workflow',
+  'icons.use.iconOnly': 'Delete workflow',
 } as const;
 
 /** A dictionary of the clients: every key of the English one, with its text in that language. */

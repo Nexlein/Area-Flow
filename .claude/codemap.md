@@ -86,8 +86,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/src/shared/i18n
 
-- `en.ts` (70): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
-- `fr.ts` (66): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `en.ts` (77): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (73): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
 - `i18n.tsx` (117): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
 
 ## client/src/shared/session
@@ -122,12 +122,14 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `ProtectedRoute.tsx` (14): Route guard: shows its screens only to a logged-in user and sends anyone else to login.
 - `Shell.tsx` (52): Frame around every screen: skip link, language picker and logout, and focus moved to the new screen on each route change.
 - `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
-- `routes.tsx` (19): Route table of the web client: the one place a screen is registered.
+- `routes.tsx` (21): Route table of the web client: the one place a screen is registered.
 
 ## client/src/web/screens
 
 - `ComponentGallery.module.css` (25): Styles of the component gallery: sections stacked on the page rhythm, buttons wrapping on narrow screens.
 - `ComponentGallery.tsx` (113): Example screen of the web client: every shared component in use, the pattern a slice copies for its own screens.
+- `IconGallery.module.css` (46): Styles of the icon gallery: icons in a grid that wraps to the screen width, each above its name.
+- `IconGallery.tsx` (54): Icon gallery of the web client: every icon of the shared list with its name, plus the two ways to use one in a button.
 - `Login.tsx` (47): Login screen, the public page the route guard leads to; the accounts feature (A2) replaces its body with the real sign-in form.
 - `Me.tsx` (19): Example screen to copy: a protected page that loads data from the server and shows the shared loading and error states.
 - `NotFound.tsx` (14): Screen for an address no route matches, so a mistyped link ends on a page of the app rather than a blank one.
@@ -140,6 +142,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
 - `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
 - `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
+- `icons.test.tsx` (33): Tests of the icon gallery: it lists every icon of the shared list by name, in both languages, without accessibility violations.
 - `mount.test.ts` (17): Tests of the shared mount helper: it returns the root element, and fails loudly when the page has none.
 - `routes.test.tsx` (140): Tests of the web client's routing: the guard keeps a logged-out user off protected screens, and the example screen shows the shared states.
 - `setup.ts` (19): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.

@@ -2,6 +2,7 @@
 import { Route } from '@solidjs/router';
 import { ProtectedRoute } from './ProtectedRoute.tsx';
 import { ComponentGallery } from './screens/ComponentGallery.tsx';
+import { IconGallery } from './screens/IconGallery.tsx';
 import { Login } from './screens/Login.tsx';
 import { Me } from './screens/Me.tsx';
 import { NotFound } from './screens/NotFound.tsx';
@@ -13,6 +14,7 @@ export const routes = (
     <Route path="/" component={ProtectedRoute}>
       <Route path="/" component={Me} />
       <Route path="/components" component={ComponentGallery} />
+      <Route path="/icons" component={IconGallery} />
     </Route>
     <Route path="*" component={NotFound} />
   </>
