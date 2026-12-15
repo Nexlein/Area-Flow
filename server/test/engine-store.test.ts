@@ -8,7 +8,9 @@ import { createRegistry } from '../src/engine/contract/index.ts';
 import { createEngine, type EngineLog, type EngineStore } from '../src/engine/hooks/index.ts';
 import type { RunFailure } from '../src/engine/run/index.ts';
 import type { Workflow } from '../src/engine/workflow/index.ts';
+import { prismaRunHistory, type RunHistory } from '../src/runs/history.ts';
 import { prismaEngineStore } from '../src/runs/store.ts';
+import { createMemoryHistory } from './fixtures/memory-history.ts';
 import { createMemoryStore, type MemoryStore } from './fixtures/memory-store.ts';
 import { createTestService } from './fixtures/test-service.ts';
 
@@ -22,6 +24,11 @@ interface RunView {
 /** One store and the workflow API's part of the job, as the tests drive them. */
 interface Harness {
   store(): EngineStore;
+  history(): RunHistory;
+  /** Owns every workflow `add` creates. */
+  owner: string;
+  /** A user with no workflow. */
+  stranger: string;
   /** A new store over the same data, as after a restart of the server. */
   restart(): Promise<void>;
   add(document: Workflow, enabled?: boolean): Promise<string>;
@@ -42,12 +49,18 @@ const event = (key: string) => ({ key, outputs: { subject: `subject ${key}`, siz
 
 function memoryHarness(): Harness {
   const store: MemoryStore = createMemoryStore();
-  let next = 0;
+  const owner = randomUUID();
+  const added = new Set<string>();
+  const history = createMemoryHistory(store, (id) => (added.has(id) ? owner : null));
   return {
     store: () => store,
+    history: () => history,
+    owner,
+    stranger: randomUUID(),
     restart: () => Promise.resolve(),
     add(workflow, enabled = true) {
-      const id = `wf-${++next}`;
+      const id = randomUUID();
+      added.add(id);
       store.putWorkflow(id, workflow, enabled);
       return Promise.resolve(id);
     },
@@ -72,15 +85,21 @@ async function postgresHarness(url: string): Promise<Harness> {
   let store = prismaEngineStore(db);
   // The engine reads every workflow and run of the database: a row left by another test would be polled or run here
   await db.$executeRaw`TRUNCATE "User" CASCADE`;
-  const user = await db.user.create({
-    data: { email: `${randomUUID()}@engine-store.test`, passwordHash: 'unused' },
-  });
+  const newUser = () =>
+    db.user.create({
+      data: { email: `${randomUUID()}@engine-store.test`, passwordHash: 'unused' },
+    });
+  const user = await newUser();
+  const stranger = await newUser();
   const resetTrigger = async (id: string) => {
     await db.triggerState.deleteMany({ where: { workflowId: id } });
     await db.seenOccurrence.deleteMany({ where: { workflowId: id } });
   };
   return {
     store: () => store,
+    history: () => prismaRunHistory(db),
+    owner: user.id,
+    stranger: stranger.id,
     async restart() {
       await db.$disconnect();
       db = createDb(url);
@@ -115,7 +134,7 @@ async function postgresHarness(url: string): Promise<Harness> {
       }));
     },
     async close() {
-      await db.user.delete({ where: { id: user.id } });
+      await db.user.deleteMany({ where: { id: { in: [user.id, stranger.id] } } });
       await db.$disconnect();
     },
   };
@@ -249,6 +268,89 @@ for (const [name, open, skip] of stores) {
         { nodeId: 'trigger', status: 'succeeded' },
         { nodeId: 'node_2', status: 'succeeded' },
       ]);
+    });
+
+    test('a finished run and its steps are never changed', async () => {
+      await h.add(document);
+      const [workflow] = await h.store().enabledWorkflows();
+      await h.store().recordEvents(workflow!, [event('e1')], '1');
+      const run = await h.store().takeWaitingRun();
+      await h.store().startStep(run!.id, 'node_2');
+      const done = { status: 'succeeded', outputs: { text: 'x' }, logs: [] } as const;
+      await h.store().finishStep(run!.id, 'node_2', done);
+      await h.store().finishRun(run!.id, null);
+      const before = await h.history().find(h.owner, run!.id);
+
+      await h.store().finishStep(run!.id, 'node_2', { status: 'failed', error: 'late', logs: [] });
+      await h.store().finishRun(run!.id, { code: 'node_failed', node: 'node_2', message: 'late' });
+      await h.store().failInterrupted();
+
+      assert.deepEqual(await h.history().find(h.owner, run!.id), before);
+    });
+
+    test('the history lists runs newest first, by pages, to the workflow’s owner only', async () => {
+      const id = await h.add(document);
+      await engine().tick();
+      fixture.queue(event('e1'), event('e2'), event('e3'));
+      await engine().tick();
+
+      const first = await h.history().list(h.owner, id, { limit: 2 });
+      assert.ok(first?.next);
+      const second = await h.history().list(h.owner, id, { before: first.next, limit: 2 });
+      const all = [...first.runs, ...(second?.runs ?? [])];
+      assert.equal(second?.next, null);
+      assert.equal(all.length, 3);
+      assert.ok(all.every((run) => run.workflowId === id && run.status === 'succeeded'));
+      const started = all.map((run) => run.startedAt.getTime());
+      assert.deepEqual(
+        started,
+        [...started].sort((a, b) => b - a),
+        'newest first',
+      );
+
+      assert.equal(await h.history().list(h.stranger, id, { limit: 2 }), null);
+      assert.equal(await h.history().list(h.owner, randomUUID(), { limit: 2 }), null);
+    });
+
+    test('the history shows one run: its copy, the trigger’s values, each step', async () => {
+      const failing: Workflow = {
+        ...document,
+        steps: [...document.steps, { id: 'node_3', type: 'test.fail', params: { text: 'x' } }],
+      };
+      const id = await h.add(failing);
+      await engine().tick();
+      fixture.queue(event('e1'));
+      await engine().tick();
+      const page = await h.history().list(h.owner, id, { limit: 1 });
+      const runId = page!.runs[0]!.id;
+
+      const run = await h.history().find(h.owner, runId);
+      assert.ok(run);
+      assert.deepEqual(run.document, failing);
+      assert.equal(run.status, 'failed');
+      assert.deepEqual(run.failure, {
+        code: 'node_failed',
+        node: 'node_3',
+        message: 'the Service refused: 403',
+      });
+      assert.ok(run.finishedAt);
+      assert.deepEqual(
+        run.steps.map(({ nodeId, status, outputs, error }) => ({ nodeId, status, outputs, error })),
+        [
+          { nodeId: 'trigger', status: 'succeeded', outputs: event('e1').outputs, error: null },
+          {
+            nodeId: 'node_2',
+            status: 'succeeded',
+            outputs: { text: 'Got subject e1' },
+            error: null,
+          },
+          { nodeId: 'node_3', status: 'failed', outputs: null, error: 'the Service refused: 403' },
+        ],
+      );
+      assert.ok(run.steps.every((step) => step.finishedAt));
+
+      assert.equal(await h.history().find(h.stranger, runId), null);
+      assert.equal(await h.history().find(h.owner, randomUUID()), null);
     });
 
     test('a disabled workflow is not polled', async () => {
