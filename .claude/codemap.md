@@ -89,8 +89,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/src/shared/i18n
 
-- `en.ts` (106): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
-- `fr.ts` (104): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `en.ts` (137): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (135): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
 - `i18n.tsx` (122): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
 
 ## client/src/shared/session
@@ -120,10 +120,25 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `App.tsx` (13): Root component of the web client: the translations and the router around every screen.
 - `ProtectedRoute.tsx` (14): Route guard: shows its screens only to a logged-in user and sends anyone else to login.
-- `Shell.module.css` (16): Styles of the frame around every screen: the language picker and logout in a compact row at the top right.
-- `Shell.tsx` (62): Frame around every screen: skip link, language picker and logout, and focus moved to the new screen on each route change.
+- `Shell.module.css` (15): Styles of the frame around every screen: a column as tall as the window, the screen taking the space between banner and footer.
+- `Shell.tsx` (55): Frame around every screen: skip link, banner, the screen itself and footer, and focus moved to the new screen on each route change.
 - `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
 - `routes.tsx` (24): Route table of the web client: the one place a screen is registered.
+
+## client/src/web/layout
+
+- `CenteredLayout.module.css` (18): Styles of the centred layout: a card on the page background; auto margins centre it and give way to scrolling when the keyboard shrinks t...
+- `CenteredLayout.tsx` (21): Layout for a short form (login, account): one narrow column in a card, centred when the window has room and at the top when it has not.
+- `ListLayout.module.css` (13): Styles of the list layout: the toolbar's controls in a wrapping row, each field as wide as a search needs.
+- `ListLayout.tsx` (24): Layout for a list of things (workflows, runs): a wide column, the title with its one main action, and room for a search above the list.
+- `SideNav.module.css` (36): Styles of the side navigation: links wrap in a row, and stack in a column once its layout has room (see SidebarLayout.module.css).
+- `SideNav.tsx` (37): Side navigation of the logged-in app: a labelled list of links, the current one marked in the markup, not only by colour.
+- `SidebarLayout.module.css` (45): Styles of the sidebar layout: one column of links over content; at 46 rem of room, links in a sticky column beside the content.
+- `SidebarLayout.tsx` (30): Layout for the logged-in app: side navigation next to the content when there is room, wrapped above it when there is not.
+- `SiteFooter.module.css` (15): Styles of the footer: muted small text on the page background, as wide as the widest page.
+- `SiteFooter.tsx` (13): Content-info landmark of the web client: one quiet line at the foot of every screen, saying what the project is.
+- `SiteHeader.module.css` (45): Styles of the banner: a bar on the surface colour with a hairline under it, the brand on the left and the tools on the right.
+- `SiteHeader.tsx` (36): Banner of the web client: the brand as a way home, the language picker, and logout when someone is logged in.
 
 ## client/src/web/screens
 

@@ -22,6 +22,7 @@ export const en = {
 
   'app.skipLink': 'Skip to the content',
   'app.logout': 'Log out',
+  'app.footer': 'Area-Flow, an Epitech AREA project',
 
   // Shared by the account screens
   'account.email': 'Email address',
@@ -100,6 +101,36 @@ export const en = {
   'gallery.form.notifyHint': 'Sent to the email address above.',
   'gallery.form.save': 'Save profile',
   'gallery.saved': 'Profile saved for {name}.',
+
+  'layouts.title': 'Layouts',
+  'layouts.intro':
+    'Three ready-made page layouts, each previewed as a real screen. Drag the bottom-right corner of a preview to see it at another width.',
+  'layouts.frame': 'Preview of the {name} layout',
+  'layouts.open': 'Open this layout in a full page',
+  'layouts.centered.name': 'Centred form',
+  'layouts.centered.use':
+    'For login and account screens: one narrow column in a card, centred when the window has room.',
+  'layouts.centered.submit': 'Continue',
+  'layouts.list.name': 'List',
+  'layouts.list.use':
+    'For workflows and runs: a wide column, the title with its one main action, and room for a search above the list.',
+  'layouts.list.action': 'New workflow',
+  'layouts.list.search': 'Search workflows',
+  'layouts.list.lastRun': 'Last run 5 minutes ago',
+  'layouts.list.row1': 'Post new issues to chat',
+  'layouts.list.row2': 'Send a daily summary',
+  'layouts.list.row3': 'Save attachments to storage',
+  'layouts.sidebar.name': 'Sidebar',
+  'layouts.sidebar.use':
+    'For the logged-in app: side navigation next to the content, wrapped above it on a narrow screen.',
+  'layouts.sidebar.navLabel': 'Sections',
+  'layouts.sidebar.body':
+    'On a wide screen the navigation stays beside the content. On a narrow one its links wrap above it, so the content keeps the full width.',
+  'layouts.sidebar.alert':
+    'The link of the page you are on is marked in the markup, not only by colour.',
+  'layouts.nav.account': 'Account',
+  'layouts.nav.components': 'Components',
+  'layouts.nav.layouts': 'Layouts',
 } as const;
 
 /** A dictionary of the clients: every key of the English one, with its text in that language. */

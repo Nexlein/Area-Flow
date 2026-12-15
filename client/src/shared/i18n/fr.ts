@@ -22,6 +22,7 @@ export const fr: Messages = {
 
   'app.skipLink': 'Aller au contenu',
   'app.logout': 'Se déconnecter',
+  'app.footer': 'Area-Flow, un projet AREA d’Epitech',
 
   'account.email': 'Adresse e-mail',
   'account.password': 'Mot de passe',
@@ -101,4 +102,34 @@ export const fr: Messages = {
   'gallery.form.notifyHint': "Envoyé à l'adresse e-mail ci-dessus.",
   'gallery.form.save': 'Enregistrer le profil',
   'gallery.saved': 'Profil enregistré pour {name}.',
+
+  'layouts.title': 'Mises en page',
+  'layouts.intro':
+    'Trois mises en page prêtes à l’emploi, chacune présentée comme un vrai écran. Faites glisser le coin inférieur droit d’un aperçu pour le voir à une autre largeur.',
+  'layouts.frame': 'Aperçu de la mise en page {name}',
+  'layouts.open': 'Ouvrir cette mise en page en pleine page',
+  'layouts.centered.name': 'Formulaire centré',
+  'layouts.centered.use':
+    'Pour la connexion et le compte : une colonne étroite dans une carte, centrée quand la fenêtre a la place.',
+  'layouts.centered.submit': 'Continuer',
+  'layouts.list.name': 'Liste',
+  'layouts.list.use':
+    'Pour les workflows et les exécutions : une colonne large, le titre avec son action principale, et de la place pour une recherche au-dessus de la liste.',
+  'layouts.list.action': 'Nouveau workflow',
+  'layouts.list.search': 'Rechercher un workflow',
+  'layouts.list.lastRun': 'Dernière exécution il y a 5 minutes',
+  'layouts.list.row1': 'Publier les nouvelles issues dans le chat',
+  'layouts.list.row2': 'Envoyer un résumé quotidien',
+  'layouts.list.row3': 'Enregistrer les pièces jointes',
+  'layouts.sidebar.name': 'Barre latérale',
+  'layouts.sidebar.use':
+    'Pour l’application connectée : la navigation à côté du contenu, repliée au-dessus sur un écran étroit.',
+  'layouts.sidebar.navLabel': 'Sections',
+  'layouts.sidebar.body':
+    'Sur un écran large, la navigation reste à côté du contenu. Sur un écran étroit, ses liens passent au-dessus, et le contenu garde toute la largeur.',
+  'layouts.sidebar.alert':
+    'Le lien de la page ouverte est repéré dans le code, pas seulement par la couleur.',
+  'layouts.nav.account': 'Compte',
+  'layouts.nav.components': 'Composants',
+  'layouts.nav.layouts': 'Mises en page',
 };
