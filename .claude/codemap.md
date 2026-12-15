@@ -130,8 +130,17 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/src/web/builder
 
+- `AddSlot.tsx` (72): The "+" between two blocks: adds a step there, or asks "step or condition?" where a condition may go.
+- `Block.tsx` (208): A trigger or a step: a box with its Service's mark, the Action chosen inside it, its parameters, and the buttons to move or remove it.
+- `Builder.module.css` (157): Styles of the workflow builder: blocks as cards in one column, joined by a line with a "+" on it, and the condition's branches indented u...
+- `Builder.tsx` (169): The workflow builder: blocks stacked from the trigger down, a "+" between two of them, and Save with the server's refusals shown on the b...
 - `BuilderContext.ts` (29): Shares the builder's draft with its blocks: they read it, change it through one function, and read the save errors that point at them.
+- `ConditionBlock.tsx` (195): The condition block: the value to check, how to compare it, and the two branches that follow, each its own stack of steps.
+- `NumberField.tsx` (38): Number field of the builder: keeps what the user types (`1.` on the way to `1.5`) while the draft holds the number itself.
+- `ParamInput.tsx` (118): One parameter of a block, as the control its declaration asks for: choices, text with values from earlier blocks, a number or a yes/no.
+- `ServiceLogo.tsx` (11): Service mark of a block: the Service's first letter in a tile, until a logo is bundled for it; the name always sits beside it.
 - `catalogue.ts` (43): Reads about.json for the builder: which Services offer a trigger or a reaction, and what a node type declares, in the user's language.
+- `focus.ts` (18): Moves the keyboard to a block once the screen has drawn it: after a "+" or a removal, focus would otherwise fall back to the page.
 - `model.ts` (347): Holds the workflow being built and the rules of the "+" buttons: where a block may be added, moved or removed, and what an earlier block...
 - `saveErrors.ts` (56): Turns the server's refusal of a workflow into errors on the blocks they concern, and each rule it names into a sentence.
 
@@ -155,6 +164,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `accounts.test.tsx` (369): Tests of the account screens: register, confirm, log in and log out, on their success and failure paths, in both languages.
 - `api.test.ts` (83): Tests of the typed API client: it adds the token, turns every failure into one error type, and a refused token ends the session.
 - `app.test.tsx` (20): Tests of the two entry points' root components: each renders its own page, with a named main heading.
+- `builder.test.tsx` (280): Tests of the workflow builder: stacking blocks with "+", the Service-then-Action choice, key paths, the condition, and the server's refus...
 - `builderModel.test.ts` (231): Tests of the builder's model: where a "+" may add a block, how blocks move, which keys a block may use, and how a draft becomes the store...
 - `formErrors.test.ts` (63): Tests of toFormErrors: each rule the server reports goes to its field, a screen's own code above the form, the rest worded by its code.
 - `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
