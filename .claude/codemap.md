@@ -89,8 +89,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/src/shared/i18n
 
-- `en.ts` (143): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
-- `fr.ts` (141): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `en.ts` (214): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (215): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
 - `i18n.tsx` (122): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
 
 ## client/src/shared/session
@@ -126,7 +126,27 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Shell.module.css` (15): Styles of the frame around every screen: a column as tall as the window, the screen taking the space between banner and footer.
 - `Shell.tsx` (55): Frame around every screen: skip link, banner, the screen itself and footer, and focus moved to the new screen on each route change.
 - `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
-- `routes.tsx` (33): Route table of the web client: the one place a screen is registered.
+- `routes.tsx` (41): Route table of the web client: the one place a screen is registered.
+
+## client/src/web/builder
+
+- `AddSlot.tsx` (72): The "+" between two blocks: adds a step there, or asks "step or condition?" where a condition may go.
+- `BlockCard.tsx` (63): A trigger or a step on the stack: a card with only its Service and the Action chosen, and a link to the page where the rest is filled in.
+- `BlockPage.tsx` (204): The page of one block, opened from its card: the Service and Action, their parameters with values from earlier blocks, and the buttons to...
+- `Builder.module.css` (196): Styles of the workflow builder: blocks as cards in one column, joined by a line with a "+" on it, and the condition's branches indented u...
+- `BuilderContext.ts` (44): Shares the builder's draft between its two pages (the stack and a block's own page): they read it, change it through one function, and re...
+- `BuilderProvider.tsx` (108): Holds the workflow being built for both pages of the builder, so a block's page and the stack share one draft, and saves it.
+- `ConditionCard.tsx` (95): The condition on the stack: a card saying what it checks, with a link to its page, and the two branches that follow, each its own stack o...
+- `ConditionPage.tsx` (150): The page of the condition, opened from its card: the value to check, how to compare it and what to compare it with.
+- `NumberField.tsx` (38): Number field of the builder: keeps what the user types (`1.` on the way to `1.5`) while the draft holds the number itself.
+- `ParamInput.tsx` (118): One parameter of a block, as the control its declaration asks for: choices, text with values from earlier blocks, a number or a yes/no.
+- `ServiceLogo.tsx` (11): Service mark of a block: the Service's first letter in a tile, until a logo is bundled for it; the name always sits beside it.
+- `StackPage.tsx` (87): The workflow on one page: its name, the blocks stacked from the trigger down as cards, a "+" between two of them, and Save with the serve...
+- `blockInfo.ts` (26): What both pages say of a block from the draft alone: whether it is a trigger or a reaction, and its name ("Trigger", "Step 2", "If true ·...
+- `catalogue.ts` (43): Reads about.json for the builder: which Services offer a trigger or a reaction, and what a node type declares, in the user's language.
+- `focus.ts` (18): Moves the keyboard to a block once the screen has drawn it: after a "+" or a removal, focus would otherwise fall back to the page.
+- `model.ts` (347): Holds the workflow being built and the rules of the "+" buttons: where a block may be added, moved or removed, and what an earlier block...
+- `saveErrors.ts` (56): Turns the server's refusal of a workflow into errors on the blocks they concern, and each rule it names into a sentence.
 
 ## client/src/web/layout
 
@@ -159,14 +179,19 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Me.tsx` (19): Example screen to copy: a protected page that loads data from the server and shows the shared loading and error states.
 - `NotFound.tsx` (14): Screen for an address no route matches, so a mistyped link ends on a page of the app rather than a blank one.
 - `Register.tsx` (84): Registration screen: email and password, then "check your inbox", worded the same whether or not the address was taken.
+- `WorkflowBuilder.tsx` (27): Workflow builder screen: loads the catalogue (about.json) from the server and keeps the draft for both of its pages (the stack, and a blo...
 - `accountParts.tsx` (65): Pieces the account screens share: the logged-out guard, the email field and its texts, the submit that keeps its failure, and a result th...
 - `galleryApi.ts` (15): Stand-in for the profile endpoint the component gallery calls: a module of its own, so tests replace it the way they will replace the rea...
+- `workflowsApi.ts` (19): Stand-in for the workflow save endpoint, which dev does not have yet: a module of its own, so the builder screen swaps it for the real ca...
 
 ## client/test
 
 - `accounts.test.tsx` (369): Tests of the account screens: register, confirm, log in and log out, on their success and failure paths, in both languages.
 - `api.test.ts` (83): Tests of the typed API client: it adds the token, turns every failure into one error type, and a refused token ends the session.
 - `app.test.tsx` (20): Tests of the two entry points' root components: each renders its own page, with a named main heading.
+- `builder.test.tsx` (396): Tests of the workflow builder: cards that show only a Service and an Action, each block's own page for the rest, "+" to stack blocks, key...
+- `builderModel.test.ts` (231): Tests of the builder's model: where a "+" may add a block, how blocks move, which keys a block may use, and how a draft becomes the store...
+- `builderScreen.test.tsx` (85): Tests of the builder screen: it sits behind the guard and loads the catalogue before it shows the builder.
 - `formErrors.test.ts` (63): Tests of toFormErrors: each rule the server reports goes to its field, a screen's own code above the form, the rest worded by its code.
 - `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
 - `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
@@ -177,10 +202,12 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `routes.test.tsx` (140): Tests of the web client's routing: the guard keeps a logged-out user off protected screens, and the example screen shows the shared states.
 - `setup.ts` (19): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
 - `theme.test.ts` (82): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
+- `workflowsApi.test.ts` (37): Tests of the builder's stand-in save: it answers after its delay, and refuses a workflow with no reaction in the server's shape.
 
 ## client/test/support
 
 - `axe.ts` (29): Automated accessibility check of the client tests: runs axe-core's WCAG 2.2 A and AA rules on rendered markup.
+- `builderAbout.ts` (52): A small about.json for the builder's tests: a Service with a trigger that publishes two keys, and one with a reaction that takes a text.
 - `render.tsx` (8): Renders a piece of UI the way the app does: inside the translations provider, so components can read their texts.
 - `server.ts` (18): Stand-in for the network in tests: the typed client really runs, only the HTTP answer is scripted.
 
@@ -223,7 +250,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `hooks.md` (22): Hooks
 - `persistence-model.md` (49): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
-- `workflow-model.md` (135): Workflow model and failure semantics
+- `workflow-model.md` (182): Workflow model and failure semantics
 
 ## docs/features
 
