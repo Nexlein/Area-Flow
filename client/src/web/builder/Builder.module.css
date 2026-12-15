@@ -15,6 +15,7 @@
 }
 
 .block {
+  position: relative;
   display: grid;
   gap: var(--space-4);
   padding: var(--space-4);
@@ -29,22 +30,60 @@
   box-shadow: var(--focus-ring);
 }
 
-.blockHeader {
+/* A card of the stack: the Service and the Action, and nothing else; the whole card is the link to the block's page */
+.cardMain {
   display: flex;
   align-items: center;
   gap: var(--space-3);
 }
 
-.blockTitle {
+.cardText {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.cardTitle {
   margin: 0;
-  flex: 1;
   font-size: var(--text-lg);
   line-height: var(--leading-tight);
 }
 
-.serviceName {
+.cardAction {
+  margin: 0;
   color: var(--color-text-muted);
-  font-weight: 400;
+}
+
+/* The head of the condition's card: the link covers it, not the branches below, which hold cards of their own */
+.cardHead {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* The link stretches over the card (the nearest positioned ancestor), so a click anywhere on it opens the block */
+.cardLink {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.cardLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
+.cardLink:hover {
+  color: var(--color-primary);
+}
+
+.cardLink:focus-visible {
+  outline: none;
+}
+
+.cardLink:focus-visible::after {
+  box-shadow: var(--focus-ring);
 }
 
 .blockActions {

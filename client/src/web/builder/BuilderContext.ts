@@ -1,4 +1,4 @@
-// Shares the builder's draft with its blocks: they read it, change it through one function, and read the save errors that point at them.
+// Shares the builder's draft between its two pages (the stack and a block's own page): they read it, change it through one function, and read the save errors that point at blocks.
 import { createContext, useContext, type Accessor } from 'solid-js';
 import type { About } from './catalogue.ts';
 import type { Draft } from './model.ts';
@@ -7,6 +7,17 @@ import type { Draft } from './model.ts';
 export interface BlockError {
   param?: string;
   code: string;
+}
+
+/** What the stack page needs to save: the state of the form around the blocks. */
+export interface BuilderForm {
+  /** True once a save was tried with no name: the name field then says so. */
+  nameMissing: Accessor<boolean>;
+  saved: Accessor<boolean>;
+  busy: Accessor<boolean>;
+  /** The text of a failure that belongs to no block (the network, a refusal the client has no place for). */
+  failureText: Accessor<string | undefined>;
+  submit: () => Promise<void>;
 }
 
 export interface BuilderContextValue {
@@ -18,6 +29,10 @@ export interface BuilderContextValue {
   announce: (message: string) => void;
   /** The save errors of one block, `trigger`, `condition` or `document` included. */
   errorsOf: (node: string) => readonly BlockError[];
+  /** The address of the stack page, and of the page of the block with this id. */
+  stackPath: string;
+  blockPath: (id: string) => string;
+  form: BuilderForm;
 }
 
 export const BuilderContext = createContext<BuilderContextValue>();

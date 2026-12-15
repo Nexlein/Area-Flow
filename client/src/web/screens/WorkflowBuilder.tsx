@@ -1,23 +1,26 @@
-// Workflow builder screen: loads the catalogue (about.json) from the server, then hands it to the builder with an empty workflow and the save call.
+// Workflow builder screen: loads the catalogue (about.json) from the server and keeps the draft for both of its pages (the stack, and a block's own page, its child routes).
+import type { RouteSectionProps } from '@solidjs/router';
 import { api, call } from '../../shared/api/client.ts';
 import { Resource } from '../../shared/api/Resource.tsx';
-import { useI18n } from '../../shared/i18n/i18n.tsx';
-import { Builder } from '../builder/Builder.tsx';
+import { BuilderProvider } from '../builder/BuilderProvider.tsx';
 import { emptyDraft } from '../builder/model.ts';
 import { saveWorkflow } from './workflowsApi.ts';
 
-export function WorkflowBuilder() {
-  const { t } = useI18n();
+export const BUILDER_PATH = '/workflows/new';
 
+export function WorkflowBuilder(props: RouteSectionProps) {
   return (
     <Resource load={() => call(api.GET('/about.json'))}>
       {(about) => (
-        <Builder
+        // The provider sits above the child routes, so the draft survives a trip to a block's page and back
+        <BuilderProvider
           about={about}
           initial={emptyDraft()}
-          title={t('builder.title.new')}
+          basePath={BUILDER_PATH}
           save={saveWorkflow}
-        />
+        >
+          {props.children}
+        </BuilderProvider>
       )}
     </Resource>
   );

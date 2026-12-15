@@ -89,8 +89,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/src/shared/i18n
 
-- `en.ts` (210): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
-- `fr.ts` (211): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `en.ts` (214): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (215): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
 - `i18n.tsx` (122): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
 
 ## client/src/shared/session
@@ -126,19 +126,23 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Shell.module.css` (15): Styles of the frame around every screen: a column as tall as the window, the screen taking the space between banner and footer.
 - `Shell.tsx` (55): Frame around every screen: skip link, banner, the screen itself and footer, and focus moved to the new screen on each route change.
 - `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
-- `routes.tsx` (35): Route table of the web client: the one place a screen is registered.
+- `routes.tsx` (41): Route table of the web client: the one place a screen is registered.
 
 ## client/src/web/builder
 
 - `AddSlot.tsx` (72): The "+" between two blocks: adds a step there, or asks "step or condition?" where a condition may go.
-- `Block.tsx` (208): A trigger or a step: a box with its Service's mark, the Action chosen inside it, its parameters, and the buttons to move or remove it.
-- `Builder.module.css` (157): Styles of the workflow builder: blocks as cards in one column, joined by a line with a "+" on it, and the condition's branches indented u...
-- `Builder.tsx` (169): The workflow builder: blocks stacked from the trigger down, a "+" between two of them, and Save with the server's refusals shown on the b...
-- `BuilderContext.ts` (29): Shares the builder's draft with its blocks: they read it, change it through one function, and read the save errors that point at them.
-- `ConditionBlock.tsx` (195): The condition block: the value to check, how to compare it, and the two branches that follow, each its own stack of steps.
+- `BlockCard.tsx` (63): A trigger or a step on the stack: a card with only its Service and the Action chosen, and a link to the page where the rest is filled in.
+- `BlockPage.tsx` (204): The page of one block, opened from its card: the Service and Action, their parameters with values from earlier blocks, and the buttons to...
+- `Builder.module.css` (196): Styles of the workflow builder: blocks as cards in one column, joined by a line with a "+" on it, and the condition's branches indented u...
+- `BuilderContext.ts` (44): Shares the builder's draft between its two pages (the stack and a block's own page): they read it, change it through one function, and re...
+- `BuilderProvider.tsx` (108): Holds the workflow being built for both pages of the builder, so a block's page and the stack share one draft, and saves it.
+- `ConditionCard.tsx` (95): The condition on the stack: a card saying what it checks, with a link to its page, and the two branches that follow, each its own stack o...
+- `ConditionPage.tsx` (150): The page of the condition, opened from its card: the value to check, how to compare it and what to compare it with.
 - `NumberField.tsx` (38): Number field of the builder: keeps what the user types (`1.` on the way to `1.5`) while the draft holds the number itself.
 - `ParamInput.tsx` (118): One parameter of a block, as the control its declaration asks for: choices, text with values from earlier blocks, a number or a yes/no.
 - `ServiceLogo.tsx` (11): Service mark of a block: the Service's first letter in a tile, until a logo is bundled for it; the name always sits beside it.
+- `StackPage.tsx` (87): The workflow on one page: its name, the blocks stacked from the trigger down as cards, a "+" between two of them, and Save with the serve...
+- `blockInfo.ts` (26): What both pages say of a block from the draft alone: whether it is a trigger or a reaction, and its name ("Trigger", "Step 2", "If true ·...
 - `catalogue.ts` (43): Reads about.json for the builder: which Services offer a trigger or a reaction, and what a node type declares, in the user's language.
 - `focus.ts` (18): Moves the keyboard to a block once the screen has drawn it: after a "+" or a removal, focus would otherwise fall back to the page.
 - `model.ts` (347): Holds the workflow being built and the rules of the "+" buttons: where a block may be added, moved or removed, and what an earlier block...
@@ -175,7 +179,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Me.tsx` (19): Example screen to copy: a protected page that loads data from the server and shows the shared loading and error states.
 - `NotFound.tsx` (14): Screen for an address no route matches, so a mistyped link ends on a page of the app rather than a blank one.
 - `Register.tsx` (84): Registration screen: email and password, then "check your inbox", worded the same whether or not the address was taken.
-- `WorkflowBuilder.tsx` (24): Workflow builder screen: loads the catalogue (about.json) from the server, then hands it to the builder with an empty workflow and the sa...
+- `WorkflowBuilder.tsx` (27): Workflow builder screen: loads the catalogue (about.json) from the server and keeps the draft for both of its pages (the stack, and a blo...
 - `accountParts.tsx` (65): Pieces the account screens share: the logged-out guard, the email field and its texts, the submit that keeps its failure, and a result th...
 - `galleryApi.ts` (15): Stand-in for the profile endpoint the component gallery calls: a module of its own, so tests replace it the way they will replace the rea...
 - `workflowsApi.ts` (19): Stand-in for the workflow save endpoint, which dev does not have yet: a module of its own, so the builder screen swaps it for the real ca...

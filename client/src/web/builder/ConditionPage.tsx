@@ -1,17 +1,17 @@
-// The condition block: the value to check, how to compare it, and the two branches that follow, each its own stack of steps.
+// The page of the condition, opened from its card: the value to check, how to compare it and what to compare it with.
+import { A } from '@solidjs/router';
 import { For, Show } from 'solid-js';
 import { useI18n } from '../../shared/i18n/i18n.tsx';
 import { Alert } from '../../shared/ui/Alert.tsx';
 import { Button } from '../../shared/ui/Button.tsx';
 import { Icon } from '../../shared/ui/Icon.tsx';
+import { Page } from '../../shared/ui/Page.tsx';
 import { SelectField } from '../../shared/ui/SelectField.tsx';
 import { TextField } from '../../shared/ui/TextField.tsx';
 import { Toggle } from '../../shared/ui/Toggle.tsx';
-import { AddSlot } from './AddSlot.tsx';
-import { Block } from './Block.tsx';
+import { actionLabel } from './blockInfo.ts';
 import { useBuilder } from './BuilderContext.ts';
-import { findNode, localized } from './catalogue.ts';
-import { blockElementId, focusBlock } from './focus.ts';
+import { localized } from './catalogue.ts';
 import {
   keysBefore,
   removeCondition,
@@ -24,13 +24,13 @@ import { saveErrorKey } from './saveErrors.ts';
 import styles from './Builder.module.css';
 
 /** What each kind of value can be compared with (workflow-model.md, "Condition types"): text is not ordered, yes/no is not a size. */
-const OPERATORS: Record<PublishedKey['type'], readonly Operator[]> = {
+export const OPERATORS: Record<PublishedKey['type'], readonly Operator[]> = {
   string: ['equals', 'not_equals', 'contains'],
   number: ['equals', 'not_equals', 'greater_than', 'less_than'],
   boolean: ['equals', 'not_equals'],
 };
 
-export function ConditionBlock() {
+export function ConditionPage() {
   const builder = useBuilder();
   const { t, locale } = useI18n();
   const condition = () => builder.draft().condition;
@@ -39,14 +39,7 @@ export function ConditionBlock() {
     keys().find(
       (key) => key.node === condition()?.left?.node && key.key === condition()?.left?.key,
     );
-  const blockName = (id: string) => {
-    const type = [builder.draft().trigger, ...builder.draft().steps].find((n) => n.id === id)?.type;
-    const declared = type ? findNode(builder.about, type) : undefined;
-    return declared ? localized(declared.label, locale()) : id;
-  };
   const operators = () => OPERATORS[left()?.type ?? 'string'];
-  const titleId = `${blockElementId('condition')}-title`;
-  const errors = () => builder.errorsOf('condition');
 
   function pick(value: string): void {
     const key = keys().find((candidate) => `${candidate.node}.${candidate.key}` === value);
@@ -61,35 +54,15 @@ export function ConditionBlock() {
     );
   }
 
-  function remove(): void {
-    builder.edit(removeCondition);
-    builder.announce(t('builder.removed', { block: t('builder.condition') }));
-    // The last block of the chain is where the condition was added from
-    const last = builder.draft().steps.at(-1)?.id ?? 'trigger';
-    focusBlock(last);
-  }
-
   return (
     <Show when={condition()}>
       {(current) => (
-        <section
-          id={blockElementId('condition')}
-          class={styles.block}
-          aria-labelledby={titleId}
-          tabIndex={-1}
-        >
-          <header class={styles.blockHeader}>
-            <h2 id={titleId} class={styles.blockTitle}>
-              {t('builder.condition')}
-            </h2>
-            <div class={styles.blockActions}>
-              <Button variant="danger" onClick={remove}>
-                <Icon name="trash" label={t('builder.condition.remove')} />
-              </Button>
-            </div>
-          </header>
+        <Page title={t('builder.condition')} width="narrow">
+          <p>
+            <A href={builder.stackPath}>{t('builder.back')}</A>
+          </p>
 
-          <For each={errors()}>
+          <For each={builder.errorsOf('condition')}>
             {(error) => (
               <Alert tone="error">
                 <p>{t(saveErrorKey(error.code))}</p>
@@ -105,7 +78,7 @@ export function ConditionBlock() {
                 ...keys().map((key) => ({
                   value: `${key.node}.${key.key}`,
                   label: t('builder.insert.option', {
-                    block: blockName(key.node),
+                    block: actionLabel(builder.draft(), builder.about, key.node, locale()),
                     key: localized(key.label, locale()),
                   }),
                 })),
@@ -158,37 +131,19 @@ export function ConditionBlock() {
             </Show>
           </div>
 
-          <For each={['then', 'else'] as const}>
-            {(branch) => {
-              const ids = () => current()[branch].map((node) => node.id);
-              const name = () => t(`builder.branch.${branch}`);
-              return (
-                <section class={styles.branch} aria-label={name()}>
-                  <h3 class={styles.branchTitle}>{name()}</h3>
-                  <AddSlot place={branch} index={0} branch={name()} />
-                  <Show when={ids().length === 0}>
-                    <p class={styles.empty}>{t('builder.branch.empty')}</p>
-                  </Show>
-                  <ol class={styles.stack}>
-                    {/* Keyed by id, not by object: a block rebuilt on each keystroke would lose the focus */}
-                    <For each={ids()}>
-                      {(id, index) => (
-                        <li class={styles.stackItem}>
-                          <Block
-                            id={id}
-                            kind="reaction"
-                            title={`${name()} · ${t('builder.step', { n: index() + 1 })}`}
-                          />
-                          <AddSlot place={branch} index={index() + 1} branch={name()} />
-                        </li>
-                      )}
-                    </For>
-                  </ol>
-                </section>
-              );
-            }}
-          </For>
-        </section>
+          <div class={styles.blockActions}>
+            <Button
+              variant="danger"
+              onClick={() => {
+                // The page then finds its condition gone and returns to the stack
+                builder.edit(removeCondition);
+                builder.announce(t('builder.removed', { block: t('builder.condition') }));
+              }}
+            >
+              <Icon name="trash" label={t('builder.condition.remove')} />
+            </Button>
+          </div>
+        </Page>
       )}
     </Show>
   );
