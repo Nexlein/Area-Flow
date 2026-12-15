@@ -285,6 +285,7 @@ What a node must do, and why: [`workflow-model.md`, Node types](docs/architectur
 | --------- | ---------------------------------------------------------------- | ---------- |
 | Screen    | [Add a screen](#add-a-screen)                                    | F1         |
 | Component | [Add a component](#add-a-component)                              | F2         |
+| Icon      | [Add an icon](#add-an-icon)                                      | F2         |
 | Text      | [Add a text](#add-a-text)                                        | F2         |
 
 #### Add a screen
@@ -335,6 +336,7 @@ Shared components live in `client/src/shared/ui/`, so the Android client can reu
 | `Toggle`                   | On or off: `checked`, `onChange`                                                  | A switch operable with the keyboard; it moves only once `checked` follows, so a refused change shows                              |
 | `Button`                   | An action: `variant` `primary` (one per screen), `secondary` or `danger`          | Never submits unless `type="submit"`; `busy` keeps focus and ignores presses                                                      |
 | `Alert`                    | A message: `tone` `info`, `success`, `warning` or `error`                         | Its kind read aloud and shown by an icon, not only by colour; only errors interrupt                                               |
+| `Icon`                     | A drawing by name: `<Icon name="trash" />` ([Add an icon](#add-an-icon))          | Hidden from screen readers; with `label`, named for an icon-only button                                                           |
 | `LanguageSwitcher`         | The language picker                                                               | Each language in its own name and `lang`                                                                                          |
 
 1. Extend a component with a prop before adding a new one. A new one starts from a native element (`button`, `input`, `select`, `dialog`): keyboard and screen reader support come with it.
@@ -344,6 +346,20 @@ Shared components live in `client/src/shared/ui/`, so the Android client can reu
 5. Show it in the gallery, so reviewers see it.
 
 `npm run check` then runs ESLint with `jsx-a11y-x` (strict) and Vitest with axe-core (WCAG 2.2 A and AA) on every component test. jsdom has no layout, so axe skips contrast there; `theme.test.ts` checks the colour tokens instead.
+
+#### Add an icon
+
+Icons live in one list, [`client/src/shared/ui/icons.ts`](client/src/shared/ui/icons.ts): a name and the SVG paths of its drawing on a 20×20 grid, strokes only. The `Icon` component, the `IconName` type and the `/icons` gallery all read that list, so a new entry shows everywhere and a wrong name fails the typecheck.
+
+| Use                               | Write                                                | Why                                                                                                            |
+| --------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| An icon beside a text             | `<Icon name="trash" />` then the text                | Hidden from screen readers: the text already says it                                                           |
+| An icon alone in a button or link | `<Icon name="trash" label={t('workflow.delete')} />` | The translated `label` is the control's accessible name; without it the button is mute                         |
+| A different size                  | `--icon-size: 2rem` on the icon's parent             | Size and colour (the text colour) come from [`theme.css`](client/src/shared/ui/theme.css), never from the icon |
+
+1. Add the entry to `icons.ts`, named by what it shows (`x-circle`), not by where it is used (`error`), in alphabetical order. Draw it ourselves or copy from a source whose licence allows it, and say where in the file's comment: no icon library is installed.
+2. Draw on the 20×20 grid with strokes only (the component sets width 2, round caps and joins, no fill), so every icon looks like one set.
+3. Nothing else to write: the gallery lists it and the tests cover it. Open `/icons` to check the drawing at 32 px.
 
 #### Add a text
 
