@@ -123,7 +123,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Shell.module.css` (15): Styles of the frame around every screen: a column as tall as the window, the screen taking the space between banner and footer.
 - `Shell.tsx` (55): Frame around every screen: skip link, banner, the screen itself and footer, and focus moved to the new screen on each route change.
 - `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
-- `routes.tsx` (24): Route table of the web client: the one place a screen is registered.
+- `routes.tsx` (31): Route table of the web client: the one place a screen is registered.
 
 ## client/src/web/layout
 
@@ -146,6 +146,10 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `ComponentGallery.module.css` (25): Styles of the component gallery: sections stacked on the page rhythm, buttons wrapping on narrow screens.
 - `ComponentGallery.tsx` (113): Example screen of the web client: every shared component in use, the pattern a slice copies for its own screens.
 - `Confirm.tsx` (94): Email confirmation screen, opened from the emailed link: confirms only on a press, since mail scanners open links on their own.
+- `LayoutDemos.module.css` (21): Styles of the sample screens: list rows as bordered tiles, and reading-width body text.
+- `LayoutDemos.tsx` (90): Sample screens, one per layout: real shared components inside each layout, which the layout gallery previews and tests render.
+- `LayoutGallery.module.css` (45): Styles of the layout gallery: each preview in a frame whose width can be dragged, to see the layout at a phone's width and a desktop's.
+- `LayoutGallery.tsx` (44): Layout gallery of the web client: each page layout previewed as a real screen in a frame you can resize, with what it is for.
 - `Login.tsx` (68): Login screen, the public page the route guard leads to: email and password, and the server's refusal worded for the user.
 - `Me.tsx` (19): Example screen to copy: a protected page that loads data from the server and shows the shared loading and error states.
 - `NotFound.tsx` (14): Screen for an address no route matches, so a mistyped link ends on a page of the app rather than a blank one.
@@ -162,6 +166,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
 - `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
 - `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
+- `layout.test.tsx` (167): Tests of the page layouts: each one has the landmarks of a page, a skip link that works, a keyboard order, and passes the accessibility c...
 - `mount.test.ts` (17): Tests of the shared mount helper: it returns the root element, and fails loudly when the page has none.
 - `routes.test.tsx` (140): Tests of the web client's routing: the guard keeps a logged-out user off protected screens, and the example screen shows the shared states.
 - `setup.ts` (19): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
@@ -169,7 +174,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/test/support
 
-- `axe.ts` (22): Automated accessibility check of the client tests: runs axe-core's WCAG 2.2 A and AA rules on rendered markup.
+- `axe.ts` (29): Automated accessibility check of the client tests: runs axe-core's WCAG 2.2 A and AA rules on rendered markup.
 - `render.tsx` (8): Renders a piece of UI the way the app does: inside the translations provider, so components can read their texts.
 - `server.ts` (18): Stand-in for the network in tests: the typed client really runs, only the HTTP answer is scripted.
 
