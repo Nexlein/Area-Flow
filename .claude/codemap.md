@@ -86,7 +86,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `client.ts` (80): The typed client every screen calls the server through: paths and bodies are checked against the OpenAPI, the token is added, a refused t...
 - `errors.ts` (41): The one error every server call fails with, so screens handle a refused request, a validation error and a lost network alike.
 - `formErrors.ts` (34): Turns a failed server call into the errors a Form shows: each broken rule next to its field, anything else above the form.
-- `schema.d.ts` (1711): Types of the server's API, generated from server/openapi.json by scripts/api-types.ts: never edit by hand.
+- `schema.d.ts` (1891): Types of the server's API, generated from server/openapi.json by scripts/api-types.ts: never edit by hand.
 
 ## client/src/shared/i18n
 
@@ -258,7 +258,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## docs/architecture
 
 - `README.md` (113): Architecture
-- `auth.md` (155): Authentication and delegated access
+- `auth.md` (156): Authentication and delegated access
 - `hooks.md` (22): Hooks
 - `persistence-model.md` (49): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
@@ -365,7 +365,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src
 
-- `app.ts` (62): Builds the Fastify application without listening, so tests can use inject().
+- `app.ts` (64): Builds the Fastify application without listening, so tests can use inject().
 - `config.ts` (85): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
 - `logger.ts` (73): The server's logger: every line is scrubbed of tokens, passwords and keys before it is written (SYS-SECRETS).
@@ -380,10 +380,11 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## server/src/api
 
 - `about.ts` (110): Serves about.json: the Services, Actions and REActions the server offers, built from the registry alone.
-- `accounts.ts` (168): Local accounts: registration, email confirmation, login and logout.
-- `auth.ts` (68): Bearer session guard: every route is protected unless it sets `config: { public: true }`.
+- `accounts.ts` (169): Local accounts: registration, email confirmation, login and logout.
+- `auth.ts` (69): Bearer session guard: every route is protected unless it sets `config: { public: true }`.
 - `errors.ts` (107): The one error shape every endpoint answers with, and the handler that produces it.
 - `health.ts` (21): Liveness probe for Docker Compose: public, no dependency checked.
+- `limits.ts` (30): Request limits per client address: a wide one on every route, a tight one on the account routes.
 - `me.ts` (34): Example endpoint to copy: the caller's account.
 - `openapi.ts` (51): Generates the OpenAPI description from the route schemas and serves it with a browsable UI.
 - `runs.ts` (155): Run history: a workflow's runs, newest first, and one run with each step's status, outputs and error.
@@ -472,8 +473,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `hooks.test.ts` (348): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `logger.test.ts` (116): Tests that no token, password or key reaches the logs: each scrub rule, then a full run grepped as an evaluator would.
 - `oauth2.test.ts` (214): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
-- `openapi.test.ts` (65): Tests that the committed OpenAPI description matches the routes, and that it is served.
+- `openapi.test.ts` (66): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `passwords.test.ts` (39): Tests of password hashing: Argon2id with OWASP parameters, a salt per hash, and a refused malformed hash.
+- `rate-limit.test.ts` (88): Tests of the request limits: a tight one on the account routes, a wide one on every other route.
 - `registry.test.ts` (198): Tests of the registry: which Service declarations start the server and which stop it.
 - `runs.test.ts` (237): Tests of the run history routes: a workflow's runs by pages, one run in full, only to the workflow's owner, never a token.
 - `sealing.test.ts` (57): Tests of token sealing: what a database dump shows is ciphertext, and any changed byte is refused.

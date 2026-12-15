@@ -7,6 +7,7 @@ import { DECOY_HASH, hashPassword, verifyPassword } from '../accounts/passwords.
 import type { AccountStore } from '../accounts/store.ts';
 import { hashToken, newToken, sessionOf } from './auth.ts';
 import { HttpError, errorResponses } from './errors.ts';
+import { AUTH_LIMIT } from './limits.ts';
 
 export interface AccountDeps {
   store: AccountStore;
@@ -43,7 +44,7 @@ export function accountRoutes(
   app.post(
     '/auth/register',
     {
-      config: { public: true },
+      config: { public: true, rateLimit: AUTH_LIMIT },
       schema: {
         tags: ['accounts'],
         summary: 'Create an account and email a confirmation link',
@@ -93,7 +94,7 @@ export function accountRoutes(
   app.post(
     '/auth/confirm',
     {
-      config: { public: true },
+      config: { public: true, rateLimit: AUTH_LIMIT },
       schema: {
         tags: ['accounts'],
         summary: 'Confirm an email with the token of its link',
@@ -119,7 +120,7 @@ export function accountRoutes(
   app.post(
     '/auth/login',
     {
-      config: { public: true },
+      config: { public: true, rateLimit: AUTH_LIMIT },
       schema: {
         tags: ['accounts'],
         summary: 'Open a session',
