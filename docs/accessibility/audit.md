@@ -13,17 +13,19 @@ An honest report: what was measured, with which tool, on which screens, what was
 
 ## Screens
 
-| Client | Screen | Tool or check | Findings | Fixed | Left, and why |
-| ------ | ------ | ------------- | -------- | ----- | ------------- |
+| Client | Screen           | Tool or check                                                                                                                                                                    | Findings                                                                                                                                                      | Fixed                                                                                                                              | Left, and why                                                     |
+| ------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Web    | Services         | axe-core on the catalogue, a failed connect, the disconnect question and the connection outcome (`client/test/services.test.tsx`); keyboard and focus asserted in the same tests | Focus fell to the page when a pressed button gave way; a page restored by Back from the provider kept Connect busy; a connection outcome could go unannounced | Focus moves to the question, back to the button that replaced the pressed one, and to the outcome; Back makes Connect usable again | Contrast: measured on the colour tokens only, jsdom has no layout |
+| Web    | Service callback | axe-core on its return to the Services screen, success and refusal (`client/test/services.test.tsx`)                                                                             | None: it only says the connection is finishing, then hands over to the Services screen                                                                        | —                                                                                                                                  | —                                                                 |
 
 ## Languages
 
 Both clients in at least two languages over the whole main flow.
 
-| Client  | Languages       | Screens checked in each | Missing strings                                         |
-| ------- | --------------- | ----------------------- | ------------------------------------------------------- |
-| Web     | English, French | Component gallery       | None: a key missing from a language fails the typecheck |
-| Android |                 |                         |                                                         |
+| Client  | Languages       | Screens checked in each                       | Missing strings                                         |
+| ------- | --------------- | --------------------------------------------- | ------------------------------------------------------- |
+| Web     | English, French | Component gallery, Services, Service callback | None: a key missing from a language fails the typecheck |
+| Android |                 |                                               |                                                         |
 
 ## Summary
 
