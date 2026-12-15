@@ -104,6 +104,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Field.tsx` (76): Labelled form field of the clients: ties a label, a hint and an error message to one control, so they are read together.
 - `Form.module.css` (42): Styles of Form: fields stacked with even rhythm, and an error summary framed in the danger colour.
 - `Form.tsx` (125): Form of the clients: submits without reloading, is busy until the submit settles, then moves focus to the errors it is given.
+- `Icon.module.css` (12): Styles of Icon: drawn in the surrounding text colour at the theme's icon size; a parent resizes it by setting --icon-size.
+- `Icon.tsx` (25): Icon of the clients: a drawing picked by name, in the text colour and the theme's icon size, hidden from screen readers unless it carries...
 - `LanguageSwitcher.tsx` (25): Language picker of the clients: each language listed in its own name and marked with its `lang`, so it is read correctly.
 - `Page.module.css` (22): Styles of Page: one readable column, generous space between sections, a title set tight and heavy.
 - `Page.tsx` (22): Screen frame of the clients: the main landmark, the screen's one h1, and the browser tab title (WCAG 2.4.2).
@@ -111,7 +113,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `TextField.tsx` (37): Text field of the clients: a native input inside a labelled Field, for names, emails, passwords and URLs.
 - `Toggle.module.css` (80): Styles of Toggle: a track and a knob drawn on the checkbox itself, the knob springing to the right and filling when on.
 - `Toggle.tsx` (49): On/off switch of the clients: a native checkbox exposed as a switch, showing the state its owner holds, not its own.
-- `theme.css` (129): Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables.
+- `icons.ts` (21): Every icon of the clients, stored by name as SVG paths on a 20×20 grid: the one list `Icon` draws from and the `/icons` gallery shows.
+- `theme.css` (130): Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables.
 
 ## client/src/web
 
@@ -154,6 +157,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `button.test.tsx` (61): Tests of Button: a safe default type, a busy state that keeps focus but ignores presses, and no accessibility violation.
 - `field.test.tsx` (87): Tests of the form fields: label, hint, error and required state reach assistive technology, in both languages.
 - `form.test.tsx` (128): Tests of Form: submission without reload, an error summary that takes focus and leads to each field, and no double submission.
+- `icon.test.tsx` (49): Tests of Icon and its list: decorative unless labelled, an icon-only button keeps its name, and every listed icon draws something.
 - `page.test.tsx` (58): Tests of Page and LanguageSwitcher: one main landmark with its h1 and tab title, and a language picker that relabels the page.
 - `toggle.test.tsx` (60): Tests of Toggle: a named switch, operable with the keyboard, that shows the state its owner holds rather than its own.
 

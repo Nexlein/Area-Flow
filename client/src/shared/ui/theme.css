@@ -52,6 +52,7 @@
   --shadow-md: 0 3px 8px rgb(34 25 39 / 0.18);
   --control-height: 2.75rem; /* 44 px: well above the 24 px target of WCAG 2.5.8, comfortable on touch */
   --focus-ring: 3px solid var(--color-focus);
+  --icon-size: 1.25rem; /* an icon beside body text; a component sets it on itself to resize its icons */
 
   /* Motion: short feedback on what the person does, and a soft entrance for messages; off under reduced motion */
   --duration-fast: 120ms;
