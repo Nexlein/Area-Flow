@@ -38,7 +38,7 @@ export function sessionOf(request: FastifyRequest): Session {
   return request.session;
 }
 
-/** Call on the root instance before any route. */
+/** Call on the root instance after `installLimits`, before any route. */
 export function installAuth(app: FastifyInstance, findSession: FindSession): void {
   app.decorateRequest('session', null);
 
@@ -58,8 +58,9 @@ export function installAuth(app: FastifyInstance, findSession: FindSession): voi
       if (!session) throw unauthenticated();
       request.session = session;
     };
-    // onRequest: before the body is parsed, so an anonymous caller learns nothing from validation
-    route.onRequest = [guard, ...[route.onRequest ?? []].flat()];
+    // onRequest: before the body is parsed, so an anonymous caller learns nothing from validation. Last: after the
+    // request limit, so a caller guessing tokens is counted before any session lookup
+    route.onRequest = [...[route.onRequest ?? []].flat(), guard];
   });
 }
 

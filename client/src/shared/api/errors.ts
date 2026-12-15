@@ -11,6 +11,7 @@ export const KNOWN_CODES = [
   'NETWORK',
   'WORKFLOW_NOT_FOUND',
   'RUN_NOT_FOUND',
+  'RATE_LIMITED',
 ] as const;
 export type KnownCode = (typeof KNOWN_CODES)[number];
 

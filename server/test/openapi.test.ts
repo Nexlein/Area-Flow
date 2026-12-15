@@ -47,6 +47,7 @@ test('every operation documents a success and its errors', async () => {
         `${at} has no success response`,
       );
       assert.ok(statuses.includes('500'), `${at} does not document 500`);
+      assert.ok(statuses.includes('429'), `${at} does not document 429`);
       if (operation.security) assert.ok(statuses.includes('401'), `${at} does not document 401`);
     }
   }

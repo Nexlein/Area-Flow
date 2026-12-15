@@ -177,8 +177,8 @@ Copy [`server/src/api/me.ts`](server/src/api/me.ts).
 
 1. One file per domain in `server/src/api/`, exporting `xxxRoutes(app)`; call it in `server/src/app.ts`.
 2. Use `app.withTypeProvider<TypeBoxTypeProvider>()` and describe `params`, `querystring`, `body` and every `response` with TypeBox: the same schema validates, types the handler and writes the OpenAPI.
-3. Routes are protected by default; read the caller with `sessionOf(request)`. Only a route anyone may call sets `config: { public: true }`.
-4. To fail, `throw new HttpError(status, 'CODE', 'message')` and declare the status with `...errorResponses(status)`; an undeclared status answers 500. 400, 401 and 500 are declared for you.
+3. Routes are protected by default; read the caller with `sessionOf(request)`. Only a route anyone may call sets `config: { public: true }`. Every route is limited per client address; a public route that checks a secret (a password, a token) also sets `rateLimit: AUTH_LIMIT` of `limits.ts`.
+4. To fail, `throw new HttpError(status, 'CODE', 'message')` and declare the status with `...errorResponses(status)`; an undeclared status answers 500. 400, 401, 429 and 500 are declared for you.
 5. Test with `app.inject()`: the success and each error, in `server/test/`.
 6. `npm run openapi -w server` and commit `server/openapi.json`; the test fails until you do.
 

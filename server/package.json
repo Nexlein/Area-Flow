@@ -17,6 +17,7 @@
     "check": "npm run -s lint && npm run -s typecheck && npm run -s test"
   },
   "dependencies": {
+    "@fastify/rate-limit": "11.3.0",
     "@fastify/swagger": "9.10.0",
     "@fastify/swagger-ui": "6.1.5",
     "@fastify/type-provider-typebox": "6.3.1",
