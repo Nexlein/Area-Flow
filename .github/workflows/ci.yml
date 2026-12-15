@@ -1,5 +1,5 @@
 # Repo-wide checks on every contribution: secret scan over the full history, formatting, tooling tests, fresh code map.
-# Lint, tests and build of the server, web and mobile clients are added as jobs once the stack is chosen (docs/plan/).
+# Each workspace's lint, typecheck, tests (and the client's web and mobile builds) run inside `npm run check`.
 # Third-party actions are pinned by commit SHA (a repository setting requires it); Dependabot bumps them.
 name: CI
 
@@ -30,6 +30,17 @@ jobs:
     if: github.repository_owner != 'EpitechPGE3-2026'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # The server's store tests run against it (TEST_DATABASE_URL); same image as compose.yaml.
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_USER: area
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: area_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U area -d area_test" --health-interval 2s --health-timeout 3s --health-retries 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -94,7 +105,7 @@ jobs:
           esac
 
       # Installs every tool pinned in mise.toml (Node, gitleaks, actionlint, shellcheck): same versions as local.
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
       # The gitleaks binary, not gitleaks-action: the action requires a license key on organization repos.
       - name: Secret scan (gitleaks)
@@ -119,7 +130,14 @@ jobs:
 
       - run: npm ci
 
+      - name: Migrate the test database
+        run: npm exec -w server -- prisma migrate deploy
+        env:
+          DATABASE_URL: postgres://area:ci-only@localhost:5432/area_test
+
       - run: npm run check
+        env:
+          TEST_DATABASE_URL: postgres://area:ci-only@localhost:5432/area_test
 
       - name: Code map is up to date
         run: |

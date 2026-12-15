@@ -4,7 +4,7 @@ Epitech Tek3 AREA (G-YEP-500): an IFTTT-like automation platform. Server (all bu
 
 ## Current state
 
-Milestone 1 (Plan; dates: [`docs/plan/task-breakdown.md`](docs/plan/task-breakdown.md#timeline)). **Stack proposed, not accepted:** Fastify ([ADR 0001](docs/adr/0001-backend-fastify.md)), Solid with Capacitor ([ADR 0002](docs/adr/0002-frontend-solid-capacitor.md)), PostgreSQL ([ADR 0003](docs/adr/0003-persistence-postgresql.md)) with Prisma ([ADR 0004](docs/adr/0004-access-layer-prisma.md)). Write "proposed", never "chosen". No server, web or mobile code until the team accepts them; what is left before that: [`docs/plan/README.md`](docs/plan/README.md).
+Milestone 1 (Plan; dates: [`docs/plan/task-breakdown.md`](docs/plan/task-breakdown.md#timeline)). **Stack accepted** (2026-12-07, #37): Fastify ([ADR 0001](docs/adr/0001-backend-fastify.md)), Solid with Capacitor ([ADR 0002](docs/adr/0002-frontend-solid-capacitor.md)), PostgreSQL ([ADR 0003](docs/adr/0003-persistence-postgresql.md)) with Prisma ([ADR 0004](docs/adr/0004-access-layer-prisma.md)). MVP in three phases ([`docs/plan/task-breakdown.md`](docs/plan/task-breakdown.md#mvp-roadmap)): architecture (two members on the client, two on the server), then one full-stack slice per member (accounts, Services, workflows, runs and hooks), then release. MVP scope: local login and the web client; OIDC and mobile screens come at the Final.
 
 ## Read when needed
 
@@ -51,6 +51,6 @@ Personal preferences for your own agent (style, level of detail) go in `CLAUDE.l
 
 ## Commands
 
-`npm run check` (format, typecheck, tests; pre-push and CI run it) · `npm run format` · `npm run codemap` · `npm test`
+`npm run check` (format, typecheck, tests, then each workspace's lint, typecheck and tests; pre-push and CI run it) · `npm run format` · `npm run codemap` · `npm test` · `npm run check -w server` · `docker compose up --build`
 
 Done = the issue's "Done when" is met, `npm run check` passes, and the docs and ADRs the change touches are updated.

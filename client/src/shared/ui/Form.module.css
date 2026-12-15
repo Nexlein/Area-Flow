@@ -1,0 +1,30 @@
+/* Styles of Form: fields stacked with even rhythm, and the errors about the whole form framed in the danger colour. */
+
+.form {
+  display: grid;
+  gap: var(--space-6);
+  justify-items: start;
+}
+
+.form > * {
+  width: 100%;
+}
+
+.form > button {
+  width: auto;
+}
+
+.summary {
+  max-width: var(--measure);
+  padding: var(--space-4);
+  border: 3px solid var(--color-danger);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  animation: var(--animate-enter);
+}
+
+.summaryText {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: 600;
+}

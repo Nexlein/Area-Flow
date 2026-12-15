@@ -1,6 +1,6 @@
 # ADR 0003: Persistence: PostgreSQL
 
-**Status:** Proposed · **Date:** 2026-11-24 · **Owner:** Nexlein · **Issues:** #28
+**Status:** Accepted · **Date:** 2026-11-24 · **Owner:** Nexlein · **Issues:** #28, #37
 
 ## Why a record
 
@@ -56,3 +56,4 @@ The weighted matrix and how fragile it is: [`../plan/tech-persistence.md`](../pl
 
 - 2026-11-24: created, `Proposed`. Awaiting the team's acceptance; each member scores the matrix first.
 - 2026-11-24: the access layer (Prisma) moved to its own record, [ADR 0004](0004-access-layer-prisma.md): one decision per record.
+- 2026-12-07: `Accepted` by the team (#37). Decision unchanged.

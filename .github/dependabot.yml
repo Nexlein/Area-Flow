@@ -2,7 +2,7 @@
 # after merging one, merge main back into dev. This file is read from main: changes count once on main.
 version: 2
 updates:
-  # Root tooling (lint-staged, Prettier, TypeScript). Add one entry per server/web/mobile package with the stack.
+  # Root tooling and the npm workspaces (one shared lockfile).
   - package-ecosystem: npm
     directory: /
     target-branch: dev
@@ -17,9 +17,26 @@ updates:
       # TypeScript 7.0 ships no tsserver, so editors lose it: before merging the 7.1 PR, check code navigation
       - dependency-name: typescript
         versions: ['7.0.x']
+      # Solid stays on 1.x (ADR 0002): 2.0 and the packages that require it move together, in a planned migration
+      - dependency-name: solid-js
+        versions: ['>=2.0.0']
+      - dependency-name: '@solidjs/router'
+        versions: ['>=2.0.0']
+      - dependency-name: '@solidjs/testing-library'
+        versions: ['>=1.0.0']
+      - dependency-name: vite-plugin-solid
+        versions: ['>=3.0.0']
     commit-message:
       prefix: chore(deps)
+    # A dependency joins the first group it matches, so these come before npm-minor-patch
     groups:
+      # Packages released on one version: a major moves them in one PR (#144 took @capacitor/core 9 alone)
+      capacitor:
+        patterns: ['@capacitor/*']
+        update-types: [major]
+      prisma:
+        patterns: ['prisma', '@prisma/*']
+        update-types: [major]
       npm-minor-patch:
         update-types: [minor, patch]
 
@@ -34,4 +51,38 @@ updates:
       prefix: ci(deps)
     groups:
       actions:
+        patterns: ['*']
+
+  # Base images of the Dockerfiles: the server and the Android build
+  - package-ecosystem: docker
+    directories: ['/server', '/client']
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    ignore:
+      # A major is a planned move: Node follows mise.toml, the JDK ADR 0007
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    commit-message:
+      prefix: build(deps)
+    groups:
+      docker-images:
+        patterns: ['*']
+
+  # Images of compose.yaml: PostgreSQL (minor pinned, tech-persistence.md) and Mailpit
+  - package-ecosystem: docker-compose
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    ignore:
+      # A PostgreSQL major needs a data upgrade, not a tag change
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    commit-message:
+      prefix: build(deps)
+    groups:
+      compose-images:
         patterns: ['*']

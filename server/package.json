@@ -1,0 +1,39 @@
+{
+  "name": "@area-flow/server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Application server: Fastify HTTP API holding all business logic",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "postinstall": "prisma generate",
+    "start": "node src/server.ts",
+    "openapi": "node scripts/openapi.ts",
+    "lint": "eslint --flag unstable_native_nodejs_ts_config .",
+    "typecheck": "tsc",
+    "test": "node --test \"test/*.test.ts\"",
+    "check": "npm run -s lint && npm run -s typecheck && npm run -s test"
+  },
+  "dependencies": {
+    "@fastify/rate-limit": "11.3.0",
+    "@fastify/swagger": "9.10.0",
+    "@fastify/swagger-ui": "6.1.5",
+    "@fastify/type-provider-typebox": "6.3.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "fastify": "5.12.8",
+    "nodemailer": "10.6.6",
+    "typebox": "1.4.9"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "eslint": "10.16.0",
+    "prisma": "7.10.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "8.75.0"
+  }
+}

@@ -1,6 +1,6 @@
 # ADR 0004: Database access layer: Prisma
 
-**Status:** Proposed · **Date:** 2026-11-24 · **Owner:** Nexlein · **Issues:** #28
+**Status:** Accepted · **Date:** 2026-11-24 · **Owner:** Nexlein · **Issues:** #28, #37
 
 ## Why a record
 
@@ -53,3 +53,4 @@ The access-layer matrix and how fragile it is: [`../plan/tech-persistence.md`](.
 ## History
 
 - 2026-11-24: created, `Proposed`, from the access-layer part of [ADR 0003](0003-persistence-postgresql.md). Awaiting the team's acceptance; each member scores the access-layer matrix first.
+- 2026-12-07: `Accepted` by the team (#37). Decision unchanged.

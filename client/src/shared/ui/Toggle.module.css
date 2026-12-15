@@ -1,0 +1,80 @@
+/* Styles of Toggle: a track and a knob drawn on the checkbox itself, the knob springing to the right and filling when on. */
+
+.toggle {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-3);
+  align-items: center;
+  max-width: var(--measure);
+}
+
+.input {
+  position: relative;
+  width: 3rem;
+  height: 1.75rem;
+  margin: 0;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  cursor: pointer;
+  appearance: none;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
+}
+
+.input:hover:not(:checked, :disabled) {
+  border-color: var(--color-text-muted);
+}
+
+.input::before {
+  content: '';
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--duration-base) var(--ease-spring),
+    width var(--duration-fast) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out);
+}
+
+/* Pressed, the knob stretches toward where it will go */
+.input:active:not(:disabled)::before {
+  width: 1.375rem;
+}
+
+.input:checked {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+.input:checked::before {
+  background: var(--color-on-primary);
+  transform: translateX(1.25rem);
+}
+
+.input:checked:active:not(:disabled)::before {
+  transform: translateX(1rem);
+}
+
+.input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.label {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hint {
+  grid-column: 2;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

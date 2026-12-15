@@ -1,0 +1,14 @@
+# Files kept out of Docker builds.
+.git
+**/node_modules
+**/.env
+**/.env.*
+docs
+.claude
+CLAUDE.local.md
+# Client build output and the generated Android project: the image rebuilds both
+client/dist
+client/build
+client/android
+# The Prisma client: the server image generates its own
+server/src/generated

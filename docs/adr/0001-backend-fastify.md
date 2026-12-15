@@ -1,6 +1,6 @@
 # ADR 0001: Back-end framework: Fastify
 
-**Status:** Proposed · **Date:** 2026-11-23 · **Owner:** TeddyBertrand · **Issues:** #19
+**Status:** Accepted · **Date:** 2026-11-23 · **Owner:** TeddyBertrand · **Issues:** #19, #37
 
 ## Why a record
 
@@ -58,3 +58,4 @@ The weighted matrix, its weights, and how fragile the ranking is are in [`../pla
 - 2026-11-23: created, `Proposed`. Awaiting the team's acceptance.
 - 2026-11-23: the matrix gains the learning-curve and oral-defense criterion (weight 3); Fastify now leads, 66 against 65. Each member scores the matrix before acceptance.
 - 2026-11-24: recorded that without the learning-curve row Effect leads, 59 against 54; the probes renumbered 0 to 5 as in the runs. Decision unchanged.
+- 2026-12-07: `Accepted` by the team (#37). Decision unchanged.
