@@ -159,7 +159,7 @@ test('a tampered token is refused, never sent, and the account kept for the user
 
   await assert.rejects(credentials('wf', oauthService), NotConnectedError);
   assert.deepEqual(calls, []);
-  assert.deepEqual(warnings, [{ service: 'acme', token: 'access' }]);
+  assert.deepEqual(warnings, [{ service: 'acme', kind: 'access' }]);
   assert.equal(store.rows.size, 1);
 });
 

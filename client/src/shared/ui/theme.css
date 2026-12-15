@@ -85,6 +85,16 @@ body {
   text-size-adjust: 100%;
 }
 
+/* Links in the brand plum, underlined so colour is not their only cue (WCAG 1.4.1) */
+a {
+  color: var(--color-primary);
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
 /* Keyboard focus is always visible (WCAG 2.4.7); the offset keeps the ring clear of filled buttons */
 :focus-visible {
   outline: var(--focus-ring);

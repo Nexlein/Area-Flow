@@ -39,9 +39,13 @@
   color: var(--tone); /* Icon draws in the text colour */
 }
 
+/* A long unbroken word, such as an email address at 375 px, wraps instead of widening the page (WCAG 1.4.10);
+   min-width lets the grid column shrink below that word */
 .body {
   display: grid;
   gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .title {

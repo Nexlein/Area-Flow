@@ -23,12 +23,48 @@ export const en = {
   'app.skipLink': 'Skip to the content',
   'app.logout': 'Log out',
 
+  // Shared by the account screens
+  'account.email': 'Email address',
+  'account.password': 'Password',
+  'account.emailInvalid': 'Enter an email address like name@example.com',
+  'account.emailTooLong': 'Use at most 254 characters for your email address',
+  'account.fieldInvalid': 'Check this field and try again',
+
+  'register.title': 'Create your account',
+  'register.intro': 'Your workflows stay yours. We will email you a link to confirm the address.',
+  'register.passwordHint': 'Between 8 and 128 characters. A few unrelated words make a strong one.',
+  'register.passwordTooShort': 'Use at least 8 characters for your password',
+  'register.passwordTooLong': 'Use at most 128 characters for your password',
+  'register.submit': 'Create account',
+  'register.MAIL_UNAVAILABLE':
+    'We could not send the confirmation email. Try again in a few minutes.',
+  'register.sentTitle': 'Check your inbox',
+  'register.sent':
+    'If {email} is not confirmed yet, a confirmation link is on its way. Open it soon to finish, before it expires.',
+  'register.haveAccount': 'Already have an account?',
+  'register.toLogin': 'Log in',
+
+  'confirm.title': 'Confirm your email',
+  'confirm.intro': 'One step left: confirm this address to activate your account.',
+  'confirm.submit': 'Confirm my email',
+  'confirm.doneTitle': 'Email confirmed',
+  'confirm.done': 'Your account is ready.',
+  'confirm.toLogin': 'Log in',
+  'confirm.invalidTitle': 'This link no longer works',
+  'confirm.invalid':
+    'It is unknown, already used or expired. Not confirmed yet? Register again with the same address to get a new link.',
+  'confirm.alreadyConfirmed': 'Already confirmed?',
+  'confirm.toRegister': 'Register again',
+
   'login.title': 'Log in',
-  'login.intro': 'The sign-in form comes with the accounts feature.',
-  'login.devTitle': 'Development only',
-  'login.devToken': 'Session token',
-  'login.devHint': 'Paste a token the server accepts to try the protected screens.',
-  'login.devSubmit': 'Use this token',
+  'login.intro': 'Welcome back. Log in to see and run your workflows.',
+  'login.passwordMissing': 'Enter your password',
+  'login.submit': 'Log in',
+  'login.INVALID_CREDENTIALS': 'The email address or password is wrong. Check both and try again.',
+  'login.EMAIL_NOT_CONFIRMED':
+    'Confirm your email address first: open the link we emailed you. Lost it? Register again for a new one.',
+  'login.noAccount': 'New to Area-Flow?',
+  'login.toRegister': 'Create an account',
 
   'notFound.title': 'Page not found',
   'notFound.back': 'Back to the home page',

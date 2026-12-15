@@ -1,4 +1,5 @@
 # Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
+# Settings come from .env, copied from .env.example: no secret is written here or baked into an image (SYS-SECRETS).
 name: area-flow
 
 services:
@@ -9,15 +10,16 @@ services:
       target: server
     environment:
       PORT: '8080'
-      DATABASE_URL: postgres://area:${POSTGRES_PASSWORD:-local-only}@db:5432/area
+      DATABASE_URL: postgres://area:${POSTGRES_PASSWORD:?copy .env.example to .env}@db:5432/area
       SMTP_URL: smtp://mailpit:1025
-      # Vite's dev server until the web client has its Compose service
-      WEB_URL: ${WEB_URL:-http://localhost:5173}
-      # From .env, never a default here: the key of the Service tokens stays out of the repository. Without it the
-      # server stops at startup and says how to generate one (docs/security/SEC-CRYPTO.md)
-      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:-}
+      WEB_URL: ${WEB_URL:?copy .env.example to .env}
+      # From .env, never a default here: the key of the Service tokens stays out of the repository
+      # (docs/security/SEC-CRYPTO.md). Without it Compose refuses to start, like for the other required values
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:?generate it once with the command of HOWTOCONTRIBUTE.md section 1}
       # Each OAuth2 Service adds its app here, from .env, as `OAUTH_<SERVICE>_CLIENT_ID: ${OAUTH_<SERVICE>_CLIENT_ID:-}`
       # and the same for _CLIENT_SECRET (HOWTOCONTRIBUTE.md, "1. Setup"): without them the server stops and names them
+      OAUTH_GITHUB_CLIENT_ID: ${OAUTH_GITHUB_CLIENT_ID:-}
+      OAUTH_GITHUB_CLIENT_SECRET: ${OAUTH_GITHUB_CLIENT_SECRET:-}
     ports:
       - '8080:8080'
     depends_on:
@@ -38,7 +40,7 @@ services:
       dockerfile: server/Dockerfile
       target: migrate
     environment:
-      DATABASE_URL: postgres://area:${POSTGRES_PASSWORD:-local-only}@db:5432/area
+      DATABASE_URL: postgres://area:${POSTGRES_PASSWORD:?copy .env.example to .env}@db:5432/area
     depends_on:
       db:
         condition: service_healthy
@@ -47,7 +49,7 @@ services:
     image: postgres:18.7-alpine
     environment:
       POSTGRES_USER: area
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env}
       POSTGRES_DB: area
     # No published port (ADR 0003)
     volumes:

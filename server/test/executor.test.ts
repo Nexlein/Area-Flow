@@ -9,7 +9,7 @@ import {
 } from '../src/engine/contract/index.ts';
 import { executeRun, type Credentials } from '../src/engine/run/index.ts';
 import type { NodeInstance, Workflow } from '../src/engine/workflow/index.ts';
-import { createMemoryStore } from '../src/engine/hooks/index.ts';
+import { createMemoryStore } from './fixtures/memory-store.ts';
 import { createTestService } from './fixtures/test-service.ts';
 
 const node = (id: string, type: string, params: Record<string, Value>): NodeInstance => ({
@@ -37,7 +37,8 @@ async function runOnce(
   const registry = createRegistry([fixture.service]);
   const store = createMemoryStore();
   store.putWorkflow('wf', document);
-  await store.recordEvents('wf', document, [{ key: 'event-1', outputs }], '1');
+  const [workflow] = await store.enabledWorkflows();
+  await store.recordEvents(workflow!, [{ key: 'event-1', outputs }], '1');
   const queued = await store.takeWaitingRun();
   assert.ok(queued);
   const failure = await executeRun(queued, { registry, store, timeoutMs });
@@ -227,12 +228,8 @@ test('a node of an OAuth2 Service acts with its owner’s token, and fails as no
   const runWith = async (credentials?: Credentials) => {
     const store = createMemoryStore();
     store.putWorkflow('wf', document);
-    await store.recordEvents(
-      'wf',
-      document,
-      [{ key: 'e', outputs: { subject: 's', size: 1 } }],
-      '1',
-    );
+    const [workflow] = await store.enabledWorkflows();
+    await store.recordEvents(workflow!, [{ key: 'e', outputs: { subject: 's', size: 1 } }], '1');
     const queued = await store.takeWaitingRun();
     return { failure: await executeRun(queued!, { registry, store, credentials }), store };
   };

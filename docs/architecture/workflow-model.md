@@ -71,7 +71,7 @@ The builder's form is chosen in W2 (#118). Whatever it is (blocks, a step list, 
 | A stored workflow no longer matches the registry (node type removed, new required parameter) | Enabling it runs the save check again and refuses. A run checks its copy first: if it fails, the run fails with code `workflow_outdated` and the workflow is disabled, for the user to edit | One failed run, then silence, instead of a failure every poll. Avoided upstream: a shipped node type is never renamed, a new parameter is optional or has a default | 0005                          |
 | An optional published key (an email's CC) is referenced                                      | Allowed at save; when absent at run time, the missing-value rule applies                                                                                                                    | The user decides whether the workflow should depend on it                                                                                                           | 0005                          |
 | A reaction fails: stop, continue, or retry                                                   | Stop: the step and the run fail, no later step or branch runs; no retry before ENG-RETRY (Final)                                                                                            | A later step would often need the failed step's values; a retry could post twice without idempotency                                                                | executor B4 (#108), ENG-RETRY |
-| Run states and transitions                                                                   |                                                                                                                                                                                             |                                                                                                                                                                     | run recording H2 (#119)       |
+| Run states and transitions                                                                   | `waiting`, `running`, then `succeeded` or `failed`, both final; see [Run lifecycle](#run-lifecycle)                                                                                         | An interrupted run fails instead of resuming, so no step runs twice                                                                                                 | run recording H2 (#119)       |
 | Two occurrences of an Action at once: order, concurrency                                     | Each becomes its own run, in the order the Action returned them; runs execute one at a time, oldest first                                                                                   | Simple to reason about; a slow run waits at most its steps' deadlines ([ADR 0006](../adr/0006-hooks-in-process-polling.md))                                         | hooks B4 (#108), H1 (#114)    |
 | Save errors returned: format, first or all                                                   |                                                                                                                                                                                             |                                                                                                                                                                     | workflow API W1 (#113)        |
 
@@ -103,7 +103,24 @@ What the engine guarantees a node, and what a node must do:
 
 ## Run lifecycle
 
-State diagram (Mermaid `stateDiagram-v2`) once the run states are decided (H2, #119).
+```mermaid
+stateDiagram-v2
+    [*] --> waiting: the hook loop records an occurrence
+    waiting --> running: the run loop takes it, oldest first
+    running --> succeeded: every step of the path taken succeeded
+    running --> failed: a step or the condition fails (failure code)
+    running --> failed: the server stopped during it (interrupted, at the next start)
+    succeeded --> [*]
+    failed --> [*]
+```
+
+| Rule                                                                                                    | Why                                                                     |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `succeeded` and `failed` are final: the store ignores any later write to a finished run or step         | The history shows what happened, never a late overwrite                 |
+| The trigger is the run's first step, already `succeeded`, its outputs the values that started the run   | One place for every node's values, the trigger's included               |
+| A step records its status, outputs, error and log lines; never a token or a whole response              | Third-party tokens never reach a client, a log or the repository        |
+| A node the run never reached has no step                                                                | The steps say what ran; the run's copy of the workflow says what didn't |
+| `GET /workflows/{id}/runs` lists runs newest first, by pages; `GET /runs/{id}` shows one with its steps | 404 for another user's workflow or run, so its existence is not leaked  |
 
 ## Failure semantics
 
@@ -113,6 +130,6 @@ State diagram (Mermaid `stateDiagram-v2`) once the run states are decided (H2, #
 | The workflow no longer matches the registry                                     | Run failed with `workflow_outdated`; workflow disabled                                                                 | node, code, time                         | no                         |
 | A reaction throws (the Service refuses, an unexpected answer)                   | Run failed at that node, with the node's message (`node_failed`)                                                       | node, message, time                      | no (ENG-RETRY)             |
 | A poll or a step takes more than 30 s                                           | For a step: run failed at that node (`node_timeout`). For a poll: nothing; the next poll retries from the same cursor  | node, code, time; a poll: the server log | a poll: at the next period |
-| A node returns outputs against its declaration                                  | Run failed at that node (`invalid_output`): a Service bug                                                              | node, which output, time                 | no                         |
-| The server stops during a step                                                  | Run failed at that node (`interrupted`), never run twice                                                               | node, code, time                         | no (ENG-RETRY)             |
+| A node returns outputs against its declaration, or text with a NUL character    | Run failed at that node (`invalid_output`): a Service bug; a trigger's event is skipped, the rest of its poll is saved | node, which output, time                 | no                         |
+| The server stops during a step, or cannot save it                               | Run failed at the last node started (`interrupted`), never run twice                                                   | node, code, time                         | no (ENG-RETRY)             |
 | The owner's account on the node's Service is missing, dead or its token refused | Run failed at that node (`not_connected`): connect the account again. For a poll: nothing; polls resume once connected | node, code, time; a poll: the server log | a poll: at the next period |
