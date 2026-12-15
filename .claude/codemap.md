@@ -391,7 +391,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/engine/hooks
 
-- `hooks.ts` (192): The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
+- `hooks.ts` (204): The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
 - `index.ts` (10): The hooks layer: the hook loop and the run loop, and the store they share.
 - `store.ts` (38): What the hook loop and the run loop need stored, as one interface: test/fixtures/memory-store.ts for the tests, src/runs/store.ts in Post...
 

@@ -39,7 +39,7 @@ export interface EngineOptions {
 }
 
 export interface Engine {
-  /** Fails the runs a previous stop interrupted, then polls now and every `pollEveryMs`, and runs what waits. */
+  /** Fails the runs a previous stop interrupted, then polls now and every `pollEveryMs`, and runs what waits apart. */
   start(): Promise<void>;
   /** Stops scheduling and waits for the poll and the run in progress: a run is never cut by a clean stop. */
   stop(): Promise<void>;
@@ -125,8 +125,9 @@ export function createEngine({
     draining = (async () => {
       do {
         wokenWhileDraining = false;
+        // Once stopped, no run starts: not even the first one of a drain begun by a poll that was ending
         for (
-          let run = await store.takeWaitingRun();
+          let run = stopped ? null : await store.takeWaitingRun();
           run;
           run = stopped ? null : await store.takeWaitingRun()
         ) {
@@ -152,19 +153,30 @@ export function createEngine({
     return draining;
   }
 
+  /** One poll round, never two at once: a call while one runs waits for that one. */
+  function pollRound(): Promise<void> {
+    polling ??= poll()
+      .catch((error: unknown) => log.warn({ reason: reasonOf(error) }, 'poll round failed'))
+      .finally(() => {
+        polling = null;
+      });
+    return polling;
+  }
+
   async function tick(): Promise<void> {
-    polling = poll().catch((error: unknown) =>
-      log.warn({ reason: reasonOf(error) }, 'poll round failed'),
-    );
-    await polling;
-    polling = null;
+    await pollRound();
     await drain();
   }
 
-  /** The next period starts when this one ends, so two periods never overlap. */
-  async function period(): Promise<void> {
-    await tick();
-    if (!stopped) timer = setTimeout(() => void period(), pollEveryMs);
+  /**
+   * A poll starts every period, however long the runs take: the next period is scheduled before this one works, and
+   * the drain runs apart from the poll. A period that finds the previous poll still running joins it instead of
+   * starting another.
+   */
+  function period(): void {
+    if (stopped) return;
+    timer = setTimeout(period, pollEveryMs);
+    void pollRound().then(drain);
   }
 
   return {
@@ -174,7 +186,7 @@ export function createEngine({
       if (interrupted > 0)
         log.warn({ count: interrupted }, 'runs cut by the last stop marked failed');
       log.info({ pollEveryMs }, 'hook loop started');
-      void period();
+      period();
     },
     async stop() {
       stopped = true;
