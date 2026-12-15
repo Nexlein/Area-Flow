@@ -12,6 +12,8 @@ import {
 import { createDb } from './db.ts';
 import { createEngine } from './engine/hooks/index.ts';
 import { createRegistry } from './engine/contract/index.ts';
+import { loggerOptions } from './logger.ts';
+import { prismaRunHistory } from './runs/history.ts';
 import { prismaEngineStore } from './runs/store.ts';
 import { services } from './services/index.ts';
 import { createConnections, isOAuth2Service } from './subscriptions/connections.ts';
@@ -52,13 +54,14 @@ const subscriptionDeps = {
 const connections = createConnections({ ...subscriptionDeps, webUrl: config.webUrl });
 const app = await buildApp({
   registry,
-  logger: true,
+  logger: loggerOptions(),
   accounts: {
     store: prismaAccountStore(db),
     sendMail: smtpMailer(config.smtpUrl),
     webUrl: config.webUrl,
   },
   subscriptions: { connections },
+  runs: { history: prismaRunHistory(db) },
 });
 // Hosts only: the full URLs hold passwords
 app.log.info(

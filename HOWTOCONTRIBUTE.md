@@ -10,13 +10,14 @@ Needs Git, Node.js 26 and Docker Compose v2. [mise](https://mise.jdx.dev) instal
 git clone git@github.com:Nexlein/Area-Flow.git && cd Area-Flow
 mise install   # optional
 npm install    # repo tooling and the workspaces; points git at the hooks in .husky/
-node -e "require('node:fs').appendFileSync('.env', '\nTOKEN_ENCRYPTION_KEY=' + require('node:crypto').randomBytes(32).toString('base64') + '\n')"   # once, any shell: the key of the Service tokens, never committed
+cp -n .env.example .env     # Compose refuses to start without it; .env is gitignored; -n keeps an existing one
+node -e "const fs=require('node:fs'),t=fs.readFileSync('.env','utf8'),k='TOKEN_ENCRYPTION_KEY='+require('node:crypto').randomBytes(32).toString('base64');if(!/^TOKEN_ENCRYPTION_KEY=./m.test(t))fs.writeFileSync('.env',/^TOKEN_ENCRYPTION_KEY=$/m.test(t)?t.replace(/^TOKEN_ENCRYPTION_KEY=$/m,k):t+'\n'+k+'\n')"   # any shell: writes your key of the Service tokens only if .env has none, so tokens already sealed stay readable
 docker compose up --build   # server on http://localhost:8080, PostgreSQL, Mailpit inbox on http://localhost:8025
 ```
 
 | Workspace | Folder    | Commands (from the root)                                                                                                                                                                          |
 | --------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Server    | `server/` | `npm start -w server` (needs `DATABASE_URL`) · `npm run check -w server` (lint, typecheck, tests)                                                                                                 |
+| Server    | `server/` | `npm start -w server` (needs the variables of `.env.example`) · `npm run check -w server` (lint, typecheck, tests)                                                                                |
 | Client    | `client/` | `npm run dev -w client` (web, http://localhost:5173) · `npm run dev:mobile -w client` · `npm run check -w client` (lint, typecheck, tests, build) · `npm run apk -w client` (debug APK in Docker) |
 
 The client is one Solid codebase with two entry points ([ADR 0002](docs/adr/0002-frontend-solid-capacitor.md)): code in `src/shared/` serves both, `src/web/` and `src/mobile/` only their own app. The Android project is generated inside the Docker build by `cap add android` and never committed, so the repository stays TypeScript only; the APK lands in `client/build/apk/` and needs no local JDK or Android SDK.
@@ -28,7 +29,7 @@ flowchart LR
   DM -->|Docker: cap add android, Gradle| APK[build/apk<br/>area-flow-debug.apk]
 ```
 
-The server reads its settings from the environment and refuses to start without a valid value: `PORT` (default 8080), `DATABASE_URL`, `SMTP_URL`, `WEB_URL` (the web client, where OAuth2 providers send the user back), `TOKEN_ENCRYPTION_KEY`, and `OAUTH_<SERVICE>_CLIENT_ID` and `_CLIENT_SECRET` for each OAuth2 Service ([`config.ts`](server/src/config.ts)). Docker Compose sets them; the key comes from `.env`, and so do the OAuth2 apps, each listed in the server's `environment` in `compose.yaml` as `OAUTH_<SERVICE>_CLIENT_ID: ${OAUTH_<SERVICE>_CLIENT_ID:-}`: without one, the server stops at startup and names it, and the other containers still start.
+Settings come from the environment only, never from a committed file: every variable, with a description and a placeholder, is in [`.env.example`](.env.example) (Compose and the server) and [`client/.env.example`](client/.env.example) (Vite). The server refuses to start without a valid value ([`config.ts`](server/src/config.ts)); Compose sets them from `.env`. A new variable goes into its `.env.example` in the same PR, with its description; an OAuth2 app is also listed in the server's `environment` in `compose.yaml` as `OAUTH_<SERVICE>_CLIENT_ID: ${OAUTH_<SERVICE>_CLIENT_ID:-}`: without one, the server stops at startup and names it, and the other containers still start. Logs are scrubbed of tokens, passwords and keys ([`server/src/logger.ts`](server/src/logger.ts)); log a secret's host or name, never its value, all the same.
 
 In a new git worktree, run `npm ci` once: the hooks already run there, but `pre-commit` stops until the dependencies exist.
 

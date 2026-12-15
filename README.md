@@ -35,11 +35,13 @@ flowchart LR
 
 Needs Docker Compose v2. From the repository root:
 
+Once: copy `.env.example` to `.env` and generate your token key, with the two commands of [`HOWTOCONTRIBUTE.md` § 1](HOWTOCONTRIBUTE.md#1-setup). Then:
+
 ```bash
 docker compose up --build
 ```
 
-It starts the server, PostgreSQL and Mailpit (catches outgoing mail). Developer setup: [`HOWTOCONTRIBUTE.md`](HOWTOCONTRIBUTE.md#1-setup).
+It starts the server, PostgreSQL and Mailpit (catches outgoing mail); without `.env` or the key, Compose refuses and names what is missing.
 
 | Endpoint or artifact             | Where                 |
 | -------------------------------- | --------------------- |

@@ -6,13 +6,14 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## (root)
 
 - `.dockerignore` (14): Files kept out of Docker builds.
+- `.env.example` (29): Settings of the Docker Compose stack: copy to .env (gitignored, never committed), then `docker compose up --build`.
 - `.gitattributes` (14): LF everywhere, also on Windows checkouts: hooks and scripts break with CRLF.
 - `.gitignore` (93): Files git never tracks: secrets, dependencies, build output, local settings.
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
 - `.prettierignore` (9): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (372): How to contribute
-- `README.md` (84): Area-Flow
+- `HOWTOCONTRIBUTE.md` (373): How to contribute
+- `README.md` (85): Area-Flow
 - `compose.yaml` (67): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
@@ -53,11 +54,12 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client
 
+- `.env.example` (9): Settings of the web and Android clients: copy to client/.env (gitignored, never committed).
 - `Dockerfile.android` (51): Debug APK of the Android client, built with no local JDK or SDK: `npm run apk -w client` writes it to client/build/apk.
 - `capacitor.config.ts` (10): Capacitor configuration: the Android app wraps the mobile build (dist/mobile), never the web one.
 - `eslint.config.ts` (22): ESLint configuration of the client: the server's type-aware rules, plus Solid's reactivity rules and accessibility rules on JSX.
 - `index.html` (13): Web entry point: the page Vite builds into dist/web, where the workflow builder will live.
-- `vite.config.ts` (31): Vite and Vitest configuration: the default mode builds the web entry, `--mode mobile` the Android one.
+- `vite.config.ts` (35): Vite and Vitest configuration: the default mode builds the web entry, `--mode mobile` the Android one.
 - Also: `package.json`, `tsconfig.json`
 
 ## client/mobile
@@ -83,7 +85,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `client.ts` (80): The typed client every screen calls the server through: paths and bodies are checked against the OpenAPI, the token is added, a refused t...
 - `errors.ts` (35): The one error every server call fails with, so screens handle a refused request, a validation error and a lost network alike.
 - `formErrors.ts` (34): Turns a failed server call into the errors a Form shows: each broken rule next to its field, anything else above the form.
-- `schema.d.ts` (892): Types of the server's API, generated from server/openapi.json by scripts/api-types.ts: never edit by hand.
+- `schema.d.ts` (1150): Types of the server's API, generated from server/openapi.json by scripts/api-types.ts: never edit by hand.
 
 ## client/src/shared/i18n
 
@@ -189,16 +191,16 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/architecture
 
-- `README.md` (109): Architecture
+- `README.md` (111): Architecture
 - `auth.md` (155): Authentication and delegated access
 - `hooks.md` (21): Hooks
 - `persistence-model.md` (49): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
-- `workflow-model.md` (118): Workflow model and failure semantics
+- `workflow-model.md` (135): Workflow model and failure semantics
 
 ## docs/features
 
-- `README.md` (37): Selected features: where each criterion is observed
+- `README.md` (54): Selected features: where each criterion is observed
 
 ## docs/plan
 
@@ -297,10 +299,11 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src
 
-- `app.ts` (45): Builds the Fastify application without listening, so tests can use inject().
+- `app.ts` (51): Builds the Fastify application without listening, so tests can use inject().
 - `config.ts` (85): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
-- `server.ts` (103): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
+- `logger.ts` (73): The server's logger: every line is scrubbed of tokens, passwords and keys before it is written (SYS-SECRETS).
+- `server.ts` (106): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
 
 ## server/src/accounts
 
@@ -317,6 +320,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `health.ts` (21): Liveness probe for Docker Compose: public, no dependency checked.
 - `me.ts` (34): Example endpoint to copy: the caller's account.
 - `openapi.ts` (51): Generates the OpenAPI description from the route schemas and serves it with a browsable UI.
+- `runs.ts` (155): Run history: a workflow's runs, newest first, and one run with each step's status, outputs and error.
 - `subscriptions.ts` (160): Service accounts: list them, connect one with OAuth2 (start, then complete with the callback) and disconnect it.
 
 ## server/src/engine/contract
@@ -335,8 +339,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `context.ts` (92): What a node gets from the engine to reach its Service: a fetch held to the Service's origins, and a deadline.
 - `executor.ts` (241): Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
-- `index.ts` (22): The run layer: executes one run, and gives each node its context (a fetch held to its Service, a deadline).
-- `record.ts` (44): What one run records while the executor runs it: the part of the store the executor sees.
+- `index.ts` (23): The run layer: executes one run, and gives each node its context (a fetch held to its Service, a deadline).
+- `record.ts` (47): What one run records while the executor runs it: the part of the store the executor sees.
 
 ## server/src/engine/workflow
 
@@ -347,6 +351,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/runs
 
+- `history.ts` (115): The run history of a user's workflows, read from PostgreSQL: a workflow's runs, newest first, and one run in full.
 - `store.ts` (172): The engine's store in PostgreSQL: what the hook loop and the run loop keep across a restart (EngineStore).
 
 ## server/src/services
@@ -361,7 +366,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## server/src/subscriptions
 
 - `connections.ts` (197): Connects and disconnects a user's account on an OAuth2 Service; its tokens are stored sealed, never plain.
-- `credentials.ts` (145): Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
+- `credentials.ts` (146): Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
 - `oauth2.ts` (188): Talks to an OAuth2 provider: the consent URL (with PKCE), the code exchange, the refresh and the revocation.
 - `sealing.ts` (65): Seals the Service tokens at rest with AES-256-GCM, so a database dump shows ciphertext only (SEC-CRYPTO).
 - `store.ts` (160): What the Service account connections read and write, and its PostgreSQL implementation.
@@ -377,17 +382,19 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `context.test.ts` (122): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
 - `contract.test.ts` (67): Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
 - `credentials.test.ts` (215): Tests of the tokens the engine gets: opened from their seal, refreshed before they expire, once per account, and refused when tampered wi...
-- `engine-store.test.ts` (347): Tests that each engine store keeps the hooks' promises: one run per occurrence, across a restart, and none for a workflow disabled or edi...
+- `engine-store.test.ts` (449): Tests that each engine store keeps the hooks' promises: one run per occurrence, across a restart, and none for a workflow disabled or edi...
 - `errors.test.ts` (107): Tests that every failure answers in the one error shape.
 - `executor.test.ts` (255): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 - `fake-accounts.ts` (108): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
 - `fake-subscriptions.ts` (153): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `hooks.test.ts` (256): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
+- `logger.test.ts` (116): Tests that no token, password or key reaches the logs: each scrub rule, then a full run grepped as an evaluator would.
 - `oauth2.test.ts` (214): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
 - `openapi.test.ts` (65): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `passwords.test.ts` (39): Tests of password hashing: Argon2id with OWASP parameters, a salt per hash, and a refused malformed hash.
 - `registry.test.ts` (198): Tests of the registry: which Service declarations start the server and which stop it.
+- `runs.test.ts` (237): Tests of the run history routes: a workflow's runs by pages, one run in full, only to the workflow's owner, never a token.
 - `sealing.test.ts` (57): Tests of token sealing: what a database dump shows is ciphertext, and any changed byte is refused.
 - `subscriptions.test.ts` (314): Tests of the Service account routes: connect with OAuth2 (state, PKCE, callback), list and disconnect, on their success and failure paths...
 - `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
@@ -395,5 +402,6 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/test/fixtures
 
-- `memory-store.ts` (164): The engine's store kept in memory, for the engine's tests: the same promises as the PostgreSQL store (src/runs/store.ts), which engine-st...
+- `memory-history.ts` (57): The run history read from the memory store, for the tests: the same promises as the PostgreSQL one (src/runs/history.ts), which engine-st...
+- `memory-store.ts` (195): The engine's store kept in memory, for the engine's tests: the same promises as the PostgreSQL store (src/runs/store.ts), which engine-st...
 - `test-service.ts` (144): A Service for the engine's tests only: an Action fed by the test and REActions that echo, fail, hang or misbehave.
