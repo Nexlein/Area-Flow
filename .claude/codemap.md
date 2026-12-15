@@ -332,9 +332,10 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/engine/workflow
 
+- `check.ts` (195): The save check: finds every reason a workflow cannot run, so the user fixes it before it ever fails.
 - `condition.ts` (37): Decides which branch of a workflow's condition runs.
 - `format.ts` (87): The stored shape of a workflow, as one TypeBox schema: the route schemas validate requests with it, the OpenAPI publishes it, and the Typ...
-- `index.ts` (14): The workflow layer: the stored document, and the plain functions that read it (key paths, the condition).
+- `index.ts` (15): The workflow layer: the stored document, and the plain functions that read it (key paths, the condition).
 - `substitute.ts` (63): Replaces the key paths of a node's parameters with the values earlier nodes published: data in, data out, never code.
 
 ## server/src/runs
