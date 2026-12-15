@@ -244,7 +244,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `0003-persistence-postgresql.md` (59): ADR 0003: Persistence: PostgreSQL
 - `0004-access-layer-prisma.md` (56): ADR 0004: Database access layer: Prisma
 - `0005-workflow-engine-node-contract.md` (74): ADR 0005: Workflow engine: our own interpreter behind one Service contract
-- `0006-hooks-in-process-polling.md` (53): ADR 0006: Hooks: in-process polling, recorded before it runs
+- `0006-hooks-in-process-polling.md` (54): ADR 0006: Hooks: in-process polling, recorded before it runs
 - `0007-android-capacitor-9.md` (44): ADR 0007: Android wrapper: Capacitor 9
 - `README.md` (25): Architecture Decision Records
 
