@@ -9,9 +9,11 @@ import {
   NODE_TIMEOUT_MS,
   noCredentials,
   resolveWorkflow,
+  RunNotSavedError,
   serviceFetch,
   withDeadline,
   type Credentials,
+  type QueuedRun,
 } from '../run/index.ts';
 import { substitute } from '../workflow/index.ts';
 import type { EngineStore, PolledWorkflow } from './store.ts';
@@ -39,7 +41,7 @@ export interface EngineOptions {
 }
 
 export interface Engine {
-  /** Fails the runs a previous stop interrupted, then polls now and every `pollEveryMs`, and runs what waits. */
+  /** Fails the runs a previous stop interrupted, then polls now and every `pollEveryMs`, and runs what waits apart. */
   start(): Promise<void>;
   /** Stops scheduling and waits for the poll and the run in progress: a run is never cut by a clean stop. */
   stop(): Promise<void>;
@@ -122,49 +124,72 @@ export function createEngine({
       wokenWhileDraining = true;
       return draining;
     }
+    // Stopped: nothing is taken. Not even started, so the loop below always awaits before it can end
+    if (stopped) return Promise.resolve();
     draining = (async () => {
-      do {
-        wokenWhileDraining = false;
-        for (
-          let run = await store.takeWaitingRun();
-          run;
-          run = stopped ? null : await store.takeWaitingRun()
-        ) {
-          try {
-            const failure = await executeRun(run, { registry, store, timeoutMs, credentials });
-            log.info(
-              { runId: run.id, workflowId: run.workflowId, failure },
-              failure ? 'run failed' : 'run succeeded',
-            );
-          } catch (error) {
-            log.warn(
-              { runId: run.id, workflowId: run.workflowId, reason: reasonOf(error) },
-              'run not saved: failed as interrupted',
-            );
+      try {
+        do {
+          wokenWhileDraining = false;
+          for (
+            let run = await store.takeWaitingRun();
+            run;
+            run = stopped ? null : await store.takeWaitingRun()
+          ) {
+            await runOne(run);
           }
-        }
-      } while (wokenWhileDraining && !stopped);
-    })()
-      .catch((error: unknown) => log.warn({ reason: reasonOf(error) }, 'run loop failed'))
-      .finally(() => {
+        } while (wokenWhileDraining && !stopped);
+      } catch (error) {
+        log.warn({ reason: reasonOf(error) }, 'run loop failed');
+      } finally {
+        // In the same tick as the last look at `wokenWhileDraining`: a wake-up after it starts a new drain
         draining = null;
-      });
+      }
+    })();
     return draining;
   }
 
+  async function runOne(run: QueuedRun): Promise<void> {
+    try {
+      const failure = await executeRun(run, { registry, store, timeoutMs, credentials });
+      log.info(
+        { runId: run.id, workflowId: run.workflowId, failure },
+        failure ? 'run failed' : 'run succeeded',
+      );
+    } catch (error) {
+      const saved = error instanceof RunNotSavedError && error.failureSaved;
+      log.warn(
+        { runId: run.id, workflowId: run.workflowId, reason: reasonOf(error) },
+        saved
+          ? 'run not saved: failed as interrupted'
+          : 'run not saved: left running until the next start',
+      );
+    }
+  }
+
+  /** One poll round, never two at once: a call while one runs waits for that one. */
+  function pollRound(): Promise<void> {
+    polling ??= poll()
+      .catch((error: unknown) => log.warn({ reason: reasonOf(error) }, 'poll round failed'))
+      .finally(() => {
+        polling = null;
+      });
+    return polling;
+  }
+
   async function tick(): Promise<void> {
-    polling = poll().catch((error: unknown) =>
-      log.warn({ reason: reasonOf(error) }, 'poll round failed'),
-    );
-    await polling;
-    polling = null;
+    await pollRound();
     await drain();
   }
 
-  /** The next period starts when this one ends, so two periods never overlap. */
-  async function period(): Promise<void> {
-    await tick();
-    if (!stopped) timer = setTimeout(() => void period(), pollEveryMs);
+  /**
+   * A poll starts every period, however long the runs take: the next period is scheduled before this one works, and
+   * the drain runs apart from the poll. A period that finds the previous poll still running joins it instead of
+   * starting another.
+   */
+  function period(): void {
+    if (stopped) return;
+    timer = setTimeout(period, pollEveryMs);
+    void pollRound().then(drain);
   }
 
   return {
@@ -174,7 +199,7 @@ export function createEngine({
       if (interrupted > 0)
         log.warn({ count: interrupted }, 'runs cut by the last stop marked failed');
       log.info({ pollEveryMs }, 'hook loop started');
-      void period();
+      period();
     },
     async stop() {
       stopped = true;

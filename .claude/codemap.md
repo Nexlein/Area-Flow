@@ -244,7 +244,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `0003-persistence-postgresql.md` (59): ADR 0003: Persistence: PostgreSQL
 - `0004-access-layer-prisma.md` (56): ADR 0004: Database access layer: Prisma
 - `0005-workflow-engine-node-contract.md` (74): ADR 0005: Workflow engine: our own interpreter behind one Service contract
-- `0006-hooks-in-process-polling.md` (53): ADR 0006: Hooks: in-process polling, recorded before it runs
+- `0006-hooks-in-process-polling.md` (54): ADR 0006: Hooks: in-process polling, recorded before it runs
 - `0007-android-capacitor-9.md` (44): ADR 0007: Android wrapper: Capacitor 9
 - `README.md` (25): Architecture Decision Records
 
@@ -391,15 +391,15 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/engine/hooks
 
-- `hooks.ts` (192): The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
+- `hooks.ts` (217): The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
 - `index.ts` (10): The hooks layer: the hook loop and the run loop, and the store they share.
 - `store.ts` (38): What the hook loop and the run loop need stored, as one interface: test/fixtures/memory-store.ts for the tests, src/runs/store.ts in Post...
 
 ## server/src/engine/run
 
 - `context.ts` (92): What a node gets from the engine to reach its Service: a fetch held to the Service's origins, and a deadline.
-- `executor.ts` (241): Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
-- `index.ts` (23): The run layer: executes one run, and gives each node its context (a fetch held to its Service, a deadline).
+- `executor.ts` (256): Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
+- `index.ts` (24): The run layer: executes one run, and gives each node its context (a fetch held to its Service, a deadline).
 - `record.ts` (47): What one run records while the executor runs it: the part of the store the executor sees.
 
 ## server/src/engine/workflow
@@ -462,7 +462,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `fake-workflows.ts` (79): In-memory workflow store for route tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `github.test.ts` (274): Tests of the GitHub Service with GitHub mocked: what each node asks, what it returns, and what fails its step.
-- `hooks.test.ts` (256): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
+- `hooks.test.ts` (348): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `logger.test.ts` (116): Tests that no token, password or key reaches the logs: each scrub rule, then a full run grepped as an evaluator would.
 - `oauth2.test.ts` (214): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
 - `openapi.test.ts` (65): Tests that the committed OpenAPI description matches the routes, and that it is served.

@@ -5,6 +5,7 @@ export {
   executeRun,
   isStorableText,
   reactionsOf,
+  RunNotSavedError,
   resolveWorkflow,
   type ExecuteOptions,
   type Resolution,
