@@ -10,7 +10,11 @@ const NAME_BODY = NAME.source.slice(1, -1);
 const Name = Type.String({ pattern: NAME.source });
 
 /** A parameter value: a constant, or text holding key paths (`"Mail from {{ trigger.from }}"`). */
-const ParamValue = Type.Union([Type.String(), Type.Number(), Type.Boolean()]);
+// One `type` list, not a union of schemas: the validator coerces a value to the first schema of a union that accepts
+// it, so a number would become text; with a list, a value of one of the types is left as it is.
+const ParamValue = Type.Unsafe<string | number | boolean>({
+  type: ['string', 'number', 'boolean'],
+});
 
 /** One placed node. */
 export const NodeInstance = Type.Object(

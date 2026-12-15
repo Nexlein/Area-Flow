@@ -71,7 +71,7 @@ The builder's form is chosen in W2 (#118). Whatever it is (blocks, a step list, 
 | A stored workflow no longer matches the registry (node type removed, new required parameter) | Enabling it runs the save check again and refuses. A run checks its copy first: if it fails, the run fails with code `workflow_outdated` and the workflow is disabled, for the user to edit                  | One failed run, then silence, instead of a failure every poll. Avoided upstream: a shipped node type is never renamed, a new parameter is optional or has a default | 0005                          |
 | An optional published key (an email's CC) is referenced                                      | Allowed at save; when absent at run time, the missing-value rule applies                                                                                                                                     | The user decides whether the workflow should depend on it                                                                                                           | 0005                          |
 | A reaction fails: stop, continue, or retry                                                   | Stop: the step and the run fail, no later step or branch runs; no retry before ENG-RETRY (Final)                                                                                                             | A later step would often need the failed step's values; a retry could post twice without idempotency                                                                | executor B4 (#108), ENG-RETRY |
-| Run states and transitions                                                                   |                                                                                                                                                                                                              |                                                                                                                                                                     | run recording H2 (#119)       |
+| Run states and transitions                                                                   | `waiting`, `running`, then `succeeded` or `failed`, both final; see [Run lifecycle](#run-lifecycle)                                                                                                          | An interrupted run fails instead of resuming, so no step runs twice                                                                                                 | run recording H2 (#119)       |
 | Two occurrences of an Action at once: order, concurrency                                     | Each becomes its own run, in the order the Action returned them; runs execute one at a time, oldest first                                                                                                    | Simple to reason about; a slow run waits at most its steps' deadlines ([ADR 0006](../adr/0006-hooks-in-process-polling.md))                                         | hooks B4 (#108), H1 (#114)    |
 | Save errors returned: format, first or all                                                   | All at once: `422 WORKFLOW_INVALID`, `fields` maps each faulty place (`steps.0.params.text`) to a code; a body of the wrong shape is `400 VALIDATION_FAILED`, and an unknown field is refused, never dropped | The user fixes a workflow in one pass and the builder (W2) marks each place; a silently dropped field would save a workflow other than the one sent                 | workflow API W1 (#113)        |
 | Creating, editing and enabling a workflow                                                    | Created disabled. An edit is checked like a creation and keeps `enabled`; a refused edit changes nothing. Enabling checks again, disabling never does                                                        | Nothing runs before the user switches it on, and a workflow the registry refuses can always be switched off                                                         | workflow API W1 (#113)        |
@@ -118,7 +118,24 @@ What the engine guarantees a node, and what a node must do:
 
 ## Run lifecycle
 
-State diagram (Mermaid `stateDiagram-v2`) once the run states are decided (H2, #119).
+```mermaid
+stateDiagram-v2
+    [*] --> waiting: the hook loop records an occurrence
+    waiting --> running: the run loop takes it, oldest first
+    running --> succeeded: every step of the path taken succeeded
+    running --> failed: a step or the condition fails (failure code)
+    running --> failed: the server stopped during it (interrupted, at the next start)
+    succeeded --> [*]
+    failed --> [*]
+```
+
+| Rule                                                                                                    | Why                                                                     |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `succeeded` and `failed` are final: the store ignores any later write to a finished run or step         | The history shows what happened, never a late overwrite                 |
+| The trigger is the run's first step, already `succeeded`, its outputs the values that started the run   | One place for every node's values, the trigger's included               |
+| A step records its status, outputs, error and log lines; never a token or a whole response              | Third-party tokens never reach a client, a log or the repository        |
+| A node the run never reached has no step                                                                | The steps say what ran; the run's copy of the workflow says what didn't |
+| `GET /workflows/{id}/runs` lists runs newest first, by pages; `GET /runs/{id}` shows one with its steps | 404 for another user's workflow or run, so its existence is not leaked  |
 
 ## Failure semantics
 

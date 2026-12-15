@@ -175,7 +175,7 @@ Copy [`server/src/api/me.ts`](server/src/api/me.ts).
 5. Test with `app.inject()`: the success and each error, in `server/test/`.
 6. `npm run openapi -w server` and commit `server/openapi.json`; the test fails until you do.
 
-A request outside its schema is refused with `VALIDATION_FAILED`: an unknown field is never dropped and a value is never coerced to another type (`0` stays a number), so what is stored is what the client sent.
+A request outside its schema is refused with `VALIDATION_FAILED`: an unknown field is never dropped, so what is stored is what the client sent. The validator still coerces a query string or a path parameter; a body value that may be of several types is declared with one `type` list, as in [`format.ts`](server/src/engine/workflow/format.ts), so it keeps its type.
 
 ```ts
 app.get(

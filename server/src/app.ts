@@ -8,10 +8,12 @@ import { installErrorHandling } from './api/errors.ts';
 import { aboutRoutes } from './api/about.ts';
 import { healthRoutes } from './api/health.ts';
 import { meRoutes } from './api/me.ts';
+import { runRoutes, type RunDeps } from './api/runs.ts';
 import { installOpenApi } from './api/openapi.ts';
 import { subscriptionRoutes, type SubscriptionDeps } from './api/subscriptions.ts';
 import { workflowRoutes, type WorkflowDeps } from './api/workflows.ts';
 import type { Registry } from './engine/contract/index.ts';
+import { offlineRunHistory } from './runs/history.ts';
 import { offlineConnections } from './subscriptions/connections.ts';
 import { offlineWorkflowStore } from './workflows/store.ts';
 
@@ -24,6 +26,8 @@ export interface AppOptions extends FastifyServerOptions {
   subscriptions?: SubscriptionDeps;
   /** Left out (the OpenAPI script): no workflow can be read or saved. */
   workflows?: WorkflowDeps;
+  /** Left out (the OpenAPI script): every run read fails. */
+  runs?: RunDeps;
 }
 
 export async function buildApp({
@@ -31,12 +35,13 @@ export async function buildApp({
   accounts = { store: offlineAccountStore, sendMail: offlineMailer, webUrl: 'http://localhost' },
   subscriptions = { connections: offlineConnections },
   workflows = { store: offlineWorkflowStore },
+  runs = { history: offlineRunHistory },
   ...options
 }: AppOptions): Promise<FastifyInstance> {
   const app = Fastify({
-    // Fastify's defaults strip an unknown field and turn the number 0 into the text "0" in a union: a workflow saved
-    // that way is not the one the user sent. A request outside its schema is refused instead.
-    ajv: { customOptions: { removeAdditional: false, coerceTypes: false } },
+    // Fastify's default strips an unknown field: a workflow saved that way is not the one the user sent. A request
+    // outside its schema is refused instead. (Types are still coerced for the query string, where all is text.)
+    ajv: { customOptions: { removeAdditional: false, allowUnionTypes: true } },
     ...options,
   });
 
@@ -51,6 +56,7 @@ export async function buildApp({
   meRoutes(app, accounts.store);
   subscriptionRoutes(app, subscriptions, registry);
   workflowRoutes(app, workflows, registry);
+  runRoutes(app, runs);
 
   return app;
 }

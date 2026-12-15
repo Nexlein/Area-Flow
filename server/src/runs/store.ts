@@ -135,8 +135,8 @@ export function prismaEngineStore(db: Db): EngineStore {
     },
 
     async finishStep(runId, nodeId, result) {
-      await db.runStep.update({
-        where: { runId_nodeId: { runId, nodeId } },
+      await db.runStep.updateMany({
+        where: { runId, nodeId, status: 'running' },
         data:
           result.status === 'succeeded'
             ? {

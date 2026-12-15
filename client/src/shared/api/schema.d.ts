@@ -1428,6 +1428,223 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workflows/{id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The runs of one of the caller’s workflows, newest first
+         * @description Pass the `next` of a page as `before` to get the following one. `WORKFLOW_NOT_FOUND`: no such workflow, or another user’s.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    before?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            runs: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                workflowId: string;
+                                /** @enum {unknown} */
+                                status: "waiting" | "running" | "succeeded" | "failed";
+                                failure: {
+                                    /**
+                                     * @description Stable code, translated by the clients
+                                     * @enum {unknown}
+                                     */
+                                    code: "workflow_outdated" | "missing_value" | "node_failed" | "node_timeout" | "invalid_output" | "interrupted" | "not_connected";
+                                    /** @description `trigger`, a `node_<n>`, or `condition` */
+                                    node: string;
+                                    /** @description English, never a token */
+                                    message: string;
+                                } | null;
+                                /** Format: date-time */
+                                startedAt: string;
+                                finishedAt: string | null;
+                            }[];
+                            next: string | null;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Default Response */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One run of the caller’s workflows: the workflow it ran and each step
+         * @description `RUN_NOT_FOUND`: no such run, or one of another user’s workflows.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            workflowId: string;
+                            /** @enum {unknown} */
+                            status: "waiting" | "running" | "succeeded" | "failed";
+                            failure: {
+                                /**
+                                 * @description Stable code, translated by the clients
+                                 * @enum {unknown}
+                                 */
+                                code: "workflow_outdated" | "missing_value" | "node_failed" | "node_timeout" | "invalid_output" | "interrupted" | "not_connected";
+                                /** @description `trigger`, a `node_<n>`, or `condition` */
+                                node: string;
+                                /** @description English, never a token */
+                                message: string;
+                            } | null;
+                            /** Format: date-time */
+                            startedAt: string;
+                            finishedAt: string | null;
+                            document: components["schemas"]["Workflow"];
+                            steps: {
+                                nodeId: string;
+                                /** @enum {unknown} */
+                                status: "running" | "succeeded" | "failed";
+                                /** @description What the node published; for the trigger, the values that started the run */
+                                outputs: {
+                                    [key: string]: string | number | boolean;
+                                } | null;
+                                error: string | null;
+                                logs: string[];
+                                /** Format: date-time */
+                                startedAt: string;
+                                finishedAt: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+                /** @description Default Response */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
