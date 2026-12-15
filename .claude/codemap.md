@@ -6,13 +6,14 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## (root)
 
 - `.dockerignore` (14): Files kept out of Docker builds.
+- `.env.example` (29): Settings of the Docker Compose stack: copy to .env (gitignored, never committed), then `docker compose up --build`.
 - `.gitattributes` (14): LF everywhere, also on Windows checkouts: hooks and scripts break with CRLF.
 - `.gitignore` (93): Files git never tracks: secrets, dependencies, build output, local settings.
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
 - `.prettierignore` (9): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (372): How to contribute
-- `README.md` (83): Area-Flow
+- `HOWTOCONTRIBUTE.md` (373): How to contribute
+- `README.md` (85): Area-Flow
 - `compose.yaml` (67): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
@@ -53,11 +54,12 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client
 
+- `.env.example` (9): Settings of the web and Android clients: copy to client/.env (gitignored, never committed).
 - `Dockerfile.android` (51): Debug APK of the Android client, built with no local JDK or SDK: `npm run apk -w client` writes it to client/build/apk.
 - `capacitor.config.ts` (10): Capacitor configuration: the Android app wraps the mobile build (dist/mobile), never the web one.
 - `eslint.config.ts` (22): ESLint configuration of the client: the server's type-aware rules, plus Solid's reactivity rules and accessibility rules on JSX.
 - `index.html` (13): Web entry point: the page Vite builds into dist/web, where the workflow builder will live.
-- `vite.config.ts` (31): Vite and Vitest configuration: the default mode builds the web entry, `--mode mobile` the Android one.
+- `vite.config.ts` (35): Vite and Vitest configuration: the default mode builds the web entry, `--mode mobile` the Android one.
 - Also: `package.json`, `tsconfig.json`
 
 ## client/mobile
@@ -190,7 +192,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/features
 
-- `README.md` (37): Selected features: where each criterion is observed
+- `README.md` (54): Selected features: where each criterion is observed
 
 ## docs/plan
 
@@ -292,7 +294,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `app.ts` (51): Builds the Fastify application without listening, so tests can use inject().
 - `config.ts` (85): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
-- `server.ts` (105): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
+- `logger.ts` (73): The server's logger: every line is scrubbed of tokens, passwords and keys before it is written (SYS-SECRETS).
+- `server.ts` (106): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
 
 ## server/src/accounts
 
@@ -355,7 +358,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## server/src/subscriptions
 
 - `connections.ts` (197): Connects and disconnects a user's account on an OAuth2 Service; its tokens are stored sealed, never plain.
-- `credentials.ts` (145): Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
+- `credentials.ts` (146): Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
 - `oauth2.ts` (188): Talks to an OAuth2 provider: the consent URL (with PKCE), the code exchange, the refresh and the revocation.
 - `sealing.ts` (65): Seals the Service tokens at rest with AES-256-GCM, so a database dump shows ciphertext only (SEC-CRYPTO).
 - `store.ts` (160): What the Service account connections read and write, and its PostgreSQL implementation.
@@ -378,6 +381,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `fake-subscriptions.ts` (153): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `hooks.test.ts` (256): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
+- `logger.test.ts` (116): Tests that no token, password or key reaches the logs: each scrub rule, then a full run grepped as an evaluator would.
 - `oauth2.test.ts` (214): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
 - `openapi.test.ts` (65): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `passwords.test.ts` (39): Tests of password hashing: Argon2id with OWASP parameters, a salt per hash, and a refused malformed hash.
