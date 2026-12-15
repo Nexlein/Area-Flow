@@ -255,7 +255,7 @@ test('a run the store refuses to save fails as interrupted, and the next run sti
   assert.deepEqual(warnings, ['run not saved: failed as interrupted']);
 });
 
-test('a run whose failure the store cannot save either is logged, and the next run still runs', async () => {
+test('a run whose failure the store cannot save either is logged as left running, and the next run still runs', async () => {
   const fixture = createTestService();
   const store = createMemoryStore();
   let refusing = true;
@@ -285,7 +285,7 @@ test('a run whose failure the store cannot save either is logged, and the next r
     ['running', 'succeeded'],
     'the unsaved run is left for the next startup to mark interrupted',
   );
-  assert.deepEqual(warnings, ['run not saved: failed as interrupted']);
+  assert.deepEqual(warnings, ['run not saved: left running until the next start']);
 });
 
 test('polls start every period while slow runs are still going, never two rounds at once', async (t) => {

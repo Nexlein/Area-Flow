@@ -24,7 +24,7 @@ How hooks notice an Action decides what every Action must implement, how late a 
 
 ## Decision
 
-Option A. Every 60 s (`POLL_EVERY_MS`), the hook loop polls each enabled workflow's Action with its cursor, each with a 30 s deadline. In one transaction it records each event whose key is new for the workflow as a waiting run with a copy of the workflow, then saves the cursor. The run loop takes waiting runs one at a time, oldest first, apart from the polls: a poll starts every 60 s however long the runs take, with at most one poll round and one run loop at a time. A run whose store write fails is marked failed (`interrupted`), or logged when the store refuses that too, and the loop goes on with the next one. After a stop, no run starts. At startup, runs a stop cut mid-step are marked failed (`interrupted`), never run again.
+Option A. Every 60 s (`POLL_EVERY_MS`), the hook loop polls each enabled workflow's Action with its cursor, each with a 30 s deadline. In one transaction it records each event whose key is new for the workflow as a waiting run with a copy of the workflow, then saves the cursor. The run loop takes waiting runs one at a time, oldest first, apart from the polls: a poll starts every 60 s however long the runs take, with at most one poll round and one run loop at a time. A run whose store write fails is marked failed (`interrupted`), or logged as left running until the next start when the store refuses that too, and the loop goes on with the next one. After a stop, no run is taken; the one already taken finishes. At startup, runs a stop cut mid-step are marked failed (`interrupted`), never run again.
 
 ## Consequences
 
@@ -43,12 +43,12 @@ Option A. Every 60 s (`POLL_EVERY_MS`), the hook loop polls each enabled workflo
 
 ## Evidence
 
-- [`server/test/hooks.test.ts`](../../server/test/hooks.test.ts): the first poll starts no run; each event runs once, a repeated key never; a failing trigger does not stop another workflow, and its next poll finds the event again; a workflow out of step is disabled; a run cut by a stop fails as `interrupted`; once started, the engine polls each period with no request, and still does while slow runs are queued; a store write that throws fails that run only, even when the store refuses to record the failure; a stop during a poll starts no run.
+- [`server/test/hooks.test.ts`](../../server/test/hooks.test.ts): the first poll starts no run; each event runs once, a repeated key never; a failing trigger does not stop another workflow, and its next poll finds the event again; a workflow out of step is disabled; a run cut by a stop fails as `interrupted`; once started, the engine polls each period with no request, and still does while slow runs are queued; a store write that throws fails that run only, even when the store refuses to record the failure; a stop during a poll takes no run.
 - [`server/test/engine-store.test.ts`](../../server/test/engine-store.test.ts), on the memory store and on PostgreSQL: an occurrence polled twice, or twice in one poll, runs once; after a restart, a recorded occurrence does not run again and a waiting run runs once; a run cut by a stop fails as `interrupted`; a disabled workflow is not polled; enabling again or editing the trigger makes a first poll; a poll overtaken by a disable or an edit saves nothing; old occurrences are forgotten.
 - [`server/test/executor.test.ts`](../../server/test/executor.test.ts): a trigger, four reactions and a condition run end to end with test-only nodes; the first failure stops the run.
 
 ## History
 
 - 2026-12-09: created.
-- 2026-12-15: polls start every period apart from the run loop (a long queue no longer delays them); a failed store write fails its run only; no run starts after a stop (#134).
 - 2026-12-14: the state is stored in PostgreSQL (#114); a poll overtaken by a disable or an edit saves nothing; consequence and evidence updated.
+- 2026-12-15: polls start every period apart from the run loop (a long queue no longer delays them); a failed store write fails its run only; no run is taken after a stop (#134).
