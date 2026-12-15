@@ -462,7 +462,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `fake-workflows.ts` (79): In-memory workflow store for route tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `github.test.ts` (274): Tests of the GitHub Service with GitHub mocked: what each node asks, what it returns, and what fails its step.
-- `hooks.test.ts` (256): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
+- `hooks.test.ts` (348): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `logger.test.ts` (116): Tests that no token, password or key reaches the logs: each scrub rule, then a full run grepped as an evaluator would.
 - `oauth2.test.ts` (214): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
 - `openapi.test.ts` (65): Tests that the committed OpenAPI description matches the routes, and that it is served.

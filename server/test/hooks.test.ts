@@ -254,3 +254,95 @@ test('a run the store refuses to save fails as interrupted, and the next run sti
   );
   assert.deepEqual(warnings, ['run not saved: failed as interrupted']);
 });
+
+test('a run whose failure the store cannot save either is logged, and the next run still runs', async () => {
+  const fixture = createTestService();
+  const store = createMemoryStore();
+  let refusing = true;
+  const refuse = <T>(real: () => Promise<T>) =>
+    refusing ? Promise.reject(new Error('the database is gone')) : real();
+  const flaky = {
+    ...store,
+    startStep: (...args: Parameters<typeof store.startStep>) =>
+      refuse(() => store.startStep(...args)),
+    finishRun: (...args: Parameters<typeof store.finishRun>) =>
+      refuse(() => store.finishRun(...args)),
+  };
+  const warnings: string[] = [];
+  const log: EngineLog = { info: () => {}, warn: (_details, message) => warnings.push(message) };
+  const engine = createEngine({ registry: createRegistry([fixture.service]), store: flaky, log });
+  store.putWorkflow('wf', workflowOf('test'));
+  await engine.tick();
+
+  fixture.queue(event('e1'));
+  await engine.tick();
+  refusing = false;
+  fixture.queue(event('e2'));
+  await engine.tick();
+
+  assert.deepEqual(
+    store.runs().map((r) => r.status),
+    ['running', 'succeeded'],
+    'the unsaved run is left for the next startup to mark interrupted',
+  );
+  assert.deepEqual(warnings, ['run not saved: failed as interrupted']);
+});
+
+test('polls start every period while slow runs are still going, never two rounds at once', async (t) => {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  t.after(() => mock.timers.reset());
+  const fixture = createTestService();
+  const store = createMemoryStore();
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  const slow = {
+    ...store,
+    startStep: async (...args: Parameters<typeof store.startStep>) => {
+      await gate;
+      return store.startStep(...args);
+    },
+  };
+  const log: EngineLog = { info: () => {}, warn: () => {} };
+  const engine = createEngine({ registry: createRegistry([fixture.service]), store: slow, log });
+  store.putWorkflow('wf', workflowOf('test'));
+
+  await engine.start();
+  await until(() => fixture.polls.length === 1);
+  fixture.queue(event('e1'));
+  mock.timers.tick(60_000);
+  await until(() => fixture.polls.length === 2);
+  assert.equal(store.runs()[0]?.status, 'running', 'the run is stuck on its first step');
+
+  fixture.queue(event('e2'));
+  mock.timers.tick(60_000);
+  await until(() => fixture.polls.length === 3);
+  mock.timers.tick(60_000);
+  await until(() => fixture.polls.length === 4);
+  assert.equal(store.runs().length, 2, 'events found while a run is slow are recorded');
+
+  release();
+  await until(() => store.runs().every((r) => r.status === 'succeeded'));
+  await engine.stop();
+});
+
+test('a stop during a poll starts no run', async () => {
+  const { engine, store, fixture } = setup();
+  store.putWorkflow('wf', workflowOf('test'));
+  await engine.tick();
+
+  fixture.queue(event('e1'));
+  let stopping: Promise<void> = Promise.resolve();
+  fixture.duringNextPoll(async () => {
+    stopping = engine.stop();
+    await setImmediate();
+  });
+  await engine.tick();
+  await stopping;
+
+  assert.deepEqual(
+    store.runs().map((r) => r.status),
+    ['waiting'],
+    'the event is recorded and waits for the next start',
+  );
+  assert.equal(fixture.echoed.length, 0);
+});
