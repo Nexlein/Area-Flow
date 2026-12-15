@@ -5,6 +5,8 @@ import { ComponentGallery } from './screens/ComponentGallery.tsx';
 import { Login } from './screens/Login.tsx';
 import { Me } from './screens/Me.tsx';
 import { NotFound } from './screens/NotFound.tsx';
+import { RunHistory } from './screens/RunHistory.tsx';
+import { WorkflowList } from './screens/WorkflowList.tsx';
 
 export const routes = (
   <>
@@ -12,6 +14,8 @@ export const routes = (
     {/* Every screen below needs a session: add yours here */}
     <Route path="/" component={ProtectedRoute}>
       <Route path="/" component={Me} />
+      <Route path="/workflows" component={WorkflowList} />
+      <Route path="/workflows/:id/runs" component={RunHistory} />
       <Route path="/components" component={ComponentGallery} />
     </Route>
     <Route path="*" component={NotFound} />
