@@ -91,7 +91,7 @@ export function checkWorkflow(registry: Registry, workflow: Workflow): SaveProbl
     for (const [name, spec] of Object.entries(specs)) {
       const at = `${path}.params.${name}`;
       if (!Object.hasOwn(node.params, name)) {
-        if (spec.required && spec.default === undefined) add(at, 'missing_param');
+        if (spec.required && spec.default === undefined) add(at, 'param_required');
         continue;
       }
       const value = node.params[name];
@@ -109,9 +109,9 @@ export function checkWorkflow(registry: Registry, workflow: Workflow): SaveProbl
         }
         const refs = parsed.parts.flatMap((part) => ('ref' in part ? [part.ref] : []));
         if (refs.length > 0) {
-          // Nothing runs before the trigger, and a value from a key path cannot be one of fixed choices
+          // Nothing runs before the trigger; and a value from a key path cannot be one of fixed choices
           if (scope === null || spec.choices) {
-            add(at, 'key_path_not_allowed');
+            add(at, scope === null ? 'key_path_in_trigger' : 'invalid_choice');
             continue;
           }
           const published = refs.map((ref) => checkRef(at, ref, scope));
@@ -119,14 +119,14 @@ export function checkWorkflow(registry: Registry, workflow: Workflow): SaveProbl
           if (spec.type !== 'string') {
             const [only] = published;
             if (parsed.parts.length !== 1 || (only !== undefined && only.type !== spec.type)) {
-              add(at, 'key_path_type_mismatch');
+              add(at, 'key_type_mismatch');
             }
           }
           continue;
         }
       }
 
-      if (typeof value !== spec.type) add(at, 'invalid_type');
+      if (typeof value !== spec.type) add(at, 'invalid_param_type');
       else if (spec.choices && !spec.choices.some((choice) => choice.value === value)) {
         add(at, 'invalid_choice');
       } else constants[name] = value;
@@ -144,7 +144,7 @@ export function checkWorkflow(registry: Registry, workflow: Workflow): SaveProbl
     const outputs = scope.get(ref.node);
     if (!outputs) return undefined;
     if (!Object.hasOwn(outputs, ref.key)) {
-      add(at, 'undeclared_key');
+      add(at, 'unknown_key');
       return undefined;
     }
     return outputs[ref.key];
@@ -157,7 +157,7 @@ export function checkWorkflow(registry: Registry, workflow: Workflow): SaveProbl
     }
     if (!left) return;
     if (!OPERATORS_OF[left.type].includes(condition.operator)) {
-      add('condition.operator', 'operator_not_allowed');
+      add('condition.operator', 'operator_not_for_type');
     }
     if (typeof condition.right === left.type) return;
     add('condition.right', 'right_type_mismatch');
@@ -185,7 +185,7 @@ export function checkWorkflow(registry: Registry, workflow: Workflow): SaveProbl
     checkChain('condition.then', condition.then, afterSteps);
     checkChain('condition.else', condition.else, afterSteps);
     if (condition.then.length === 0 && condition.else.length === 0) {
-      add('condition', 'condition_without_reaction');
+      add('condition', 'empty_condition');
     }
   } else if (workflow.steps.length === 0) {
     add('steps', 'no_reaction');

@@ -103,7 +103,7 @@ test('a missing required parameter is refused, one with a default or an optional
     problemsOf((w) => {
       w.steps[0]!.params = {};
     }),
-    { 'steps.0.params.text': 'missing_param' },
+    { 'steps.0.params.text': 'param_required' },
   );
   // minutes is required but has a default
   const withDefault = good();
@@ -122,9 +122,13 @@ test('a parameter the node does not declare, of the wrong type, or outside its c
     'steps.0.params.colour': 'unknown_param',
   });
   assert.deepEqual(lab({ color: 'blue' }), { 'steps.0.params.color': 'invalid_choice' });
-  assert.deepEqual(lab({ color: 'red', count: '4' }), { 'steps.0.params.count': 'invalid_type' });
-  assert.deepEqual(lab({ color: 'red', loud: 'yes' }), { 'steps.0.params.loud': 'invalid_type' });
-  assert.deepEqual(lab({ color: 7 }), { 'steps.0.params.color': 'invalid_type' });
+  assert.deepEqual(lab({ color: 'red', count: '4' }), {
+    'steps.0.params.count': 'invalid_param_type',
+  });
+  assert.deepEqual(lab({ color: 'red', loud: 'yes' }), {
+    'steps.0.params.loud': 'invalid_param_type',
+  });
+  assert.deepEqual(lab({ color: 7 }), { 'steps.0.params.color': 'invalid_param_type' });
   assert.deepEqual(lab({ color: 'green', loud: true, count: 4 }), {});
 });
 
@@ -195,14 +199,14 @@ test('a key path to a key the node does not declare is refused, an optional key 
     problemsOf((w) => {
       w.steps[0]!.params = { text: '{{ trigger.sender }}' };
     }),
-    { 'steps.0.params.text': 'undeclared_key' },
+    { 'steps.0.params.text': 'unknown_key' },
   );
   // Own keys only: the prototype's names are not declared keys
   assert.deepEqual(
     problemsOf((w) => {
       w.steps[0]!.params = { text: '{{ trigger.constructor }}' };
     }),
-    { 'steps.0.params.text': 'undeclared_key' },
+    { 'steps.0.params.text': 'unknown_key' },
   );
   assert.deepEqual(
     problemsOf((w) => {
@@ -236,13 +240,13 @@ test('a number or yes/no parameter takes a constant, or exactly one key path to 
     });
   assert.deepEqual(size('{{ trigger.size }}'), {});
   assert.deepEqual(size('{{ trigger.subject }}'), {
-    'steps.0.params.size': 'key_path_type_mismatch',
+    'steps.0.params.size': 'key_type_mismatch',
   });
   assert.deepEqual(size('{{ trigger.size }}0'), {
-    'steps.0.params.size': 'key_path_type_mismatch',
+    'steps.0.params.size': 'key_type_mismatch',
   });
   assert.deepEqual(size('{{ trigger.size }}{{ trigger.size }}'), {
-    'steps.0.params.size': 'key_path_type_mismatch',
+    'steps.0.params.size': 'key_type_mismatch',
   });
 });
 
@@ -252,14 +256,14 @@ test('the trigger takes constants only, and a parameter with choices takes no ke
       bare(w);
       w.trigger = { id: 'trigger', type: 'timer.every', params: { minutes: '{{ trigger.time }}' } };
     }),
-    { 'trigger.params.minutes': 'key_path_not_allowed' },
+    { 'trigger.params.minutes': 'key_path_in_trigger' },
   );
   assert.deepEqual(
     problemsOf((w) => {
       w.condition = null;
       w.steps = [{ id: 'node_2', type: 'lab.pick', params: { color: '{{ trigger.subject }}' } }];
     }),
-    { 'steps.0.params.color': 'key_path_not_allowed' },
+    { 'steps.0.params.color': 'invalid_choice' },
   );
 });
 
@@ -272,13 +276,13 @@ test('a condition compares a key declared before it with a constant of its type,
     });
   assert.deepEqual(cond('size', 'greater_than', 3), {});
   assert.deepEqual(cond('subject', 'equals', 'x'), {});
-  assert.deepEqual(cond('size', 'contains', 3), { 'condition.operator': 'operator_not_allowed' });
+  assert.deepEqual(cond('size', 'contains', 3), { 'condition.operator': 'operator_not_for_type' });
   assert.deepEqual(cond('subject', 'less_than', 'x'), {
-    'condition.operator': 'operator_not_allowed',
+    'condition.operator': 'operator_not_for_type',
   });
   assert.deepEqual(cond('size', 'equals', '3'), { 'condition.right': 'right_type_mismatch' });
   assert.deepEqual(cond('subject', 'equals', true), { 'condition.right': 'right_type_mismatch' });
-  assert.deepEqual(cond('sender', 'equals', 'x'), { 'condition.left': 'undeclared_key' });
+  assert.deepEqual(cond('sender', 'equals', 'x'), { 'condition.left': 'unknown_key' });
   assert.deepEqual(
     problemsOf((w) => {
       w.condition!.left = { node: 'node_3', key: 'text' };
@@ -305,7 +309,7 @@ test('a workflow with no reaction, or a condition whose branches are both empty,
     problemsOf((w) => {
       w.condition!.then = [];
     }),
-    { condition: 'condition_without_reaction' },
+    { condition: 'empty_condition' },
   );
 });
 

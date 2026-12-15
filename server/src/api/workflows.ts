@@ -42,10 +42,10 @@ const WorkflowBody = Type.Object(
 const INVALID_DESCRIPTION =
   '`WORKFLOW_INVALID` (422): the workflow cannot run. `fields` maps every faulty place (`name`, `trigger.type`, ' +
   '`steps.0.params.message`, `condition.left`…) to a code to translate: `unknown_node_type`, `wrong_node_kind`, ' +
-  '`missing_param`, `unknown_param`, `invalid_type`, `invalid_choice`, `invalid_text`, `key_path_unclosed`, ' +
-  '`key_path_malformed`, `key_path_not_allowed`, `key_path_type_mismatch`, `unknown_node`, `node_not_earlier`, ' +
-  '`undeclared_key`, `invalid_node_id`, `duplicate_node_id`, `operator_not_allowed`, `right_type_mismatch`, ' +
-  '`no_reaction`, `condition_without_reaction`, or the code a node type gives its own check (e.g. `out_of_range`). ' +
+  '`param_required`, `unknown_param`, `invalid_param_type`, `invalid_choice`, `invalid_text`, `key_path_unclosed`, ' +
+  '`key_path_malformed`, `key_path_in_trigger`, `key_type_mismatch`, `unknown_node`, `node_not_earlier`, ' +
+  '`unknown_key`, `invalid_node_id`, `duplicate_node_id`, `operator_not_for_type`, `right_type_mismatch`, ' +
+  '`no_reaction`, `empty_condition`, or the code a node type gives its own check (e.g. `out_of_range`). ' +
   'A body of the wrong shape (an unknown field, a second condition, a nested one…) is `VALIDATION_FAILED` (400).';
 
 const NOT_FOUND_DESCRIPTION =

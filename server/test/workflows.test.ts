@@ -159,7 +159,7 @@ test('a workflow that cannot run is refused with every problem and nothing is sa
     message: 'The workflow cannot run',
     fields: {
       'trigger.type': 'unknown_node_type',
-      'steps.0.params.text': 'missing_param',
+      'steps.0.params.text': 'param_required',
       'steps.1.params.text': 'key_path_unclosed',
     },
   });
@@ -190,13 +190,13 @@ test('each refusal at save names its place: type, parameter, key path, bounds', 
     await refused((w) => {
       w.steps[0]!.params = {};
     }),
-    { 'steps.0.params.text': 'missing_param' },
+    { 'steps.0.params.text': 'param_required' },
   );
   assert.deepEqual(
     await refused((w) => {
       w.steps[0]!.params = { text: '{{ trigger.sender }}' };
     }),
-    { 'steps.0.params.text': 'undeclared_key' },
+    { 'steps.0.params.text': 'unknown_key' },
   );
   assert.deepEqual(
     await refused((w) => {
