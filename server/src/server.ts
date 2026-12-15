@@ -20,6 +20,7 @@ import { createConnections, isOAuth2Service } from './subscriptions/connections.
 import { createCredentials } from './subscriptions/credentials.ts';
 import { createSealer } from './subscriptions/sealing.ts';
 import { prismaSubscriptionStore } from './subscriptions/store.ts';
+import { prismaWorkflowStore } from './workflows/store.ts';
 
 // Before anything listens: a broken Service declaration stops the server here, naming it (ADR 0005)
 const registry = createRegistry(services);
@@ -61,6 +62,7 @@ const app = await buildApp({
     webUrl: config.webUrl,
   },
   subscriptions: { connections },
+  workflows: { store: prismaWorkflowStore(db) },
   runs: { history: prismaRunHistory(db) },
 });
 // Hosts only: the full URLs hold passwords

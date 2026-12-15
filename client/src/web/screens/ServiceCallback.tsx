@@ -5,7 +5,7 @@ import { onMount } from 'solid-js';
 import { api, call } from '../../shared/api/client.ts';
 import { toRequestError } from '../../shared/api/errors.ts';
 import { useI18n } from '../../shared/i18n/i18n.tsx';
-import { Page } from '../../shared/ui/Page.tsx';
+import { CenteredLayout } from '../layout/CenteredLayout.tsx';
 import { connectionState } from './serviceConnection.ts';
 
 /** A query value given once; given twice it is an array, which no provider sends. */
@@ -52,8 +52,8 @@ export function ServiceCallback() {
   });
 
   return (
-    <Page title={t('serviceCallback.title')}>
+    <CenteredLayout title={t('serviceCallback.title')}>
       <p role="status">{t('serviceCallback.working')}</p>
-    </Page>
+    </CenteredLayout>
   );
 }

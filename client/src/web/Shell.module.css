@@ -1,25 +1,15 @@
-/* Styles of the frame around every screen: the language picker, the links to the screens and logout in a compact row at the top right. */
+/* Styles of the frame around every screen: a column as tall as the window, the screen taking the space between banner and footer. */
 
-.header {
+.frame {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: end;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4) 0;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh; /* the mobile address bar is not part of the window */
 }
 
-/* Two languages need no reading-width field: as wide as its longest name, with a quiet label;
-   the control keeps its 44 px touch height */
-.language {
-  font-size: var(--text-sm);
-}
-
-/* The links sit on the same line as logout, at the height of its button */
-.nav {
+/* A column too, so a layout can fill it (flex: 1) or centre itself in it (margin: auto) */
+.content {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--control-height);
-  font-weight: 600;
+  flex: 1;
+  flex-direction: column;
 }

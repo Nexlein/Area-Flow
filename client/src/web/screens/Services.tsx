@@ -10,7 +10,7 @@ import { useI18n, type MessageKey, type Translate } from '../../shared/i18n/i18n
 import { leaveTo } from '../../shared/navigation.ts';
 import { Alert } from '../../shared/ui/Alert.tsx';
 import { Button } from '../../shared/ui/Button.tsx';
-import { Page } from '../../shared/ui/Page.tsx';
+import { ListLayout } from '../layout/ListLayout.tsx';
 import { Outcome } from './accountParts.tsx';
 import { readConnection, type Connection } from './serviceConnection.ts';
 import styles from './Services.module.css';
@@ -47,7 +47,7 @@ export function Services() {
   });
 
   return (
-    <Page title={t('services.title')}>
+    <ListLayout title={t('services.title')}>
       <p class={styles.intro}>{t('services.intro')}</p>
       <Resource
         load={() => Promise.all([call(api.GET('/about.json')), call(api.GET('/subscriptions'))])}
@@ -60,7 +60,7 @@ export function Services() {
           />
         )}
       </Resource>
-    </Page>
+    </ListLayout>
   );
 }
 
