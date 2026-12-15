@@ -53,6 +53,34 @@ flowchart LR
 
 Border color: blue ENG, green SYS, red SEC.
 
+## First OAuth2 Service
+
+GitHub, chosen on 2026-12-14 in #116 (task S2); the team confirms it in the pull request that closes #116. Code: [`server/src/services/github/`](../../server/src/services/github/).
+
+| Point    | Choice                                                                                                                               | Why                                                                                                                          |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Service  | GitHub, as an OAuth App                                                                                                              | Our repository is on GitHub, so every member has an account; an app is registered in minutes, with no review by the provider |
+| Nodes    | Action `github.new_issue` (someone opens an issue), REAction `github.create_issue` (open one, e.g. a weekly reminder from the Timer) | One of each, on the same repositories                                                                                        |
+| Scope    | `public_repo`                                                                                                                        | The narrowest scope that writes to a repository; the nodes then work on public repositories only                             |
+| SEC-SSRF | Not selected                                                                                                                         | The nodes call `https://api.github.com` only: no address the user types                                                      |
+
+| Option rejected for this project | Why                                                                                                                                       |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `repo` scope                     | Full access to every private repository of the user, for two issue nodes                                                                  |
+| GitHub App                       | Fine-grained permissions (issues only, private repositories too), but it acts only where installed: an installation step S1 does not have |
+
+| Cost or limit                                                                                                                                                | How we survive it                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Disconnecting deletes our tokens ([auth](../architecture/auth.md#service-accounts)), but the app stays authorized on GitHub: GitHub has no RFC 7009 endpoint | The user revokes it in [GitHub's settings](https://github.com/settings/applications); `DELETE /applications/{client_id}/grant` could do it |
+| Public repositories only; a private one answers 404                                                                                                          | The error names it; a GitHub App at the Final if users need private repositories                                                           |
+| GitHub takes no idempotency key: a retried `create_issue` could open the issue twice                                                                         | ENG-RETRY, at the Final                                                                                                                    |
+| More than 100 new issues and pull requests in one minute: the oldest are not seen                                                                            | —                                                                                                                                          |
+
+- Fact: the token endpoint takes `client_id` and `client_secret` as parameters and supports PKCE (S256 only); an expiring user token comes with a refresh token, and apps registered from 2027-01-05 support only expiring tokens. Source: [Authorizing OAuth apps](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps).
+- Fact: token revocation is `DELETE /applications/{client_id}/token` or `/grant`, with the app's credentials. Source: [OAuth authorizations API](https://docs.github.com/en/rest/apps/oauth-applications).
+- Fact: GitHub answers `404 Not Found`, not `403 Forbidden`, "to avoid confirming the existence of private repositories". Source: [Troubleshooting the REST API](https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api).
+- Fact: GitHub prefers GitHub Apps to OAuth apps, for fine-grained permissions and per-repository installation. Source: [Differences between GitHub Apps and OAuth apps](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps).
+
 ## Considered, not selected
 
 | Id            | Why not                                                                                                                   |

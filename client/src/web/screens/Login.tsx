@@ -1,47 +1,68 @@
-// Login screen, the public page the route guard leads to; the accounts feature (A2) replaces its body with the real sign-in form.
-// Until the login endpoint exists, a development build offers a field for a session token, so protected screens can be tried.
-import { Navigate, useNavigate } from '@solidjs/router';
-import { Show } from 'solid-js';
+// Login screen, the public page the route guard leads to: email and password, and the server's refusal worded for the user.
+import { A, useNavigate } from '@solidjs/router';
+import { api, call } from '../../shared/api/client.ts';
+import { toFormErrors } from '../../shared/api/formErrors.ts';
 import { useI18n } from '../../shared/i18n/i18n.tsx';
 import { session } from '../../shared/session/session.ts';
 import { Button } from '../../shared/ui/Button.tsx';
-import { Form } from '../../shared/ui/Form.tsx';
+import { fieldText, Form } from '../../shared/ui/Form.tsx';
 import { Page } from '../../shared/ui/Page.tsx';
 import { TextField } from '../../shared/ui/TextField.tsx';
+import styles from './Account.module.css';
+import { createSubmit, EMAIL_RULES, EmailField, LoggedOutOnly } from './accountParts.tsx';
 
 export function Login() {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const { failure, run } = createSubmit();
+
+  const logIn = (event: SubmitEvent & { currentTarget: HTMLFormElement }) =>
+    run(async () => {
+      const form = event.currentTarget;
+      const { token } = await call(
+        api.POST('/auth/login', {
+          body: { email: fieldText(form, 'email'), password: fieldText(form, 'password') },
+        }),
+      );
+      session.start(token);
+      navigate('/', { replace: true });
+    });
 
   return (
-    // Someone already logged in has nothing to do here
-    <Show when={!session.isLoggedIn()} fallback={<Navigate href="/" />}>
+    <LoggedOutOnly>
       <Page title={t('login.title')}>
-        <p>{t('login.intro')}</p>
-        {/* Compiled out of a production build: `import.meta.env.DEV` is a constant there */}
-        <Show when={import.meta.env.DEV}>
-          <Form
-            aria-label={t('login.devTitle')}
-            onSubmit={(event) => {
-              const token = new FormData(event.currentTarget).get('token');
-              if (typeof token === 'string' && token.trim() !== '') {
-                session.start(token.trim());
-                navigate('/');
-              }
-            }}
-          >
-            <TextField
-              name="token"
-              label={t('login.devToken')}
-              hint={t('login.devHint')}
-              required
-            />
-            <Button type="submit" variant="primary">
-              {t('login.devSubmit')}
-            </Button>
-          </Form>
-        </Show>
+        <p class={styles.intro}>{t('login.intro')}</p>
+        <Form
+          class={styles.form}
+          aria-label={t('login.title')}
+          onSubmit={logIn}
+          errors={toFormErrors(failure(), t, {
+            // The server never says which of the two is wrong, so neither does the screen
+            codes: {
+              INVALID_CREDENTIALS: 'login.INVALID_CREDENTIALS',
+              EMAIL_NOT_CONFIRMED: 'login.EMAIL_NOT_CONFIRMED',
+            },
+            fields: {
+              email: EMAIL_RULES,
+              password: { minLength: 'login.passwordMissing' },
+            },
+            fieldFallback: 'account.fieldInvalid',
+          })}
+        >
+          <EmailField />
+          <TextField
+            name="password"
+            type="password"
+            label={t('account.password')}
+            autocomplete="current-password"
+            required
+          />
+          <Button type="submit">{t('login.submit')}</Button>
+        </Form>
+        <p class={styles.aside}>
+          {t('login.noAccount')} <A href="/register">{t('login.toRegister')}</A>
+        </p>
       </Page>
-    </Show>
+    </LoggedOutOnly>
   );
 }

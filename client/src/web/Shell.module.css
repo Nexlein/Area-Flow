@@ -1,0 +1,16 @@
+/* Styles of the frame around every screen: the language picker and logout in a compact row at the top right. */
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: end;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) 0;
+}
+
+/* Two languages need no reading-width field: as wide as its longest name, with a quiet label;
+   the control keeps its 44 px touch height */
+.language {
+  font-size: var(--text-sm);
+}

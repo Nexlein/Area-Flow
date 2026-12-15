@@ -2,15 +2,20 @@
 import { Route } from '@solidjs/router';
 import { ProtectedRoute } from './ProtectedRoute.tsx';
 import { ComponentGallery } from './screens/ComponentGallery.tsx';
+import { Confirm } from './screens/Confirm.tsx';
 import { Login } from './screens/Login.tsx';
 import { Me } from './screens/Me.tsx';
 import { NotFound } from './screens/NotFound.tsx';
+import { Register } from './screens/Register.tsx';
 import { RunHistory } from './screens/RunHistory.tsx';
 import { WorkflowList } from './screens/WorkflowList.tsx';
 
 export const routes = (
   <>
     <Route path="/login" component={Login} />
+    <Route path="/register" component={Register} />
+    {/* The emailed link opens it (WEB_URL/confirm?token=…), logged in or not */}
+    <Route path="/confirm" component={Confirm} />
     {/* Every screen below needs a session: add yours here */}
     <Route path="/" component={ProtectedRoute}>
       <Route path="/" component={Me} />
