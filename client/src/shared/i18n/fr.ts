@@ -23,12 +23,50 @@ export const fr: Messages = {
   'app.skipLink': 'Aller au contenu',
   'app.logout': 'Se déconnecter',
 
+  'account.email': 'Adresse e-mail',
+  'account.password': 'Mot de passe',
+  'account.emailInvalid': 'Saisissez une adresse e-mail comme nom@exemple.fr',
+  'account.emailTooLong': 'Utilisez au plus 254 caractères pour votre adresse e-mail',
+  'account.fieldInvalid': 'Vérifiez ce champ et réessayez',
+
+  'register.title': 'Créer votre compte',
+  'register.intro':
+    'Vos workflows restent les vôtres. Nous vous enverrons un lien pour confirmer l’adresse.',
+  'register.passwordHint':
+    'Entre 8 et 128 caractères. Quelques mots sans rapport font un mot de passe solide.',
+  'register.passwordTooShort': 'Utilisez au moins 8 caractères pour votre mot de passe',
+  'register.passwordTooLong': 'Utilisez au plus 128 caractères pour votre mot de passe',
+  'register.submit': 'Créer le compte',
+  'register.MAIL_UNAVAILABLE':
+    'Nous n’avons pas pu envoyer l’e-mail de confirmation. Réessayez dans quelques minutes.',
+  'register.sentTitle': 'Consultez votre boîte de réception',
+  'register.sent':
+    'Si {email} n’est pas encore confirmée, un lien de confirmation est en route. Ouvrez-le bientôt pour terminer, avant qu’il expire.',
+  'register.haveAccount': 'Vous avez déjà un compte ?',
+  'register.toLogin': 'Se connecter',
+
+  'confirm.title': 'Confirmer votre e-mail',
+  'confirm.intro': 'Dernière étape : confirmez cette adresse pour activer votre compte.',
+  'confirm.submit': 'Confirmer mon e-mail',
+  'confirm.doneTitle': 'E-mail confirmé',
+  'confirm.done': 'Votre compte est prêt.',
+  'confirm.toLogin': 'Se connecter',
+  'confirm.invalidTitle': 'Ce lien ne fonctionne plus',
+  'confirm.invalid':
+    'Il est inconnu, déjà utilisé ou expiré. Pas encore confirmée ? Inscrivez-vous à nouveau avec la même adresse pour recevoir un nouveau lien.',
+  'confirm.alreadyConfirmed': 'Déjà confirmée ?',
+  'confirm.toRegister': 'S’inscrire à nouveau',
+
   'login.title': 'Connexion',
-  'login.intro': 'Le formulaire de connexion arrive avec la fonctionnalité des comptes.',
-  'login.devTitle': 'Développement uniquement',
-  'login.devToken': 'Jeton de session',
-  'login.devHint': 'Collez un jeton accepté par le serveur pour essayer les écrans protégés.',
-  'login.devSubmit': 'Utiliser ce jeton',
+  'login.intro': 'Bon retour. Connectez-vous pour voir et lancer vos workflows.',
+  'login.passwordMissing': 'Saisissez votre mot de passe',
+  'login.submit': 'Se connecter',
+  'login.INVALID_CREDENTIALS':
+    'L’adresse e-mail ou le mot de passe est incorrect. Vérifiez les deux et réessayez.',
+  'login.EMAIL_NOT_CONFIRMED':
+    'Confirmez d’abord votre adresse e-mail : ouvrez le lien que nous vous avons envoyé. Perdu ? Inscrivez-vous à nouveau pour en recevoir un autre.',
+  'login.noAccount': 'Nouveau sur Area-Flow ?',
+  'login.toRegister': 'Créer un compte',
 
   'notFound.title': 'Page introuvable',
   'notFound.back': "Retour à l'accueil",

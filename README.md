@@ -54,7 +54,8 @@ It starts the server, PostgreSQL and Mailpit (catches outgoing mail); without `.
 
 ## Operation
 
-Create an account, subscribe to a Service, build a workflow, follow its runs: TBD.
+1. **Create an account:** on the web client, register with an email and a password, open the confirmation link from the email (with Compose, in Mailpit at http://localhost:8025), press "Confirm my email", then log in.
+2. Subscribe to a Service, build a workflow, follow its runs: TBD.
 
 ## Public API
 

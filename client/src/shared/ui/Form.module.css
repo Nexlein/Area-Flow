@@ -1,4 +1,4 @@
-/* Styles of Form: fields stacked with even rhythm, and an error summary framed in the danger colour. */
+/* Styles of Form: fields stacked with even rhythm, and the errors about the whole form framed in the danger colour. */
 
 .form {
   display: grid;
@@ -23,20 +23,8 @@
   animation: var(--animate-enter);
 }
 
-.summaryTitle {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-lg);
-  line-height: var(--leading-tight);
-}
-
-.summaryList {
-  display: grid;
-  gap: var(--space-1);
+.summaryText {
   margin: 0;
-  padding-left: var(--space-6);
-}
-
-.summaryList a {
   color: var(--color-danger);
   font-weight: 600;
 }

@@ -31,6 +31,7 @@ export function Field(props: FieldProps) {
   // A field's name does not change once rendered, so its id is fixed at creation
   const name = untrack(() => props.name);
   const id = form && name ? form.fieldId(name) : createUniqueId();
+  if (form && name) form.registerField(name);
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const error = () => props.error ?? (name ? form?.errorFor(name) : undefined);
