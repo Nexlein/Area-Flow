@@ -128,6 +128,13 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
 - `routes.tsx` (26): Route table of the web client: the one place a screen is registered.
 
+## client/src/web/builder
+
+- `BuilderContext.ts` (29): Shares the builder's draft with its blocks: they read it, change it through one function, and read the save errors that point at them.
+- `catalogue.ts` (43): Reads about.json for the builder: which Services offer a trigger or a reaction, and what a node type declares, in the user's language.
+- `model.ts` (347): Holds the workflow being built and the rules of the "+" buttons: where a block may be added, moved or removed, and what an earlier block...
+- `saveErrors.ts` (56): Turns the server's refusal of a workflow into errors on the blocks they concern, and each rule it names into a sentence.
+
 ## client/src/web/screens
 
 - `Account.module.css` (30): Styles of the account screens (register, confirm, login): one short column, a muted lead-in, the next step as a quiet line.
@@ -148,6 +155,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `accounts.test.tsx` (369): Tests of the account screens: register, confirm, log in and log out, on their success and failure paths, in both languages.
 - `api.test.ts` (83): Tests of the typed API client: it adds the token, turns every failure into one error type, and a refused token ends the session.
 - `app.test.tsx` (20): Tests of the two entry points' root components: each renders its own page, with a named main heading.
+- `builderModel.test.ts` (231): Tests of the builder's model: where a "+" may add a block, how blocks move, which keys a block may use, and how a draft becomes the store...
 - `formErrors.test.ts` (63): Tests of toFormErrors: each rule the server reports goes to its field, a screen's own code above the form, the rest worded by its code.
 - `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
 - `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
@@ -161,6 +169,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## client/test/support
 
 - `axe.ts` (22): Automated accessibility check of the client tests: runs axe-core's WCAG 2.2 A and AA rules on rendered markup.
+- `builderAbout.ts` (52): A small about.json for the builder's tests: a Service with a trigger that publishes two keys, and one with a reaction that takes a text.
 - `render.tsx` (8): Renders a piece of UI the way the app does: inside the translations provider, so components can read their texts.
 - `server.ts` (18): Stand-in for the network in tests: the typed client really runs, only the HTTP answer is scripted.
 
