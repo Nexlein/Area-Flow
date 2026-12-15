@@ -30,6 +30,11 @@ type Params<Key extends MessageKey> = [Placeholders<(typeof en)[Key]>] extends [
   ? []
   : [params: Record<Placeholders<(typeof en)[Key]>, string | number>];
 
+/** A key whose text has no placeholder: one a table can hold and `t(key)` translates alone. */
+export type PlainMessageKey = {
+  [Key in MessageKey]: Params<Key> extends [] ? Key : never;
+}[MessageKey];
+
 export type Translate = <Key extends MessageKey>(key: Key, ...params: Params<Key>) => string;
 
 export interface I18n {
