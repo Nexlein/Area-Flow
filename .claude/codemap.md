@@ -6,15 +6,15 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## (root)
 
 - `.dockerignore` (14): Files kept out of Docker builds.
-- `.env.example` (29): Settings of the Docker Compose stack: copy to .env (gitignored, never committed), then `docker compose up --build`.
+- `.env.example` (33): Settings of the Docker Compose stack: copy to .env (gitignored, never committed), then `docker compose up --build`.
 - `.gitattributes` (14): LF everywhere, also on Windows checkouts: hooks and scripts break with CRLF.
 - `.gitignore` (93): Files git never tracks: secrets, dependencies, build output, local settings.
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
 - `.prettierignore` (9): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (373): How to contribute
+- `HOWTOCONTRIBUTE.md` (379): How to contribute
 - `README.md` (86): Area-Flow
-- `compose.yaml` (67): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
+- `compose.yaml` (69): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
 ## .claude
@@ -193,7 +193,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `README.md` (111): Architecture
 - `auth.md` (155): Authentication and delegated access
-- `hooks.md` (21): Hooks
+- `hooks.md` (22): Hooks
 - `persistence-model.md` (49): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
 - `workflow-model.md` (135): Workflow model and failure semantics
@@ -207,7 +207,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `README.md` (59): Plan
 - `architecture-questions.md` (10): Architecture questions
 - `features-overview.md` (88): Working overview of the 24 additional features, one line each by domain, to prepare the selection in features-selection.md.
-- `features-selection.md` (86): Additional features selection
+- `features-selection.md` (114): Additional features selection
 - `management.md` (31): Project management: method and tools
 - `scores.md` (89): Each member's own scores of the four technology matrices, filled alone before comparing, and the gaps the team discussed.
 - `task-breakdown.md` (216): Task breakdown
@@ -356,7 +356,14 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/services
 
-- `index.ts` (5): The Services the server offers: adding one is an import and an entry in this list.
+- `index.ts` (6): The Services the server offers: adding one is an import and an entry in this list.
+
+## server/src/services/github
+
+- `api.ts` (122): What both GitHub nodes share: the REST API call, a repository's parameters and path, and how an issue is read.
+- `create_issue.ts` (45): REAction that opens an issue in a public GitHub repository, as the connected user.
+- `index.ts` (26): GitHub: issues of public repositories, acting as the user who connects their account with OAuth2.
+- `new_issue.ts` (49): Action that fires when a new issue appears in a public GitHub repository.
 
 ## server/src/services/timer
 
@@ -388,6 +395,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `fake-accounts.ts` (108): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
 - `fake-subscriptions.ts` (153): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
+- `github.test.ts` (274): Tests of the GitHub Service with GitHub mocked: what each node asks, what it returns, and what fails its step.
 - `hooks.test.ts` (256): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `logger.test.ts` (116): Tests that no token, password or key reaches the logs: each scrub rule, then a full run grepped as an evaluator would.
 - `oauth2.test.ts` (214): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
