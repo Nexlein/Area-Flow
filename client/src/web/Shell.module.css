@@ -1,4 +1,4 @@
-/* Styles of the frame around every screen: the language picker and logout in a compact row at the top right. */
+/* Styles of the frame around every screen: the language picker, the links to the screens and logout in a compact row at the top right. */
 
 .header {
   display: flex;
@@ -13,4 +13,13 @@
    the control keeps its 44 px touch height */
 .language {
   font-size: var(--text-sm);
+}
+
+/* The links sit on the same line as logout, at the height of its button */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  font-weight: 600;
 }

@@ -78,6 +78,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## client/src/shared
 
 - `mount.ts` (7): Finds the element both entry points render into; code under src/shared is used by the web and Android clients alike.
+- `navigation.ts` (7): Leaves the app for another site, such as a provider's consent page: a module of its own, so tests replace it (jsdom cannot navigate).
 
 ## client/src/shared/api
 
@@ -89,8 +90,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/src/shared/i18n
 
-- `en.ts` (106): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
-- `fr.ts` (104): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `en.ts` (136): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (133): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
 - `i18n.tsx` (122): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
 
 ## client/src/shared/session
@@ -120,10 +121,10 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `App.tsx` (13): Root component of the web client: the translations and the router around every screen.
 - `ProtectedRoute.tsx` (14): Route guard: shows its screens only to a logged-in user and sends anyone else to login.
-- `Shell.module.css` (16): Styles of the frame around every screen: the language picker and logout in a compact row at the top right.
-- `Shell.tsx` (62): Frame around every screen: skip link, language picker and logout, and focus moved to the new screen on each route change.
+- `Shell.module.css` (25): Styles of the frame around every screen: the language picker, the links to the screens and logout in a compact row at the top right.
+- `Shell.tsx` (65): Frame around every screen: skip link, language picker, links to the screens and logout, and focus moved to the new screen on each route c...
 - `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
-- `routes.tsx` (24): Route table of the web client: the one place a screen is registered.
+- `routes.tsx` (29): Route table of the web client: the one place a screen is registered.
 
 ## client/src/web/screens
 
@@ -135,8 +136,12 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Me.tsx` (19): Example screen to copy: a protected page that loads data from the server and shows the shared loading and error states.
 - `NotFound.tsx` (14): Screen for an address no route matches, so a mistyped link ends on a page of the app rather than a blank one.
 - `Register.tsx` (84): Registration screen: email and password, then "check your inbox", worded the same whether or not the address was taken.
+- `ServiceCallback.tsx` (59): Page the provider sends the user back to after its consent page: posts what it received once, then returns to the Services screen.
+- `Services.module.css` (85): Styles of the Services screen: one card per Service, its state and buttons, then its Actions and REActions as a quiet list.
+- `Services.tsx` (332): Services screen: the catalogue of about.json, each Service's Actions and REActions, and connecting or disconnecting the user's account on...
 - `accountParts.tsx` (65): Pieces the account screens share: the logged-out guard, the email field and its texts, the submit that keeps its failure, and a result th...
 - `galleryApi.ts` (15): Stand-in for the profile endpoint the component gallery calls: a module of its own, so tests replace it the way they will replace the rea...
+- `serviceConnection.ts` (24): The outcome of a connection, handed from the callback screen to the Services screen in the router's history state, never in the address.
 
 ## client/test
 
@@ -148,7 +153,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
 - `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
 - `mount.test.ts` (17): Tests of the shared mount helper: it returns the root element, and fails loudly when the page has none.
+- `navigation.test.ts` (9): Tests of leaveTo: the browser only leaves the app for an https address, never for a script or a plain http page.
 - `routes.test.tsx` (140): Tests of the web client's routing: the guard keeps a logged-out user off protected screens, and the example screen shows the shared states.
+- `services.test.tsx` (335): Tests of the Services screens: the catalogue, connecting through the provider's consent page and back, and disconnecting.
 - `setup.ts` (19): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
 - `theme.test.ts` (82): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
 

@@ -1,5 +1,5 @@
-// Frame around every screen: skip link, language picker and logout, and focus moved to the new screen on each route change.
-import { useLocation, useNavigate, type RouteSectionProps } from '@solidjs/router';
+// Frame around every screen: skip link, language picker, links to the screens and logout, and focus moved to the new screen on each route change.
+import { A, useLocation, useNavigate, type RouteSectionProps } from '@solidjs/router';
 import { createEffect, on, Show } from 'solid-js';
 import { api, call } from '../shared/api/client.ts';
 import { useI18n } from '../shared/i18n/i18n.tsx';
@@ -51,6 +51,9 @@ export function Shell(props: RouteSectionProps) {
           <LanguageSwitcher />
         </div>
         <Show when={session.isLoggedIn()}>
+          <nav aria-label={t('app.nav')} class={styles.nav}>
+            <A href="/services">{t('app.services')}</A>
+          </nav>
           <Button variant="secondary" onClick={logOut}>
             {t('app.logout')}
           </Button>

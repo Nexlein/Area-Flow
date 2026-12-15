@@ -7,6 +7,8 @@ import { Login } from './screens/Login.tsx';
 import { Me } from './screens/Me.tsx';
 import { NotFound } from './screens/NotFound.tsx';
 import { Register } from './screens/Register.tsx';
+import { ServiceCallback } from './screens/ServiceCallback.tsx';
+import { Services } from './screens/Services.tsx';
 
 export const routes = (
   <>
@@ -18,6 +20,9 @@ export const routes = (
     <Route path="/" component={ProtectedRoute}>
       <Route path="/" component={Me} />
       <Route path="/components" component={ComponentGallery} />
+      <Route path="/services" component={Services} />
+      {/* The provider's consent page sends the user back here (WEB_URL/services/{service}/callback?state=…) */}
+      <Route path="/services/:service/callback" component={ServiceCallback} />
     </Route>
     <Route path="*" component={NotFound} />
   </>
