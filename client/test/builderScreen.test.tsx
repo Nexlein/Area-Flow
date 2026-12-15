@@ -1,5 +1,6 @@
 // Tests of the builder screen: it sits behind the guard and loads the catalogue before it shows the builder.
 import { render, screen } from '@solidjs/testing-library';
+import { userEvent } from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 import { session } from '../src/shared/session/session.ts';
 import { App } from '../src/web/App.tsx';
@@ -35,9 +36,41 @@ test('a logged-in user waits for the catalogue, then builds on the new workflow'
     await screen.findByRole('heading', { level: 1, name: 'New workflow' }),
   ).toBeInTheDocument();
   expect(new URL(server.mock.calls[0]![0].url).pathname).toBe('/api/about.json');
-  // The Services of the catalogue are offered on the trigger
-  expect(screen.getByRole('button', { name: 'Mail' })).toBeInTheDocument();
+  // The stack shows the trigger as a card waiting for its Service; the choice is on the card's own page
+  expect(screen.getByRole('link', { name: /Choose a Service/ })).toBeInTheDocument();
   await expectAccessible(container, { page: true });
+});
+
+test('a card opens its block’s page under the builder’s address, and the draft stays when going back', async () => {
+  stubServer(() => json(200, about));
+  session.start('token');
+  open('/workflows/new');
+  render(() => <App />);
+
+  await userEvent.click(await screen.findByRole('link', { name: /Choose a Service/ }));
+  expect(await screen.findByRole('heading', { level: 1, name: 'Trigger' })).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/workflows/new/trigger');
+  await userEvent.click(screen.getByRole('button', { name: 'Mail' }));
+  await userEvent.click(screen.getByRole('link', { name: 'Back to the workflow' }));
+
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'New workflow' }),
+  ).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/workflows/new');
+  expect(screen.getByRole('link', { name: /Mail/ })).toBeInTheDocument();
+});
+
+test('the address of a block that does not exist returns to the stack', async () => {
+  stubServer(() => json(200, about));
+  session.start('token');
+  open('/workflows/new/node_9');
+
+  render(() => <App />);
+
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'New workflow' }),
+  ).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/workflows/new');
 });
 
 test('a catalogue that cannot be loaded shows the error and a retry, not the builder', async () => {

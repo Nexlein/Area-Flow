@@ -189,9 +189,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `accounts.test.tsx` (369): Tests of the account screens: register, confirm, log in and log out, on their success and failure paths, in both languages.
 - `api.test.ts` (83): Tests of the typed API client: it adds the token, turns every failure into one error type, and a refused token ends the session.
 - `app.test.tsx` (20): Tests of the two entry points' root components: each renders its own page, with a named main heading.
-- `builder.test.tsx` (280): Tests of the workflow builder: stacking blocks with "+", the Service-then-Action choice, key paths, the condition, and the server's refus...
+- `builder.test.tsx` (396): Tests of the workflow builder: cards that show only a Service and an Action, each block's own page for the rest, "+" to stack blocks, key...
 - `builderModel.test.ts` (231): Tests of the builder's model: where a "+" may add a block, how blocks move, which keys a block may use, and how a draft becomes the store...
-- `builderScreen.test.tsx` (52): Tests of the builder screen: it sits behind the guard and loads the catalogue before it shows the builder.
+- `builderScreen.test.tsx` (85): Tests of the builder screen: it sits behind the guard and loads the catalogue before it shows the builder.
 - `formErrors.test.ts` (63): Tests of toFormErrors: each rule the server reports goes to its field, a screen's own code above the form, the rest worded by its code.
 - `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
 - `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
