@@ -168,6 +168,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `app.test.tsx` (20): Tests of the two entry points' root components: each renders its own page, with a named main heading.
 - `builder.test.tsx` (280): Tests of the workflow builder: stacking blocks with "+", the Service-then-Action choice, key paths, the condition, and the server's refus...
 - `builderModel.test.ts` (231): Tests of the builder's model: where a "+" may add a block, how blocks move, which keys a block may use, and how a draft becomes the store...
+- `builderScreen.test.tsx` (52): Tests of the builder screen: it sits behind the guard and loads the catalogue before it shows the builder.
 - `formErrors.test.ts` (63): Tests of toFormErrors: each rule the server reports goes to its field, a screen's own code above the form, the rest worded by its code.
 - `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
 - `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
@@ -177,6 +178,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `routes.test.tsx` (140): Tests of the web client's routing: the guard keeps a logged-out user off protected screens, and the example screen shows the shared states.
 - `setup.ts` (19): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
 - `theme.test.ts` (82): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
+- `workflowsApi.test.ts` (37): Tests of the builder's stand-in save: it answers after its delay, and refuses a workflow with no reaction in the server's shape.
 
 ## client/test/support
 
