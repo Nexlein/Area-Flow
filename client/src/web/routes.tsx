@@ -12,6 +12,8 @@ import { Login } from './screens/Login.tsx';
 import { Me } from './screens/Me.tsx';
 import { NotFound } from './screens/NotFound.tsx';
 import { Register } from './screens/Register.tsx';
+import { ServiceCallback } from './screens/ServiceCallback.tsx';
+import { Services } from './screens/Services.tsx';
 import { RunHistory } from './screens/RunHistory.tsx';
 import { WorkflowList } from './screens/WorkflowList.tsx';
 import { BUILDER_PATH, WorkflowBuilder } from './screens/WorkflowBuilder.tsx';
@@ -29,6 +31,9 @@ export const routes = (
       <Route path="/workflows/:id/runs" component={RunHistory} />
       <Route path="/components" component={ComponentGallery} />
       <Route path="/icons" component={IconGallery} />
+      <Route path="/services" component={Services} />
+      {/* The provider's consent page sends the user back here (WEB_URL/services/{service}/callback?state=…) */}
+      <Route path="/services/:service/callback" component={ServiceCallback} />
       {/* The builder: the stack of blocks, and under it the page of each block. One parent keeps the draft for both */}
       <Route path={BUILDER_PATH} component={WorkflowBuilder}>
         <Route path="/" component={StackPage} />

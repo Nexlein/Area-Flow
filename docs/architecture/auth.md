@@ -118,7 +118,7 @@ sequenceDiagram
   C->>P: Opens the URL
   U->>P: Grants the scopes
   P-->>C: Redirect to WEB_URL/services/{service}/callback?state&code
-  C->>S: POST /services/{service}/callback { state, code } (session)
+  C->>S: POST /services/{service}/callback { state, code | error } (session)
   S->>S: Take the state: once, unexpired, same Service, same user
   S->>P: Code + PKCE verifier + client secret
   P-->>S: Access token, refresh token, expiry, scopes
@@ -146,10 +146,10 @@ sequenceDiagram
 | One OAuth library (`openid-client`, `simple-oauth2`)                 | A dependency for four requests; GitHub-like providers bend the standard (error with a 200, comma scopes)                         |
 | Refresh in a background job                                          | Refreshing on use costs one request only when the token is needed, with no scheduler                                             |
 
-| Cost or limit                                                                                | How we survive it                                                                                                                     |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Single-flight refresh holds within one server process                                        | One process today. A second one: a refresh racing on a rotated token gets `invalid_grant`, sees the row changed and keeps the account |
-| Key rotation is not built                                                                    | See [SEC-CRYPTO limits](../security/SEC-CRYPTO.md#limits)                                                                             |
-| A database down through the 3 tries loses a rotated refresh token                            | The run fails; the next refresh gets `invalid_grant` and disconnects the account, which the user connects again                       |
-| Revoking the refresh token may leave the access token valid until it expires (RFC 7009 §2.1) | Access tokens are short-lived at most providers; the user can also revoke the app on the provider's page                              |
-| The web client needs a callback page that posts the query and clears it from the address bar | Part of the Services screen; Android at the Final, with its own redirect URI                                                          |
+| Cost or limit                                                                                | How we survive it                                                                                                                                       |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Single-flight refresh holds within one server process                                        | One process today. A second one: a refresh racing on a rotated token gets `invalid_grant`, sees the row changed and keeps the account                   |
+| Key rotation is not built                                                                    | See [SEC-CRYPTO limits](../security/SEC-CRYPTO.md#limits)                                                                                               |
+| A database down through the 3 tries loses a rotated refresh token                            | The run fails; the next refresh gets `invalid_grant` and disconnects the account, which the user connects again                                         |
+| Revoking the refresh token may leave the access token valid until it expires (RFC 7009 §2.1) | Access tokens are short-lived at most providers; the user can also revoke the app on the provider's page                                                |
+| The web client needs a callback page that posts the query and clears it from the address bar | [`ServiceCallback.tsx`](../../client/src/web/screens/ServiceCallback.tsx), next to the Services screen; Android at the Final, with its own redirect URI |

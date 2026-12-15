@@ -78,6 +78,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## client/src/shared
 
 - `mount.ts` (7): Finds the element both entry points render into; code under src/shared is used by the web and Android clients alike.
+- `navigation.ts` (7): Leaves the app for another site, such as a provider's consent page: a module of its own, so tests replace it (jsdom cannot navigate).
 
 ## client/src/shared/api
 
@@ -89,8 +90,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/src/shared/i18n
 
-- `en.ts` (276): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
-- `fr.ts` (278): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `en.ts` (306): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (307): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
 - `i18n.tsx` (122): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
 
 ## client/src/shared/session
@@ -126,7 +127,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Shell.module.css` (15): Styles of the frame around every screen: a column as tall as the window, the screen taking the space between banner and footer.
 - `Shell.tsx` (55): Frame around every screen: skip link, banner, the screen itself and footer, and focus moved to the new screen on each route change.
 - `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
-- `routes.tsx` (45): Route table of the web client: the one place a screen is registered.
+- `routes.tsx` (50): Route table of the web client: the one place a screen is registered.
 
 ## client/src/web/builder
 
@@ -160,8 +161,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `SidebarLayout.tsx` (30): Layout for the logged-in app: side navigation next to the content when there is room, wrapped above it when there is not.
 - `SiteFooter.module.css` (15): Styles of the footer: muted small text on the page background, as wide as the widest page.
 - `SiteFooter.tsx` (13): Content-info landmark of the web client: one quiet line at the foot of every screen, saying what the project is.
-- `SiteHeader.module.css` (45): Styles of the banner: a bar on the surface colour with a hairline under it, the brand on the left and the tools on the right.
-- `SiteHeader.tsx` (39): Banner of the web client: the brand as a way home, the language picker, and logout when someone is logged in.
+- `SiteHeader.module.css` (54): Styles of the banner: a bar on the surface colour with a hairline under it, the brand on the left and the tools on the right.
+- `SiteHeader.tsx` (40): Banner of the web client: the brand as a way home, the language picker, and the links to the screens and logout when someone is logged in.
 
 ## client/src/web/screens
 
@@ -181,11 +182,15 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Register.tsx` (84): Registration screen: email and password, then "check your inbox", worded the same whether or not the address was taken.
 - `RunHistory.module.css` (52): Styles of RunHistory: one card per run, a status word tinted by its outcome, the steps in a plain ordered list.
 - `RunHistory.tsx` (196): The runs of one workflow, newest first: each shows how it ended, and opens to its steps with each one's status and error.
+- `ServiceCallback.tsx` (59): Page the provider sends the user back to after its consent page: posts what it received once, then returns to the Services screen.
+- `Services.module.css` (85): Styles of the Services screen: one card per Service, its state and buttons, then its Actions and REActions as a quiet list.
+- `Services.tsx` (332): Services screen: the catalogue of about.json, each Service's Actions and REActions, and connecting or disconnecting the user's account on...
 - `WorkflowBuilder.tsx` (27): Workflow builder screen: loads the catalogue (about.json) from the server and keeps the draft for both of its pages (the stack, and a blo...
 - `WorkflowList.module.css` (26): Styles of WorkflowList: one card per workflow, the switch and the link to its runs side by side, wrapping on narrow screens.
 - `WorkflowList.tsx` (159): The user's workflows, each with an on/off switch and a link to its runs: the one place a workflow is turned on or off.
 - `accountParts.tsx` (65): Pieces the account screens share: the logged-out guard, the email field and its texts, the submit that keeps its failure, and a result th...
 - `galleryApi.ts` (15): Stand-in for the profile endpoint the component gallery calls: a module of its own, so tests replace it the way they will replace the rea...
+- `serviceConnection.ts` (24): The outcome of a connection, handed from the callback screen to the Services screen in the router's history state, never in the address.
 - `workflowsApi.ts` (19): Stand-in for the workflow save endpoint, which dev does not have yet: a module of its own, so the builder screen swaps it for the real ca...
 
 ## client/test
@@ -203,7 +208,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `icons.test.tsx` (33): Tests of the icon gallery: it lists every icon of the shared list by name, in both languages, without accessibility violations.
 - `layout.test.tsx` (167): Tests of the page layouts: each one has the landmarks of a page, a skip link that works, a keyboard order, and passes the accessibility c...
 - `mount.test.ts` (17): Tests of the shared mount helper: it returns the root element, and fails loudly when the page has none.
+- `navigation.test.ts` (9): Tests of leaveTo: the browser only leaves the app for an https address, never for a script or a plain http page.
 - `routes.test.tsx` (140): Tests of the web client's routing: the guard keeps a logged-out user off protected screens, and the example screen shows the shared states.
+- `services.test.tsx` (335): Tests of the Services screens: the catalogue, connecting through the provider's consent page and back, and disconnecting.
 - `setup.ts` (19): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
 - `theme.test.ts` (82): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
 - `workflows.test.tsx` (323): Tests of the workflow screens: the list with its on/off switch, a refusal to turn one on, and the run history with each step's status and...
@@ -234,7 +241,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/accessibility
 
-- `audit.md` (32): Accessibility audit
+- `audit.md` (34): Accessibility audit
 
 ## docs/adr
 

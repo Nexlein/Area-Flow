@@ -22,6 +22,8 @@ export const en = {
 
   'app.skipLink': 'Skip to the content',
   'app.logout': 'Log out',
+  'app.nav': 'Main',
+  'app.services': 'Services',
   'app.footer': 'Area-Flow, an Epitech AREA project',
 
   // Shared by the account screens
@@ -72,6 +74,34 @@ export const en = {
 
   'me.title': 'Your account',
   'me.email': 'Signed in as {email}',
+
+  'services.title': 'Services',
+  'services.intro':
+    'Connect your account on a Service once: your workflows then act there while you are away.',
+  'services.actions': 'Actions: what can start a workflow',
+  'services.reactions': 'REActions: what a workflow can do',
+  'services.none': 'None',
+  'services.noAccount': 'No account needed',
+  'services.notConnected': 'Not connected',
+  'services.connectedSince': 'Connected since {date}',
+  'services.connect': 'Connect',
+  'services.connectNamed': 'Connect {name}',
+  'services.disconnect': 'Disconnect',
+  'services.disconnectNamed': 'Disconnect {name}',
+  'services.confirmDisconnect':
+    'Disconnect {name}? Workflows that use {name} stop until you connect it again.',
+  'services.cancel': 'Cancel',
+  // The outcome of a connection, shown once the provider has sent the user back
+  'services.connected': '{name} is connected.',
+  'services.failedTitle': 'Not connected',
+  'services.ACCESS_DENIED':
+    'You cancelled the connection to {name}. Connect it again whenever you like.',
+  'services.STATE_INVALID':
+    'This connection link expired or was already used. Connect {name} again.',
+  'services.CONNECTION_FAILED': '{name} refused the connection. Try again in a moment.',
+
+  'serviceCallback.title': 'Connecting your account',
+  'serviceCallback.working': 'Finishing the connection…',
 
   'gallery.title': 'Components',
   'gallery.intro':

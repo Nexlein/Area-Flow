@@ -22,6 +22,8 @@ export const fr: Messages = {
 
   'app.skipLink': 'Aller au contenu',
   'app.logout': 'Se déconnecter',
+  'app.nav': 'Principale',
+  'app.services': 'Services',
   'app.footer': 'Area-Flow, un projet AREA d’Epitech',
 
   'account.email': 'Adresse e-mail',
@@ -74,6 +76,33 @@ export const fr: Messages = {
 
   'me.title': 'Votre compte',
   'me.email': 'Connecté en tant que {email}',
+
+  'services.title': 'Services',
+  'services.intro':
+    'Connectez une fois votre compte sur un Service : vos workflows y agissent ensuite en votre absence.',
+  'services.actions': 'Actions : ce qui peut lancer un workflow',
+  'services.reactions': 'REActions : ce qu’un workflow peut faire',
+  'services.none': 'Aucune',
+  'services.noAccount': 'Aucun compte requis',
+  'services.notConnected': 'Pas connecté',
+  'services.connectedSince': 'Connecté depuis le {date}',
+  'services.connect': 'Connecter',
+  'services.connectNamed': 'Connecter {name}',
+  'services.disconnect': 'Déconnecter',
+  'services.disconnectNamed': 'Déconnecter {name}',
+  'services.confirmDisconnect':
+    'Déconnecter {name} ? Les workflows qui utilisent {name} s’arrêtent jusqu’à ce que vous le reconnectiez.',
+  'services.cancel': 'Annuler',
+  'services.connected': '{name} est connecté.',
+  'services.failedTitle': 'Pas connecté',
+  'services.ACCESS_DENIED':
+    'Vous avez annulé la connexion à {name}. Reconnectez-le quand vous voulez.',
+  'services.STATE_INVALID':
+    'Ce lien de connexion a expiré ou a déjà servi. Connectez {name} à nouveau.',
+  'services.CONNECTION_FAILED': '{name} a refusé la connexion. Réessayez dans un instant.',
+
+  'serviceCallback.title': 'Connexion de votre compte',
+  'serviceCallback.working': 'Finalisation de la connexion…',
 
   'gallery.title': 'Composants',
   'gallery.intro': 'Les briques de chaque écran, chacune dans son état normal et en erreur.',

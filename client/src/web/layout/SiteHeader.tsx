@@ -1,4 +1,4 @@
-// Banner of the web client: the brand as a way home, the language picker, and logout when someone is logged in.
+// Banner of the web client: the brand as a way home, the language picker, and the links to the screens and logout when someone is logged in.
 import { A } from '@solidjs/router';
 import { Show } from 'solid-js';
 import { useI18n } from '../../shared/i18n/i18n.tsx';
@@ -25,8 +25,9 @@ export function SiteHeader(props: SiteHeaderProps) {
             <LanguageSwitcher />
           </div>
           <Show when={props.onLogOut}>
-            <nav aria-label={t('nav.workflows')}>
+            <nav aria-label={t('app.nav')} class={styles.nav}>
               <A href="/workflows">{t('nav.workflows')}</A>
+              <A href="/services">{t('app.services')}</A>
             </nav>
             <Button variant="secondary" onClick={() => props.onLogOut?.()}>
               {t('app.logout')}
