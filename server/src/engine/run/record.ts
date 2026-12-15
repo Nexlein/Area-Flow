@@ -3,19 +3,22 @@ import type { Value } from '../contract/index.ts';
 import type { Workflow } from '../workflow/index.ts';
 
 /**
- * Why a run failed; `code` is stable and translated by the clients. Never a token or a whole response in `message`.
- * Codes and what the user sees: docs/architecture/workflow-model.md ("Failure semantics").
+ * Every code a failed run records. `not_connected`: the owner's account on the node's OAuth2 Service is missing or its
+ * token refused, so they connect it again. What the user sees for each: docs/architecture/workflow-model.md.
  */
+export const FAILURE_CODES = [
+  'workflow_outdated',
+  'missing_value',
+  'node_failed',
+  'node_timeout',
+  'invalid_output',
+  'interrupted',
+  'not_connected',
+] as const;
+
+/** Why a run failed; `code` is stable and translated by the clients. Never a token or a whole response in `message`. */
 export interface RunFailure {
-  code:
-    | 'workflow_outdated'
-    | 'missing_value'
-    | 'node_failed'
-    | 'node_timeout'
-    | 'invalid_output'
-    | 'interrupted'
-    /** The owner's account on the node's OAuth2 Service is missing or its token refused: they connect it again. */
-    | 'not_connected';
+  code: (typeof FAILURE_CODES)[number];
   /** Where the run stopped: `trigger`, a `node_<n>`, or `condition` when its value was missing. */
   node: string;
   message: string;

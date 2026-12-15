@@ -12,6 +12,7 @@ import {
 import { createDb } from './db.ts';
 import { createEngine } from './engine/hooks/index.ts';
 import { createRegistry } from './engine/contract/index.ts';
+import { prismaRunHistory } from './runs/history.ts';
 import { prismaEngineStore } from './runs/store.ts';
 import { services } from './services/index.ts';
 import { createConnections, isOAuth2Service } from './subscriptions/connections.ts';
@@ -59,6 +60,7 @@ const app = await buildApp({
     webUrl: config.webUrl,
   },
   subscriptions: { connections },
+  runs: { history: prismaRunHistory(db) },
 });
 // Hosts only: the full URLs hold passwords
 app.log.info(

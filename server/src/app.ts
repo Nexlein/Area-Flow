@@ -8,9 +8,11 @@ import { installErrorHandling } from './api/errors.ts';
 import { aboutRoutes } from './api/about.ts';
 import { healthRoutes } from './api/health.ts';
 import { meRoutes } from './api/me.ts';
+import { runRoutes, type RunDeps } from './api/runs.ts';
 import { installOpenApi } from './api/openapi.ts';
 import { subscriptionRoutes, type SubscriptionDeps } from './api/subscriptions.ts';
 import type { Registry } from './engine/contract/index.ts';
+import { offlineRunHistory } from './runs/history.ts';
 import { offlineConnections } from './subscriptions/connections.ts';
 
 export interface AppOptions extends FastifyServerOptions {
@@ -20,12 +22,15 @@ export interface AppOptions extends FastifyServerOptions {
   accounts?: AccountDeps;
   /** Left out (the OpenAPI script): no Service account can be connected. */
   subscriptions?: SubscriptionDeps;
+  /** Left out (the OpenAPI script): every run read fails. */
+  runs?: RunDeps;
 }
 
 export async function buildApp({
   registry,
   accounts = { store: offlineAccountStore, sendMail: offlineMailer, webUrl: 'http://localhost' },
   subscriptions = { connections: offlineConnections },
+  runs = { history: offlineRunHistory },
   ...options
 }: AppOptions): Promise<FastifyInstance> {
   const app = Fastify(options);
@@ -40,6 +45,7 @@ export async function buildApp({
   accountRoutes(app, accounts);
   meRoutes(app, accounts.store);
   subscriptionRoutes(app, subscriptions, registry);
+  runRoutes(app, runs);
 
   return app;
 }
