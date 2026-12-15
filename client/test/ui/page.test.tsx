@@ -21,6 +21,19 @@ test('a page is the main landmark, headed by its title, which also names the bro
   expect(document.title).toBe('Services – Area-Flow');
 });
 
+test('the main action sits on the same row as the title', () => {
+  renderWithI18n(() => (
+    <Page title="Workflows" width="wide" actions={<button type="button">New workflow</button>}>
+      {null}
+    </Page>
+  ));
+
+  const title = screen.getByRole('heading', { level: 1, name: 'Workflows' });
+  expect(screen.getByRole('button', { name: 'New workflow' }).parentElement).toBe(
+    title.parentElement,
+  );
+});
+
 test('the tab title follows the page title', () => {
   const [title, setTitle] = createSignal('Services');
   renderWithI18n(() => <Page title={title()}>{null}</Page>);
