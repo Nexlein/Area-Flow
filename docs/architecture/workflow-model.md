@@ -36,7 +36,42 @@ A tree, not a graph: a trigger, a chain of reactions, then at most one condition
 | 5. No condition, one reaction      | `condition: null`, `steps` of one                        |
 | 6. At least four, no maximum       | `steps`, `then`, `else` are lists without a length limit |
 
-The builder's form is chosen in W2 (#118). Whatever it is (blocks, a step list, a form wizard), it edits this tree: the trigger first, `steps` in order, the condition wrapping `then` and `else`, a key path inserted in a parameter.
+## The builder's form
+
+The web builder (W2, #118) stacks blocks in one column, in the order they run. The user never places a block: the stack is laid out by the builder, so every state the user can reach is a valid tree. Code: [`client/src/web/builder/`](../../client/src/web/builder/), rules in `model.ts`.
+
+```mermaid
+flowchart TD
+  T[Trigger block] --> P0(("+"))
+  P0 --> S1[Step 1] --> P1(("+"))
+  P1 -->|"step, or the condition (once)"| C[Condition block]
+  C --> Y["If true: + then steps"]
+  C --> N["Otherwise: + then steps"]
+```
+
+| Question                    | Decision                                                                                                                                                                                       | Why                                                                                                                                      |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Form                        | A vertical stack of blocks: the trigger, the steps, then the condition with its two branches one under the other                                                                               | It is the tree above, drawn as it is: no layout to compute, no arrow to route, and nothing the user can place that the save would refuse |
+| A block                     | The Service first (its mark and name), then the Action or REAction inside the block, then its parameters. A trigger offers only Services with Actions, a step only Services with REActions     | `about.json` groups nodes by Service; the server refuses a node of the wrong kind in a slot (`wrong_node_kind`), so it is never offered  |
+| The "+"                     | Between two blocks, and at the start of each branch. It adds a step. At the end of the chain it first asks "step or condition?"; the condition is offered once and never inside a branch       | Bounds 3 and 4: one condition, nothing after it. A "+" in the middle would have to decide where the later steps go                       |
+| Moving and removing         | Up and down buttons inside a list; remove by button. A block never changes list (`steps`, `then`, `else`). Each action is announced in a live region and the keyboard goes to a known block    | Buttons work by keyboard and screen reader with no second path; a block keeps its `node_<n>` id when it moves, so key paths stay true    |
+| Key paths                   | Never typed: a text parameter has a list of the keys published by the blocks before it, and picking one writes `{{ node.key }}`. Only text parameters take key paths in the builder            | The list holds exactly what the save accepts (earlier nodes, declared keys), so `key_path_malformed` and `node_not_earlier` need a typo  |
+| Moving a block that is used | Not rewritten: a key path that now points at a later or removed block stays in the text and the save reports it on that block (`node_not_earlier`, `unknown_node`)                             | The builder never edits what the user wrote; the server's check is the one place the rule lives                                          |
+| Save errors                 | The server answers all faulty places at once (`fields`); each place (`steps.0.params.message`) is read as a block and a parameter, shown on that field, and the first block takes the keyboard | One save shows every fault instead of one per attempt. A block with no Action yet is flagged by the builder and nothing is sent          |
+
+Rejected "for this project":
+
+| Form                           | Why not                                                                                                                                   |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Free canvas (nodes and arrows) | The format is a tree: a canvas lets the user draw a graph the save refuses, and dragging needs a second, keyboard way anyway (WCAG 2.5.7) |
+| Wizard, one step per screen    | Hides the chain: a key path is chosen by looking at the earlier blocks                                                                    |
+
+| Cost or limit                                                                                                     | How we survive it                                                                             |
+| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| A number or yes/no parameter takes a constant only, though the server also accepts one key path of the right type | No MVP use case needs it; the text parameters carry the values                                |
+| A Service's mark is its first letter in a tile                                                                    | A logo is bundled per Service when its node ships; the name is always written beside the mark |
+| No move between `then` and `else`                                                                                 | Remove the block and add it where it belongs                                                  |
+| The condition cannot be added in the middle of the chain                                                          | Add it at the end; reorder the steps first                                                    |
 
 ## Storage
 
