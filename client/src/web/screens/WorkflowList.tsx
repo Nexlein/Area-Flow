@@ -8,7 +8,8 @@ import { Resource } from '../../shared/api/Resource.tsx';
 import type { paths } from '../../shared/api/schema.d.ts';
 import { useI18n, type MessageKey } from '../../shared/i18n/i18n.tsx';
 import { Alert } from '../../shared/ui/Alert.tsx';
-import { Page } from '../../shared/ui/Page.tsx';
+import { ListLayout } from '../layout/ListLayout.tsx';
+import { BUILDER_PATH } from './WorkflowBuilder.tsx';
 import { Toggle } from '../../shared/ui/Toggle.tsx';
 import styles from './WorkflowList.module.css';
 
@@ -53,7 +54,10 @@ export function WorkflowList() {
   const { t } = useI18n();
 
   return (
-    <Page title={t('workflows.title')}>
+    <ListLayout
+      title={t('workflows.title')}
+      action={<A href={BUILDER_PATH}>{t('workflows.new')}</A>}
+    >
       <p>{t('workflows.intro')}</p>
       <Resource load={() => call(api.GET('/workflows'))}>
         {(workflows) => (
@@ -70,7 +74,7 @@ export function WorkflowList() {
           </Show>
         )}
       </Resource>
-    </Page>
+    </ListLayout>
   );
 }
 

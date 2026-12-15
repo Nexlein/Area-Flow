@@ -9,7 +9,7 @@ import type { paths } from '../../shared/api/schema.d.ts';
 import { useI18n, type MessageKey } from '../../shared/i18n/i18n.tsx';
 import { Alert } from '../../shared/ui/Alert.tsx';
 import { Button } from '../../shared/ui/Button.tsx';
-import { Page } from '../../shared/ui/Page.tsx';
+import { ListLayout } from '../layout/ListLayout.tsx';
 import styles from './RunHistory.module.css';
 
 type RunPage =
@@ -32,7 +32,7 @@ export function RunHistory() {
   const params = useParams<{ id: string }>();
 
   return (
-    <Page title={t('runs.title')}>
+    <ListLayout title={t('runs.title')}>
       <p>
         <A href="/workflows">{t('runs.back')}</A>
       </p>
@@ -44,7 +44,7 @@ export function RunHistory() {
           </>
         )}
       </Resource>
-    </Page>
+    </ListLayout>
   );
 }
 

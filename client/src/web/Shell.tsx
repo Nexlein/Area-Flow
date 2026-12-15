@@ -1,11 +1,11 @@
-// Frame around every screen: skip link, language picker and logout, and focus moved to the new screen on each route change.
-import { A, useLocation, useNavigate, type RouteSectionProps } from '@solidjs/router';
-import { createEffect, on, Show } from 'solid-js';
+// Frame around every screen: skip link, banner, the screen itself and footer, and focus moved to the new screen on each route change.
+import { useLocation, useNavigate, type RouteSectionProps } from '@solidjs/router';
+import { createEffect, on } from 'solid-js';
 import { api, call } from '../shared/api/client.ts';
 import { useI18n } from '../shared/i18n/i18n.tsx';
 import { session } from '../shared/session/session.ts';
-import { Button } from '../shared/ui/Button.tsx';
-import { LanguageSwitcher } from '../shared/ui/LanguageSwitcher.tsx';
+import { SiteFooter } from './layout/SiteFooter.tsx';
+import { SiteHeader } from './layout/SiteHeader.tsx';
 import styles from './Shell.module.css';
 
 export function Shell(props: RouteSectionProps) {
@@ -35,7 +35,7 @@ export function Shell(props: RouteSectionProps) {
   );
 
   return (
-    <>
+    <div class={styles.frame}>
       <a
         class="skip-link"
         href="#main"
@@ -46,20 +46,10 @@ export function Shell(props: RouteSectionProps) {
       >
         {t('app.skipLink')}
       </a>
-      <header class={styles.header}>
-        <div class={styles.language}>
-          <LanguageSwitcher />
-        </div>
-        <Show when={session.isLoggedIn()}>
-          <nav aria-label={t('nav.workflows')}>
-            <A href="/workflows">{t('nav.workflows')}</A>
-          </nav>
-          <Button variant="secondary" onClick={logOut}>
-            {t('app.logout')}
-          </Button>
-        </Show>
-      </header>
-      {props.children}
-    </>
+      <SiteHeader onLogOut={session.isLoggedIn() ? logOut : undefined} />
+      {/* The layout a screen picked fills this space, so the footer stays at the foot of a short screen */}
+      <div class={styles.content}>{props.children}</div>
+      <SiteFooter />
+    </div>
   );
 }

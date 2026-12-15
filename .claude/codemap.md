@@ -12,7 +12,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
 - `.prettierignore` (9): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (381): How to contribute
+- `HOWTOCONTRIBUTE.md` (424): How to contribute
 - `README.md` (86): Area-Flow
 - `compose.yaml` (69): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
@@ -89,8 +89,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/src/shared/i18n
 
-- `en.ts` (167): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
-- `fr.ts` (166): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `en.ts` (276): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (278): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
 - `i18n.tsx` (122): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
 
 ## client/src/shared/session
@@ -99,31 +99,69 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/src/shared/ui
 
-- `Alert.module.css` (59): Styles of Alert: a tinted panel with an icon in the tone's colour; the icon's shape and the hidden prefix, not the colour, tell the kind.
-- `Alert.tsx` (63): Message banner of the clients: its kind shown by colour, icon and a word read aloud, announced at once only for errors.
+- `Alert.module.css` (54): Styles of Alert: a tinted panel with an icon in the tone's colour; the icon's shape and the hidden prefix, not the colour, tell the kind.
+- `Alert.tsx` (45): Message banner of the clients: its kind shown by colour, icon and a word read aloud, announced at once only for errors.
 - `Button.module.css` (86): Styles of Button: one shape for every variant, colours from the theme tokens, a small lift on hover and a press on click.
 - `Button.tsx` (48): Button of the clients: a native button with a visual variant, a type that never submits by accident, and a busy state.
 - `Field.module.css` (59): Styles of Field, TextField and SelectField: label above, hint and error between label and control, a bar marking errors.
 - `Field.tsx` (77): Labelled form field of the clients: ties a label, a hint and an error message to one control, so they are read together.
 - `Form.module.css` (30): Styles of Form: fields stacked with even rhythm, and the errors about the whole form framed in the danger colour.
 - `Form.tsx` (133): Form of the clients: submits without reloading, is busy until the submit settles, then moves focus to the first error it is given.
+- `Icon.module.css` (12): Styles of Icon: drawn in the surrounding text colour at the theme's icon size; a parent resizes it by setting --icon-size.
+- `Icon.tsx` (25): Icon of the clients: a drawing picked by name, in the text colour and the theme's icon size, hidden from screen readers unless it carries...
 - `LanguageSwitcher.tsx` (25): Language picker of the clients: each language listed in its own name and marked with its `lang`, so it is read correctly.
-- `Page.module.css` (22): Styles of Page: one readable column, generous space between sections, a title set tight and heavy.
-- `Page.tsx` (22): Screen frame of the clients: the main landmark, the screen's one h1, and the browser tab title (WCAG 2.4.2).
+- `Page.module.css` (43): Styles of Page: one readable column of a chosen width, generous space between sections, a title set tight and heavy beside its actions.
+- `Page.tsx` (39): Screen frame of the clients: the main landmark, the screen's one h1 beside its main action, and the browser tab title (WCAG 2.4.2).
 - `SelectField.tsx` (64): Select field of the clients: a native select inside a labelled Field, for a choice among a short, known list.
 - `TextField.tsx` (37): Text field of the clients: a native input inside a labelled Field, for names, emails, passwords and URLs.
 - `Toggle.module.css` (80): Styles of Toggle: a track and a knob drawn on the checkbox itself, the knob springing to the right and filling when on.
 - `Toggle.tsx` (49): On/off switch of the clients: a native checkbox exposed as a switch, showing the state its owner holds, not its own.
-- `theme.css` (139): Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables.
+- `icons.ts` (21): Every icon of the clients, stored by name as SVG paths on a 20×20 grid: the one list `Icon` draws from and the `/icons` gallery shows.
+- `theme.css` (145): Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables.
 
 ## client/src/web
 
 - `App.tsx` (13): Root component of the web client: the translations and the router around every screen.
 - `ProtectedRoute.tsx` (14): Route guard: shows its screens only to a logged-in user and sends anyone else to login.
-- `Shell.module.css` (16): Styles of the frame around every screen: the language picker and logout in a compact row at the top right.
-- `Shell.tsx` (65): Frame around every screen: skip link, language picker and logout, and focus moved to the new screen on each route change.
+- `Shell.module.css` (15): Styles of the frame around every screen: a column as tall as the window, the screen taking the space between banner and footer.
+- `Shell.tsx` (55): Frame around every screen: skip link, banner, the screen itself and footer, and focus moved to the new screen on each route change.
 - `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
-- `routes.tsx` (28): Route table of the web client: the one place a screen is registered.
+- `routes.tsx` (45): Route table of the web client: the one place a screen is registered.
+
+## client/src/web/builder
+
+- `AddSlot.tsx` (72): The "+" between two blocks: adds a step there, or asks "step or condition?" where a condition may go.
+- `BlockCard.tsx` (63): A trigger or a step on the stack: a card with only its Service and the Action chosen, and a link to the page where the rest is filled in.
+- `BlockPage.tsx` (204): The page of one block, opened from its card: the Service and Action, their parameters with values from earlier blocks, and the buttons to...
+- `Builder.module.css` (196): Styles of the workflow builder: blocks as cards in one column, joined by a line with a "+" on it, and the condition's branches indented u...
+- `BuilderContext.ts` (44): Shares the builder's draft between its two pages (the stack and a block's own page): they read it, change it through one function, and re...
+- `BuilderProvider.tsx` (108): Holds the workflow being built for both pages of the builder, so a block's page and the stack share one draft, and saves it.
+- `ConditionCard.tsx` (95): The condition on the stack: a card saying what it checks, with a link to its page, and the two branches that follow, each its own stack o...
+- `ConditionPage.tsx` (150): The page of the condition, opened from its card: the value to check, how to compare it and what to compare it with.
+- `NumberField.tsx` (38): Number field of the builder: keeps what the user types (`1.` on the way to `1.5`) while the draft holds the number itself.
+- `ParamInput.tsx` (118): One parameter of a block, as the control its declaration asks for: choices, text with values from earlier blocks, a number or a yes/no.
+- `ServiceLogo.tsx` (11): Service mark of a block: the Service's first letter in a tile, until a logo is bundled for it; the name always sits beside it.
+- `StackPage.tsx` (87): The workflow on one page: its name, the blocks stacked from the trigger down as cards, a "+" between two of them, and Save with the serve...
+- `blockInfo.ts` (26): What both pages say of a block from the draft alone: whether it is a trigger or a reaction, and its name ("Trigger", "Step 2", "If true ·...
+- `catalogue.ts` (43): Reads about.json for the builder: which Services offer a trigger or a reaction, and what a node type declares, in the user's language.
+- `focus.ts` (18): Moves the keyboard to a block once the screen has drawn it: after a "+" or a removal, focus would otherwise fall back to the page.
+- `model.ts` (347): Holds the workflow being built and the rules of the "+" buttons: where a block may be added, moved or removed, and what an earlier block...
+- `saveErrors.ts` (56): Turns the server's refusal of a workflow into errors on the blocks they concern, and each rule it names into a sentence.
+
+## client/src/web/layout
+
+- `CenteredLayout.module.css` (18): Styles of the centred layout: a card on the page background; auto margins centre it and give way to scrolling when the keyboard shrinks t...
+- `CenteredLayout.tsx` (21): Layout for a short form (login, account): one narrow column in a card, centred when the window has room and at the top when it has not.
+- `ListLayout.module.css` (13): Styles of the list layout: the toolbar's controls in a wrapping row, each field as wide as a search needs.
+- `ListLayout.tsx` (24): Layout for a list of things (workflows, runs): a wide column, the title with its one main action, and room for a search above the list.
+- `SideNav.module.css` (36): Styles of the side navigation: links wrap in a row, and stack in a column once its layout has room (see SidebarLayout.module.css).
+- `SideNav.tsx` (37): Side navigation of the logged-in app: a labelled list of links, the current one marked in the markup, not only by colour.
+- `SidebarLayout.module.css` (45): Styles of the sidebar layout: one column of links over content; at 46 rem of room, links in a sticky column beside the content.
+- `SidebarLayout.tsx` (30): Layout for the logged-in app: side navigation next to the content when there is room, wrapped above it when there is not.
+- `SiteFooter.module.css` (15): Styles of the footer: muted small text on the page background, as wide as the widest page.
+- `SiteFooter.tsx` (13): Content-info landmark of the web client: one quiet line at the foot of every screen, saying what the project is.
+- `SiteHeader.module.css` (45): Styles of the banner: a bar on the surface colour with a hairline under it, the brand on the left and the tools on the right.
+- `SiteHeader.tsx` (39): Banner of the web client: the brand as a way home, the language picker, and logout when someone is logged in.
 
 ## client/src/web/screens
 
@@ -131,35 +169,50 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `ComponentGallery.module.css` (25): Styles of the component gallery: sections stacked on the page rhythm, buttons wrapping on narrow screens.
 - `ComponentGallery.tsx` (113): Example screen of the web client: every shared component in use, the pattern a slice copies for its own screens.
 - `Confirm.tsx` (94): Email confirmation screen, opened from the emailed link: confirms only on a press, since mail scanners open links on their own.
+- `IconGallery.module.css` (46): Styles of the icon gallery: icons in a grid that wraps to the screen width, each above its name.
+- `IconGallery.tsx` (54): Icon gallery of the web client: every icon of the shared list with its name, plus the two ways to use one in a button.
+- `LayoutDemos.module.css` (21): Styles of the sample screens: list rows as bordered tiles, and reading-width body text.
+- `LayoutDemos.tsx` (90): Sample screens, one per layout: real shared components inside each layout, which the layout gallery previews and tests render.
+- `LayoutGallery.module.css` (45): Styles of the layout gallery: each preview in a frame whose width can be dragged, to see the layout at a phone's width and a desktop's.
+- `LayoutGallery.tsx` (44): Layout gallery of the web client: each page layout previewed as a real screen in a frame you can resize, with what it is for.
 - `Login.tsx` (68): Login screen, the public page the route guard leads to: email and password, and the server's refusal worded for the user.
 - `Me.tsx` (19): Example screen to copy: a protected page that loads data from the server and shows the shared loading and error states.
 - `NotFound.tsx` (14): Screen for an address no route matches, so a mistyped link ends on a page of the app rather than a blank one.
 - `Register.tsx` (84): Registration screen: email and password, then "check your inbox", worded the same whether or not the address was taken.
 - `RunHistory.module.css` (52): Styles of RunHistory: one card per run, a status word tinted by its outcome, the steps in a plain ordered list.
 - `RunHistory.tsx` (196): The runs of one workflow, newest first: each shows how it ended, and opens to its steps with each one's status and error.
+- `WorkflowBuilder.tsx` (27): Workflow builder screen: loads the catalogue (about.json) from the server and keeps the draft for both of its pages (the stack, and a blo...
 - `WorkflowList.module.css` (26): Styles of WorkflowList: one card per workflow, the switch and the link to its runs side by side, wrapping on narrow screens.
-- `WorkflowList.tsx` (155): The user's workflows, each with an on/off switch and a link to its runs: the one place a workflow is turned on or off.
+- `WorkflowList.tsx` (159): The user's workflows, each with an on/off switch and a link to its runs: the one place a workflow is turned on or off.
 - `accountParts.tsx` (65): Pieces the account screens share: the logged-out guard, the email field and its texts, the submit that keeps its failure, and a result th...
 - `galleryApi.ts` (15): Stand-in for the profile endpoint the component gallery calls: a module of its own, so tests replace it the way they will replace the rea...
+- `workflowsApi.ts` (19): Stand-in for the workflow save endpoint, which dev does not have yet: a module of its own, so the builder screen swaps it for the real ca...
 
 ## client/test
 
 - `accounts.test.tsx` (369): Tests of the account screens: register, confirm, log in and log out, on their success and failure paths, in both languages.
 - `api.test.ts` (83): Tests of the typed API client: it adds the token, turns every failure into one error type, and a refused token ends the session.
 - `app.test.tsx` (20): Tests of the two entry points' root components: each renders its own page, with a named main heading.
+- `builder.test.tsx` (396): Tests of the workflow builder: cards that show only a Service and an Action, each block's own page for the rest, "+" to stack blocks, key...
+- `builderModel.test.ts` (231): Tests of the builder's model: where a "+" may add a block, how blocks move, which keys a block may use, and how a draft becomes the store...
+- `builderScreen.test.tsx` (85): Tests of the builder screen: it sits behind the guard and loads the catalogue before it shows the builder.
 - `formErrors.test.ts` (63): Tests of toFormErrors: each rule the server reports goes to its field, a screen's own code above the form, the rest worded by its code.
 - `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
 - `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
 - `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
+- `icons.test.tsx` (33): Tests of the icon gallery: it lists every icon of the shared list by name, in both languages, without accessibility violations.
+- `layout.test.tsx` (167): Tests of the page layouts: each one has the landmarks of a page, a skip link that works, a keyboard order, and passes the accessibility c...
 - `mount.test.ts` (17): Tests of the shared mount helper: it returns the root element, and fails loudly when the page has none.
 - `routes.test.tsx` (140): Tests of the web client's routing: the guard keeps a logged-out user off protected screens, and the example screen shows the shared states.
 - `setup.ts` (19): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
 - `theme.test.ts` (82): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
 - `workflows.test.tsx` (323): Tests of the workflow screens: the list with its on/off switch, a refusal to turn one on, and the run history with each step's status and...
+- `workflowsApi.test.ts` (37): Tests of the builder's stand-in save: it answers after its delay, and refuses a workflow with no reaction in the server's shape.
 
 ## client/test/support
 
-- `axe.ts` (22): Automated accessibility check of the client tests: runs axe-core's WCAG 2.2 A and AA rules on rendered markup.
+- `axe.ts` (29): Automated accessibility check of the client tests: runs axe-core's WCAG 2.2 A and AA rules on rendered markup.
+- `builderAbout.ts` (52): A small about.json for the builder's tests: a Service with a trigger that publishes two keys, and one with a reaction that takes a text.
 - `render.tsx` (8): Renders a piece of UI the way the app does: inside the translations provider, so components can read their texts.
 - `server.ts` (18): Stand-in for the network in tests: the typed client really runs, only the HTTP answer is scripted.
 
@@ -169,7 +222,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `button.test.tsx` (61): Tests of Button: a safe default type, a busy state that keeps focus but ignores presses, and no accessibility violation.
 - `field.test.tsx` (87): Tests of the form fields: label, hint, error and required state reach assistive technology, in both languages.
 - `form.test.tsx` (162): Tests of Form: submission without reload, focus moved to the first error (a field's, else the form's), and no double submission.
-- `page.test.tsx` (58): Tests of Page and LanguageSwitcher: one main landmark with its h1 and tab title, and a language picker that relabels the page.
+- `icon.test.tsx` (49): Tests of Icon and its list: decorative unless labelled, an icon-only button keeps its name, and every listed icon draws something.
+- `page.test.tsx` (71): Tests of Page and LanguageSwitcher: one main landmark with its h1 and tab title, and a language picker that relabels the page.
 - `toggle.test.tsx` (60): Tests of Toggle: a named switch, operable with the keyboard, that shows the state its owner holds rather than its own.
 
 ## docs
@@ -201,7 +255,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `hooks.md` (22): Hooks
 - `persistence-model.md` (49): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
-- `workflow-model.md` (150): Workflow model and failure semantics
+- `workflow-model.md` (197): Workflow model and failure semantics
 
 ## docs/features
 
