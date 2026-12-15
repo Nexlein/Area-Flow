@@ -187,12 +187,14 @@ Not planned as issues yet: they are created after the MVP, from the subject's Fi
 
 Checked at each milestone: work spread fairly (subject).
 
-| Member          | Tasks              | Estimate |
-| --------------- | ------------------ | -------- |
-| Nexlein         | F2, S1, S2, S3, R3 | 29 h     |
-| Saitamadupauvre | B3, B4, H1, H2, H3 | 28 h     |
-| TeddyBertrand   | F1, W1, W2, A3, R2 | 28 h     |
-| Quinceyyyy      | B1, B2, A1, A2, R1 | 29 h     |
+| Member          | Planned            | Estimate | Delivered at the MVP (2026-12-15)       | Outside the roadmap                                                                                                                                                                                 |
+| --------------- | ------------------ | -------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nexlein         | F2, S1, S2, S3, R3 | 29 h     | F2, S1, S2, S3, R2, R3 (rehearsal left) | Request limits ([#163](https://github.com/Nexlein/Area-Flow/pull/163))                                                                                                                              |
+| Saitamadupauvre | B3, B4, H1, H2, H3 | 28 h     | B3, B4, H1, H2, H3, W1                  | Run loop fix ([#161](https://github.com/Nexlein/Area-Flow/pull/161))                                                                                                                                |
+| TeddyBertrand   | F1, W1, W2, A3, R2 | 28 h     | F1, W2                                  | Capacitor 9 ([#145](https://github.com/Nexlein/Area-Flow/pull/145)), icons ([#156](https://github.com/Nexlein/Area-Flow/pull/156)), layouts ([#157](https://github.com/Nexlein/Area-Flow/pull/157)) |
+| Quinceyyyy      | B1, B2, A1, A2, R1 | 29 h     | B1, B2, A1, A2, A3                      | —                                                                                                                                                                                                   |
+
+Delivered in full: 18 of 20 tasks; R3 has its release done and its rehearsal left; R1 is open ([changes](README.md#changes-since-the-plan)). The phase tables above keep the plan as made; who delivered what is here. Hours spent were not recorded, so only the estimates compare.
 
 [B1]: https://github.com/Nexlein/Area-Flow/issues/104
 [B3]: https://github.com/Nexlein/Area-Flow/issues/105
@@ -207,7 +209,7 @@ Checked at each milestone: work spread fairly (subject).
 [H1]: https://github.com/Nexlein/Area-Flow/issues/114
 [A2]: https://github.com/Nexlein/Area-Flow/issues/115
 [S2]: https://github.com/Nexlein/Area-Flow/issues/116
-[S3]: https://github.com/Nexlein/Area-Flow/issues/117
+[S3]: https://github.com/Nexlein/Area-Flow/issues/125
 [W2]: https://github.com/Nexlein/Area-Flow/issues/118
 [H2]: https://github.com/Nexlein/Area-Flow/issues/119
 [H3]: https://github.com/Nexlein/Area-Flow/issues/120

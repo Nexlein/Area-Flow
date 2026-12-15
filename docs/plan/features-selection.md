@@ -17,7 +17,7 @@ Our rules: **D ≥ 8** (M = 4) with some margin, in case one is not finished · 
 | ENG-RETRY   | 2          |       |                                          | Third-party APIs fail transiently, and a retried REAction must not post or create twice                       | Run recording and failure semantics (H2)         | Final                                 |
 | SEC-AUTH    | 2          |       |                                          | We build local and OIDC login on web and mobile: the callback and the login form are the first attack surface | Local and OIDC login; a rate-limiting dependency | Final (needs OIDC and mobile login)   |
 
-**Total D:** 12 / 8 (ENG 5, SYS 2, SEC 5). MVP target: ⅓ of 12 = 4 points advanced; the plan advances 6 (ENG-ADR, ENG-EXT, SEC-CRYPTO, SYS-SECRETS).
+**Total D:** 12 / 8 (ENG 5, SYS 2, SEC 5). MVP target: ⅓ of 12 = 4 points advanced; the plan advances 6 (ENG-ADR, ENG-EXT, SEC-CRYPTO, SYS-SECRETS); reached at the MVP: [progress](../features/README.md#progress).
 
 How the selected features build on the common base and on each other. Solid arrow: builds on. Dashed arrow: relies on another selected feature.
 
