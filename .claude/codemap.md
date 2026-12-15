@@ -380,6 +380,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `executor.test.ts` (255): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 - `fake-accounts.ts` (108): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
 - `fake-subscriptions.ts` (153): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
+- `fake-workflows.ts` (79): In-memory workflow store for route tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `hooks.test.ts` (256): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `oauth2.test.ts` (214): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
@@ -390,8 +391,12 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `subscriptions.test.ts` (314): Tests of the Service account routes: connect with OAuth2 (state, PKCE, callback), list and disconnect, on their success and failure paths...
 - `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
 - `timer.test.ts` (82): Tests of the Timer Service: ticks counted from midnight UTC, one key per tick, one event after a long stop.
+- `workflow-check.test.ts` (351): Tests of the save check: each rule of the workflow model refuses what it names, with the place and the code, and a good workflow passes.
+- `workflow-store.test.ts` (122): Tests of the PostgreSQL workflow store: owner scoping, creation disabled, and the trigger reset on a trigger edit or a re-enable.
+- `workflows.test.ts` (443): Tests of the workflow routes: create, read, list, edit, delete, enable and disable on their success and failure paths, the owner check, a...
 
 ## server/test/fixtures
 
+- `lab-service.ts` (48): A second Service for the save check's tests: a parameter with choices, a yes/no one, and a node of the wrong kind.
 - `memory-store.ts` (164): The engine's store kept in memory, for the engine's tests: the same promises as the PostgreSQL store (src/runs/store.ts), which engine-st...
 - `test-service.ts` (144): A Service for the engine's tests only: an Action fed by the test and REActions that echo, fail, hang or misbehave.
