@@ -1,0 +1,18 @@
+/* Styles of the centred layout: a card on the page background; auto margins centre it and give way to scrolling when the keyboard shrinks the window. */
+
+.centered {
+  display: flex;
+  flex: 1;
+  padding: var(--space-6) var(--space-4);
+}
+
+/* `margin: auto` in a flex row centres both ways, and collapses to the top edge when the card is taller than the space */
+.card {
+  width: 100%;
+  max-width: var(--page-narrow);
+  margin: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}

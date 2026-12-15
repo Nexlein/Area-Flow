@@ -4,6 +4,8 @@ import { ProtectedRoute } from './ProtectedRoute.tsx';
 import { ComponentGallery } from './screens/ComponentGallery.tsx';
 import { Confirm } from './screens/Confirm.tsx';
 import { IconGallery } from './screens/IconGallery.tsx';
+import { CenteredDemo, ListDemo, SidebarDemo } from './screens/LayoutDemos.tsx';
+import { LayoutGallery } from './screens/LayoutGallery.tsx';
 import { Login } from './screens/Login.tsx';
 import { Me } from './screens/Me.tsx';
 import { NotFound } from './screens/NotFound.tsx';
@@ -22,6 +24,11 @@ export const routes = (
       <Route path="/components" component={ComponentGallery} />
       <Route path="/icons" component={IconGallery} />
       <Route path="/workflows/new" component={WorkflowBuilder} />
+      <Route path="/layout" component={LayoutGallery} />
+      {/* The gallery's previews: a real screen in each layout */}
+      <Route path="/layout/centered" component={CenteredDemo} />
+      <Route path="/layout/list" component={ListDemo} />
+      <Route path="/layout/sidebar" component={SidebarDemo} />
     </Route>
     <Route path="*" component={NotFound} />
   </>
