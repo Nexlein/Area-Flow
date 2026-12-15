@@ -96,8 +96,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/src/shared/ui
 
-- `Alert.module.css` (55): Styles of Alert: a tinted panel with an icon in the tone's colour; the icon's shape and the hidden prefix, not the colour, tell the kind.
-- `Alert.tsx` (63): Message banner of the clients: its kind shown by colour, icon and a word read aloud, announced at once only for errors.
+- `Alert.module.css` (50): Styles of Alert: a tinted panel with an icon in the tone's colour; the icon's shape and the hidden prefix, not the colour, tell the kind.
+- `Alert.tsx` (45): Message banner of the clients: its kind shown by colour, icon and a word read aloud, announced at once only for errors.
 - `Button.module.css` (86): Styles of Button: one shape for every variant, colours from the theme tokens, a small lift on hover and a press on click.
 - `Button.tsx` (48): Button of the clients: a native button with a visual variant, a type that never submits by accident, and a busy state.
 - `Field.module.css` (59): Styles of Field, TextField and SelectField: label above, hint and error between label and control, a bar marking errors.
