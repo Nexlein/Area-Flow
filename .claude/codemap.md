@@ -89,8 +89,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/src/shared/i18n
 
-- `en.ts` (113): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
-- `fr.ts` (111): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `en.ts` (180): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (181): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
 - `i18n.tsx` (122): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
 
 ## client/src/shared/session
