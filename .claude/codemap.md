@@ -84,14 +84,14 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `Resource.tsx` (43): Data a screen loads from the server: the same wait, the same translated error with a retry, and the data once it is there, on every screen.
 - `client.ts` (80): The typed client every screen calls the server through: paths and bodies are checked against the OpenAPI, the token is added, a refused t...
-- `errors.ts` (41): The one error every server call fails with, so screens handle a refused request, a validation error and a lost network alike.
+- `errors.ts` (42): The one error every server call fails with, so screens handle a refused request, a validation error and a lost network alike.
 - `formErrors.ts` (34): Turns a failed server call into the errors a Form shows: each broken rule next to its field, anything else above the form.
 - `schema.d.ts` (1891): Types of the server's API, generated from server/openapi.json by scripts/api-types.ts: never edit by hand.
 
 ## client/src/shared/i18n
 
-- `en.ts` (306): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
-- `fr.ts` (307): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `en.ts` (307): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (308): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
 - `i18n.tsx` (122): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
 
 ## client/src/shared/session
@@ -201,7 +201,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `builder.test.tsx` (396): Tests of the workflow builder: cards that show only a Service and an Action, each block's own page for the rest, "+" to stack blocks, key...
 - `builderModel.test.ts` (231): Tests of the builder's model: where a "+" may add a block, how blocks move, which keys a block may use, and how a draft becomes the store...
 - `builderScreen.test.tsx` (85): Tests of the builder screen: it sits behind the guard and loads the catalogue before it shows the builder.
-- `formErrors.test.ts` (63): Tests of toFormErrors: each rule the server reports goes to its field, a screen's own code above the form, the rest worded by its code.
+- `formErrors.test.ts` (69): Tests of toFormErrors: each rule the server reports goes to its field, a screen's own code above the form, the rest worded by its code.
 - `gallery.test.tsx` (98): Tests of the example screen: the shared components work together on a whole page, in both languages, without accessibility violations.
 - `galleryApi.test.ts` (26): Tests of the gallery's stand-in server: it answers after its delay, with an error only when the name is blank.
 - `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.

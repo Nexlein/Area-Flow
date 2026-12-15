@@ -300,6 +300,7 @@ export const en = {
 
   'error.WORKFLOW_NOT_FOUND': 'This workflow does not exist.',
   'error.RUN_NOT_FOUND': 'This run does not exist.',
+  'error.RATE_LIMITED': 'Too many attempts. Wait a minute and try again.',
 } as const;
 
 /** A dictionary of the clients: every key of the English one, with its text in that language. */

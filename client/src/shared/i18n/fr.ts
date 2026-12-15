@@ -304,4 +304,5 @@ export const fr: Messages = {
 
   'error.WORKFLOW_NOT_FOUND': "Ce workflow n'existe pas.",
   'error.RUN_NOT_FOUND': "Cette exécution n'existe pas.",
+  'error.RATE_LIMITED': 'Trop de tentatives. Attendez une minute et réessayez.',
 };

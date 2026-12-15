@@ -44,6 +44,12 @@ test("a screen's own code gets its own text", () => {
   ]);
 });
 
+test('a refusal for too many attempts gets the shared text that says to wait', () => {
+  expect(toFormErrors(failure(429, 'RATE_LIMITED'), t, TEXTS)).toEqual([
+    { message: 'error.RATE_LIMITED' },
+  ]);
+});
+
 test('an unknown code, or a lost network, gets a shared text; the developer message never shows', () => {
   expect(toFormErrors(failure(500, 'SOMETHING_NEW'), t, TEXTS)).toEqual([
     { message: 'error.UNKNOWN' },
