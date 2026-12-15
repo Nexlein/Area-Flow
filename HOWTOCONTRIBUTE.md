@@ -135,7 +135,7 @@ Each guide is written by the architecture task that builds the part ([task break
 | Add a…             | To write: files, interface, registration, published keys, tests                                                                                                                        | Written by |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | Endpoint           | [Server: add an endpoint](#server-add-an-endpoint)                                                                                                                                     | B2         |
-| Table or column    | [Server: add a table or column](#server-add-a-table-or-column); test database: TBD                                                                                                     | B1         |
+| Table or column    | [Server: add a table or column](#server-add-a-table-or-column); [test database](#server-test-against-postgresql)                                                                       | B1         |
 | Service            | [Server: add a workflow node type](#server-add-a-workflow-node-type), steps 1 and 5; OAuth2 settings: [auth: Service accounts](docs/architecture/auth.md#service-accounts)             | B3         |
 | Action             | [Server: add a workflow node type](#server-add-a-workflow-node-type), `defineAction`; polled every 60 s with its cursor, 30 s deadline ([hooks](docs/architecture/hooks.md#decisions)) | B3, B4     |
 | REAction           | [Server: add a workflow node type](#server-add-a-workflow-node-type), `defineReaction`; retries: TBD (ENG-RETRY)                                                                       | B3, B4     |
@@ -158,6 +158,17 @@ The tables and why: [`docs/architecture/persistence-model.md`](docs/architecture
 5. Update the table of `persistence-model.md`.
 
 Two slices changing the schema at once: never edit a migration already on `dev`. If `dev` gained a migration after yours was written, merge `dev`, delete your migration folder and write it again with step 3, so it comes after theirs and contains only your change.
+
+#### Server: test against PostgreSQL
+
+A test that needs the database reads `TEST_DATABASE_URL` and skips itself when it is unset (`describe(name, { skip })`, as in [`server/test/engine-store.test.ts`](server/test/engine-store.test.ts)). CI runs a PostgreSQL service, migrates it and sets the variable. Without it, `npm run check` (and so pre-push) never tests the store, and its summary does not count the suite as skipped: only CI does. The engine reads every workflow and run of the database, so `engine-store.test.ts` empties the tables before each test: keep the database tests in that one file, which runs its tests one at a time. Locally:
+
+```bash
+docker run --rm -d --name area-test-db -p 5433:5432 -e POSTGRES_USER=area \
+  -e POSTGRES_PASSWORD=local-only -e POSTGRES_DB=area_test postgres:18.7-alpine
+DATABASE_URL=postgres://area:local-only@localhost:5433/area_test npm exec -w server -- prisma migrate deploy
+TEST_DATABASE_URL=postgres://area:local-only@localhost:5433/area_test npm test -w server
+```
 
 #### Server: add an endpoint
 

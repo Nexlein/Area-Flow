@@ -72,6 +72,16 @@ function missingParam(node: NodeInstance, specs: Params): string | undefined {
   )?.[0];
 }
 
+/** Text PostgreSQL can store: no NUL character, no lone surrogate. */
+export function isStorableText(text: string): boolean {
+  return text.isWellFormed() && !text.includes('\0');
+}
+
+/** `text` made storable: each NUL character and lone surrogate becomes U+FFFD. */
+export function storableText(text: string): string {
+  return text.toWellFormed().replaceAll('\0', '\uFFFD');
+}
+
 /**
  * What a node returned or published, checked against its declaration: every output but the optional ones, of its type,
  * and nothing else. Later nodes were accepted at save on that declaration. Returns the problem, or null.
@@ -85,6 +95,9 @@ export function checkOutputs(declared: Outputs, returned: unknown): string | nul
     const type = declared[key]?.type;
     if (typeof value !== type || (type === 'number' && !Number.isFinite(value))) {
       return `output ${key} is not a ${type}`;
+    }
+    if (typeof value === 'string' && !isStorableText(value)) {
+      return `output ${key} holds a NUL character or a lone surrogate`;
     }
   }
   for (const [key, spec] of Object.entries(declared)) {
@@ -110,10 +123,32 @@ export function authorizeFor(
   return service.auth.kind === 'oauth2' ? () => credentials(workflowId, service) : undefined;
 }
 
-/** Runs `run` to its end and records each step; returns why it failed, or null when it succeeded. */
+/**
+ * Runs `run` to its end and records each step; returns why it failed, or null when it succeeded. When the store
+ * refuses a write, it still tries to fail the run as `interrupted` at the node it was on, then throws the store's error.
+ */
 export async function executeRun(
   run: QueuedRun,
+  options: ExecuteOptions,
+): Promise<RunFailure | null> {
+  const at = { node: 'trigger' };
+  try {
+    return await runToEnd(run, options, at);
+  } catch (error) {
+    const failure: RunFailure = {
+      code: 'interrupted',
+      node: at.node,
+      message: 'the server could not save this run',
+    };
+    await options.store.finishRun(run.id, failure).catch(() => undefined);
+    throw error;
+  }
+}
+
+async function runToEnd(
+  run: QueuedRun,
   { registry, store, timeoutMs = NODE_TIMEOUT_MS, credentials = noCredentials }: ExecuteOptions,
+  at: { node: string },
 ): Promise<RunFailure | null> {
   const resolved = resolveWorkflow(registry, run.document);
   if (!resolved.ok) {
@@ -133,6 +168,7 @@ export async function executeRun(
       return { code, node: node.id, message };
     };
 
+    at.node = node.id;
     await store.startStep(run.id, node.id);
     const params = substitute(node.params, reaction.params, values);
     if (!params.ok) {
@@ -151,7 +187,7 @@ export async function executeRun(
           authorizeFor(credentials, run.workflowId, service),
         ),
         signal,
-        log: (message: string) => logs.push(String(message).slice(0, MAX_MESSAGE)),
+        log: (message: string) => logs.push(storableText(String(message).slice(0, MAX_MESSAGE))),
         idempotencyKey: `${run.id}:${node.id}`,
       };
       outputs = await withDeadline(reaction.run(ctx, params.params), signal);
@@ -201,5 +237,5 @@ function codeOf(error: unknown): RunFailure['code'] {
 /** A node's own message, cut short: nodes never put a token in it (workflow-model.md, "Node types"). */
 function messageOf(error: unknown): string {
   const message = error instanceof Error ? error.message : 'the node failed';
-  return message.slice(0, MAX_MESSAGE) || 'the node failed';
+  return storableText(message.slice(0, MAX_MESSAGE)) || 'the node failed';
 }

@@ -4,13 +4,13 @@ import { mock, test } from 'node:test';
 import type { About } from '../src/api/about.ts';
 import { buildApp } from '../src/app.ts';
 import { createRegistry, type ReactionContext } from '../src/engine/contract/index.ts';
-import { createMemoryStore } from '../src/engine/hooks/index.ts';
 import { checkOutputs, executeRun, serviceFetch } from '../src/engine/run/index.ts';
 import type { Workflow } from '../src/engine/workflow/index.ts';
 import { createIssue } from '../src/services/github/create_issue.ts';
 import { github } from '../src/services/github/index.ts';
 import { newIssue } from '../src/services/github/new_issue.ts';
 import { services } from '../src/services/index.ts';
+import { createMemoryStore } from './fixtures/memory-store.ts';
 import { createTestService } from './fixtures/test-service.ts';
 
 interface Call {
@@ -217,7 +217,9 @@ async function runWorkflow(timeoutMs?: number) {
   const store = createMemoryStore();
   store.putWorkflow('wf', document);
   const event = { key: 'e', outputs: { subject: 'Invoice', size: 1 } };
-  await store.recordEvents('wf', document, [event], '1');
+  const [workflow] = await store.enabledWorkflows();
+  assert.ok(workflow);
+  await store.recordEvents(workflow, [event], '1');
   const queued = await store.takeWaitingRun();
   assert.ok(queued);
   const credentials = () => Promise.resolve('ada-token');

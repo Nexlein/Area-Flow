@@ -10,8 +10,10 @@ import {
   type OAuthClient,
 } from './config.ts';
 import { createDb } from './db.ts';
-import { createEngine, createMemoryStore } from './engine/hooks/index.ts';
+import { createEngine } from './engine/hooks/index.ts';
 import { createRegistry } from './engine/contract/index.ts';
+import { prismaRunHistory } from './runs/history.ts';
+import { prismaEngineStore } from './runs/store.ts';
 import { services } from './services/index.ts';
 import { createConnections, isOAuth2Service } from './subscriptions/connections.ts';
 import { createCredentials } from './subscriptions/credentials.ts';
@@ -58,6 +60,7 @@ const app = await buildApp({
     webUrl: config.webUrl,
   },
   subscriptions: { connections },
+  runs: { history: prismaRunHistory(db) },
 });
 // Hosts only: the full URLs hold passwords
 app.log.info(
@@ -81,10 +84,9 @@ try {
 app.addHook('onClose', () => db.$disconnect());
 app.log.info({ services: registry.services().map((service) => service.id) }, 'services registered');
 
-// The engine's state stays in memory until H1 (#114) and H2 (#119) write the PostgreSQL store
 const engine = createEngine({
   registry,
-  store: createMemoryStore(),
+  store: prismaEngineStore(db),
   log: app.log,
   credentials: createCredentials(subscriptionDeps),
 });
