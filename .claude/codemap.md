@@ -170,7 +170,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/accessibility
 
-- `audit.md` (30): Accessibility audit
+- `audit.md` (32): Accessibility audit
 
 ## docs/adr
 

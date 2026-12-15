@@ -13,17 +13,19 @@ An honest report: what was measured, with which tool, on which screens, what was
 
 ## Screens
 
-| Client | Screen | Tool or check | Findings | Fixed | Left, and why |
-| ------ | ------ | ------------- | -------- | ----- | ------------- |
+| Client | Screen                                                | Tool or check                                                     | Findings | Fixed | Left, and why                                                                                                    |
+| ------ | ----------------------------------------------------- | ----------------------------------------------------------------- | -------- | ----- | ---------------------------------------------------------------------------------------------------------------- |
+| Web    | Workflow list (on/off switch, refusal to turn one on) | axe-core in `client/test/workflows.test.tsx`, page rules included | None     | n/a   | Contrast and screen reader not checked on this screen: jsdom cannot measure the first, nobody has run the second |
+| Web    | Run history (runs, steps opened on demand)            | axe-core in `client/test/workflows.test.tsx`, opened run included | None     | n/a   | Same as above                                                                                                    |
 
 ## Languages
 
 Both clients in at least two languages over the whole main flow.
 
-| Client  | Languages       | Screens checked in each | Missing strings                                         |
-| ------- | --------------- | ----------------------- | ------------------------------------------------------- |
-| Web     | English, French | Component gallery       | None: a key missing from a language fails the typecheck |
-| Android |                 |                         |                                                         |
+| Client  | Languages       | Screens checked in each                       | Missing strings                                         |
+| ------- | --------------- | --------------------------------------------- | ------------------------------------------------------- |
+| Web     | English, French | Component gallery, workflow list, run history | None: a key missing from a language fails the typecheck |
+| Android |                 |                                               |                                                         |
 
 ## Summary
 
