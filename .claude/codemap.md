@@ -295,7 +295,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `config.ts` (85): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
 - `logger.ts` (73): The server's logger: every line is scrubbed of tokens, passwords and keys before it is written (SYS-SECRETS).
-- `server.ts` (105): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
+- `server.ts` (106): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
 
 ## server/src/accounts
 
