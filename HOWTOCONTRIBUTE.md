@@ -302,6 +302,7 @@ What a node must do, and why: [`workflow-model.md`, Node types](docs/architectur
 | Add a…    | To write: files, routing, API calls, texts, accessibility, tests | Written by |
 | --------- | ---------------------------------------------------------------- | ---------- |
 | Screen    | [Add a screen](#add-a-screen)                                    | F1         |
+| Layout    | [Pick a layout](#pick-a-layout)                                  | F2         |
 | Component | [Add a component](#add-a-component)                              | F2         |
 | Icon      | [Add an icon](#add-an-icon)                                      | F2         |
 | Text      | [Add a text](#add-a-text)                                        | F2         |
@@ -331,7 +332,7 @@ flowchart LR
 | `shared/session/session.ts`            | `session.isLoggedIn()`, `start(token)`, `end()`. A 401 from the server ends the session, which sends the user to login                                   |
 | `Page`                                 | The screen frame ([Add a component](#add-a-component)); focus moves to it on each route change                                                           |
 
-1. Write `client/src/web/screens/Name.tsx`, wrapped in `<Page title={t('name.title')}>`. Read data with `<Resource load={() => call(api.GET('/path'))}>`; send data with `await call(api.POST('/path', { body }))` inside a `Form`'s `onSubmit` ([Add a component](#add-a-component)), reading each field with `fieldText(event.currentTarget, 'name')`. [`Login.tsx`](client/src/web/screens/Login.tsx) is the form to copy; a result that replaces the pressed button takes focus (`Outcome` in [`accountParts.tsx`](client/src/web/screens/accountParts.tsx)).
+1. Write `client/src/web/screens/Name.tsx`, wrapped in the layout that fits it ([Pick a layout](#pick-a-layout)), which gives it its title. Read data with `<Resource load={() => call(api.GET('/path'))}>`; send data with `await call(api.POST('/path', { body }))` inside a `Form`'s `onSubmit` ([Add a component](#add-a-component)), reading each field with `fieldText(event.currentTarget, 'name')`. [`Login.tsx`](client/src/web/screens/Login.tsx) is the form to copy; a result that replaces the pressed button takes focus (`Outcome` in [`accountParts.tsx`](client/src/web/screens/accountParts.tsx)).
 2. Register it in `routes.tsx`, under `ProtectedRoute` unless anyone may open it.
 3. Texts: a `name.*` area in `en.ts` and `fr.ts` ([Add a text](#add-a-text)). A server error needs no text of yours: `error.<code>` already words it; a code that deserves its own sentence is added to `KNOWN_CODES` in `shared/api/errors.ts` with its `error.*` texts. On a form, keep the caught error in a signal (`createSubmit` in `accountParts.tsx` does it) and pass `errors={toFormErrors(failure(), t, { codes, fields, fieldFallback })}` (`shared/api/formErrors.ts`): each rule the server reports in `fields` (`format`, `minLength`…) shows on its field with your text, a code of your screen (`codes`) above the form, any other code its `error.*` text. Built at render, so the texts follow a language switch. The server's `message` is English, for developers, and is never shown; the rules stay on the server, the client only words them.
 4. Test it in `client/test/name.test.tsx`: script the server with `stubServer` from `test/support/server.ts` (the typed client really runs), open the route, and assert the loading, success and failure states and the accessibility check. [`routes.test.tsx`](client/test/routes.test.tsx) shows each.
@@ -341,6 +342,32 @@ flowchart LR
 **Calling the server.** The client calls `/api/...` on its own origin (no CORS, the token never leaves it): `npm run dev` forwards it to `http://localhost:8080` with the prefix removed (`API_PROXY_TARGET` changes the target), and the production proxy will do the same. The Android client's configurable server address will set `VITE_API_URL`.
 
 **Session.** The token is the one the server issues ([`auth.md`](docs/architecture/auth.md#sessions)), kept in `localStorage`. The account screens get it: `/register`, `/confirm` (the emailed link, confirmed on a press so a mail scanner opening it spends nothing) and `/login`. Logout forgets it on the device at once, then asks the server to revoke it without waiting, so a hung network never keeps anyone logged in. To try a protected screen locally, register with any address and open the link from Mailpit (http://localhost:8025).
+
+#### Pick a layout
+
+A screen picks one layout and puts its content inside; it never writes its own header, margins or column width. The three layouts are in `client/src/web/layout/`, and `/layout` shows each one as a real screen you can resize (open it with the dev server running).
+
+```mermaid
+flowchart TB
+  Shell["Shell (every screen): skip link"] --> H["SiteHeader: banner, language, logout"]
+  Shell --> L["The layout your screen picked"]
+  Shell --> F["SiteFooter: content info"]
+  L --> C["CenteredLayout: card around Page narrow"]
+  L --> LI["ListLayout: Page wide, action, toolbar"]
+  L --> S["SidebarLayout: SideNav (nav) beside Page wide (main)"]
+```
+
+| Layout           | Use it for                       | You give it                                                          | It wraps your content in                                                    |
+| ---------------- | -------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `CenteredLayout` | Login, account: a short form     | `title`                                                              | One narrow column in a card, centred when the window has room               |
+| `ListLayout`     | Workflows, runs: a list or table | `title`, `action` (the one main button), `toolbar` (search, filters) | A wide column: the action on the title's row, the toolbar above the content |
+| `SidebarLayout`  | The logged-in app, with sections | `title`, `navLabel`, `items` (`href`, `label`), optional `action`    | Navigation beside the content; its links wrap above the content when narrow |
+
+1. Pick the row of the table that matches the screen, and use it where the screen used `Page`: `<ListLayout title={t('workflows.title')} action={<Button>…</Button>}>…</ListLayout>`. A page that fits none of them (long text) keeps `<Page>`, which every layout is made of.
+2. One layout per screen, never nested. The header and the footer come from `Shell`: a layout never adds a second one, so a screen has exactly one banner, one `main` and one footer.
+3. Every text you pass (`title`, `navLabel`, `label`) is already translated ([Add a text](#add-a-text)). `navLabel` names the navigation for screen readers, so it must differ from any other navigation on the screen.
+4. Only the variables of [`theme.css`](client/src/shared/ui/theme.css) size a layout (`--page-narrow`, `--page-default`, `--page-wide`, `--sidebar-width`). A layout is fluid: it takes the width it is given (a `max-width`, and for the sidebar a container query), so the `/layout` previews, real screens in frames you can resize, show it at a phone's width as at a desktop's. A new layout goes in `client/src/web/layout/`, with a sample screen in `LayoutDemos.tsx` and a line in `LayoutGallery.tsx`, so it is previewed and tested like the others.
+5. Test the screen with `expectAccessible(container, { page: true })`: it checks the landmarks. [`layout.test.tsx`](client/test/layout.test.tsx) shows the skip link and the keyboard order.
 
 #### Add a component
 

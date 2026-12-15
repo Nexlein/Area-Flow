@@ -50,6 +50,11 @@
   --radius-lg: 12px; /* panels: alerts, error summary */
   --shadow-sm: 0 1px 2px rgb(34 25 39 / 0.16);
   --shadow-md: 0 3px 8px rgb(34 25 39 / 0.18);
+  /* Layout: how wide a page may be (a form, normal reading, a list) and the side navigation column */
+  --page-narrow: 26rem;
+  --page-default: 48rem;
+  --page-wide: 72rem;
+  --sidebar-width: 15rem;
   --control-height: 2.75rem; /* 44 px: well above the 24 px target of WCAG 2.5.8, comfortable on touch */
   --focus-ring: 3px solid var(--color-focus);
   --icon-size: 1.25rem; /* an icon beside body text; a component sets it on itself to resize its icons */
