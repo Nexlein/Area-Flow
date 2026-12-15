@@ -126,7 +126,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Shell.module.css` (16): Styles of the frame around every screen: the language picker and logout in a compact row at the top right.
 - `Shell.tsx` (62): Frame around every screen: skip link, language picker and logout, and focus moved to the new screen on each route change.
 - `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
-- `routes.tsx` (26): Route table of the web client: the one place a screen is registered.
+- `routes.tsx` (28): Route table of the web client: the one place a screen is registered.
 
 ## client/src/web/builder
 
@@ -156,8 +156,10 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Me.tsx` (19): Example screen to copy: a protected page that loads data from the server and shows the shared loading and error states.
 - `NotFound.tsx` (14): Screen for an address no route matches, so a mistyped link ends on a page of the app rather than a blank one.
 - `Register.tsx` (84): Registration screen: email and password, then "check your inbox", worded the same whether or not the address was taken.
+- `WorkflowBuilder.tsx` (24): Workflow builder screen: loads the catalogue (about.json) from the server, then hands it to the builder with an empty workflow and the sa...
 - `accountParts.tsx` (65): Pieces the account screens share: the logged-out guard, the email field and its texts, the submit that keeps its failure, and a result th...
 - `galleryApi.ts` (15): Stand-in for the profile endpoint the component gallery calls: a module of its own, so tests replace it the way they will replace the rea...
+- `workflowsApi.ts` (19): Stand-in for the workflow save endpoint, which dev does not have yet: a module of its own, so the builder screen swaps it for the real ca...
 
 ## client/test
 

@@ -8,6 +8,7 @@ import { Login } from './screens/Login.tsx';
 import { Me } from './screens/Me.tsx';
 import { NotFound } from './screens/NotFound.tsx';
 import { Register } from './screens/Register.tsx';
+import { WorkflowBuilder } from './screens/WorkflowBuilder.tsx';
 
 export const routes = (
   <>
@@ -20,6 +21,7 @@ export const routes = (
       <Route path="/" component={Me} />
       <Route path="/components" component={ComponentGallery} />
       <Route path="/icons" component={IconGallery} />
+      <Route path="/workflows/new" component={WorkflowBuilder} />
     </Route>
     <Route path="*" component={NotFound} />
   </>
