@@ -10,8 +10,10 @@ import { healthRoutes } from './api/health.ts';
 import { meRoutes } from './api/me.ts';
 import { installOpenApi } from './api/openapi.ts';
 import { subscriptionRoutes, type SubscriptionDeps } from './api/subscriptions.ts';
+import { workflowRoutes, type WorkflowDeps } from './api/workflows.ts';
 import type { Registry } from './engine/contract/index.ts';
 import { offlineConnections } from './subscriptions/connections.ts';
+import { offlineWorkflowStore } from './workflows/store.ts';
 
 export interface AppOptions extends FastifyServerOptions {
   /** Built by server.ts from the shipped Services; tests pass their own. */
@@ -20,15 +22,23 @@ export interface AppOptions extends FastifyServerOptions {
   accounts?: AccountDeps;
   /** Left out (the OpenAPI script): no Service account can be connected. */
   subscriptions?: SubscriptionDeps;
+  /** Left out (the OpenAPI script): no workflow can be read or saved. */
+  workflows?: WorkflowDeps;
 }
 
 export async function buildApp({
   registry,
   accounts = { store: offlineAccountStore, sendMail: offlineMailer, webUrl: 'http://localhost' },
   subscriptions = { connections: offlineConnections },
+  workflows = { store: offlineWorkflowStore },
   ...options
 }: AppOptions): Promise<FastifyInstance> {
-  const app = Fastify(options);
+  const app = Fastify({
+    // Fastify's defaults strip an unknown field and turn the number 0 into the text "0" in a union: a workflow saved
+    // that way is not the one the user sent. A request outside its schema is refused instead.
+    ajv: { customOptions: { removeAdditional: false, coerceTypes: false } },
+    ...options,
+  });
 
   // Hooks first: they shape every route registered after them
   installErrorHandling(app);
@@ -40,6 +50,7 @@ export async function buildApp({
   accountRoutes(app, accounts);
   meRoutes(app, accounts.store);
   subscriptionRoutes(app, subscriptions, registry);
+  workflowRoutes(app, workflows, registry);
 
   return app;
 }
