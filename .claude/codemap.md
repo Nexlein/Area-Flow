@@ -359,6 +359,10 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `sealing.ts` (65): Seals the Service tokens at rest with AES-256-GCM, so a database dump shows ciphertext only (SEC-CRYPTO).
 - `store.ts` (160): What the Service account connections read and write, and its PostgreSQL implementation.
 
+## server/src/workflows
+
+- `store.ts` (130): A user's workflows in PostgreSQL: the store the workflow API reads and writes, one JSON document per workflow.
+
 ## server/test
 
 - `about.test.ts` (62): Tests of about.json: the catalogue comes from the registry alone, is public, and shows nothing only the server needs.
