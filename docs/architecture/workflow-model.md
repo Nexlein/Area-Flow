@@ -38,7 +38,7 @@ A tree, not a graph: a trigger, a chain of reactions, then at most one condition
 
 ## The builder's form
 
-The web builder (W2, #118) stacks blocks in one column, in the order they run. The user never places a block: the stack is laid out by the builder, so every state the user can reach is a valid tree. Code: [`client/src/web/builder/`](../../client/src/web/builder/), rules in `model.ts`.
+The web builder (W2, #118) stacks blocks in one column, in the order they run. The user never places a block: the stack is laid out by the builder, so every state the user can reach is a valid tree. Code: [`client/src/web/builder/`](../../client/src/web/builder/), rules in `model.ts`. The screen at `/workflows/new` ([`WorkflowBuilder.tsx`](../../client/src/web/screens/WorkflowBuilder.tsx)) loads `GET /about.json` and gives the builder an empty workflow. Its save is a stand-in ([`workflowsApi.ts`](../../client/src/web/screens/workflowsApi.ts)) until the server has the workflow endpoints; that file is the one place to replace with the real call.
 
 ```mermaid
 flowchart TD
