@@ -9,9 +9,11 @@ import {
   NODE_TIMEOUT_MS,
   noCredentials,
   resolveWorkflow,
+  RunNotSavedError,
   serviceFetch,
   withDeadline,
   type Credentials,
+  type QueuedRun,
 } from '../run/index.ts';
 import { substitute } from '../workflow/index.ts';
 import type { EngineStore, PolledWorkflow } from './store.ts';
@@ -122,35 +124,46 @@ export function createEngine({
       wokenWhileDraining = true;
       return draining;
     }
+    // Stopped: nothing is taken. Not even started, so the loop below always awaits before it can end
+    if (stopped) return Promise.resolve();
     draining = (async () => {
-      do {
-        wokenWhileDraining = false;
-        // Once stopped, no run starts: not even the first one of a drain begun by a poll that was ending
-        for (
-          let run = stopped ? null : await store.takeWaitingRun();
-          run;
-          run = stopped ? null : await store.takeWaitingRun()
-        ) {
-          try {
-            const failure = await executeRun(run, { registry, store, timeoutMs, credentials });
-            log.info(
-              { runId: run.id, workflowId: run.workflowId, failure },
-              failure ? 'run failed' : 'run succeeded',
-            );
-          } catch (error) {
-            log.warn(
-              { runId: run.id, workflowId: run.workflowId, reason: reasonOf(error) },
-              'run not saved: failed as interrupted',
-            );
+      try {
+        do {
+          wokenWhileDraining = false;
+          for (
+            let run = await store.takeWaitingRun();
+            run;
+            run = stopped ? null : await store.takeWaitingRun()
+          ) {
+            await runOne(run);
           }
-        }
-      } while (wokenWhileDraining && !stopped);
-    })()
-      .catch((error: unknown) => log.warn({ reason: reasonOf(error) }, 'run loop failed'))
-      .finally(() => {
+        } while (wokenWhileDraining && !stopped);
+      } catch (error) {
+        log.warn({ reason: reasonOf(error) }, 'run loop failed');
+      } finally {
+        // In the same tick as the last look at `wokenWhileDraining`: a wake-up after it starts a new drain
         draining = null;
-      });
+      }
+    })();
     return draining;
+  }
+
+  async function runOne(run: QueuedRun): Promise<void> {
+    try {
+      const failure = await executeRun(run, { registry, store, timeoutMs, credentials });
+      log.info(
+        { runId: run.id, workflowId: run.workflowId, failure },
+        failure ? 'run failed' : 'run succeeded',
+      );
+    } catch (error) {
+      const saved = error instanceof RunNotSavedError && error.failureSaved;
+      log.warn(
+        { runId: run.id, workflowId: run.workflowId, reason: reasonOf(error) },
+        saved
+          ? 'run not saved: failed as interrupted'
+          : 'run not saved: left running until the next start',
+      );
+    }
   }
 
   /** One poll round, never two at once: a call while one runs waits for that one. */

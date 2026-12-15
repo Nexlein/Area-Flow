@@ -123,9 +123,21 @@ export function authorizeFor(
   return service.auth.kind === 'oauth2' ? () => credentials(workflowId, service) : undefined;
 }
 
+/** The store refused a write during a run; `failureSaved` tells whether the run could still be failed as `interrupted`. */
+export class RunNotSavedError extends Error {
+  readonly failureSaved: boolean;
+
+  constructor(failureSaved: boolean, cause: unknown) {
+    super(cause instanceof Error ? cause.message : 'the store refused a write', { cause });
+    this.name = 'RunNotSavedError';
+    this.failureSaved = failureSaved;
+  }
+}
+
 /**
  * Runs `run` to its end and records each step; returns why it failed, or null when it succeeded. When the store
- * refuses a write, it still tries to fail the run as `interrupted` at the node it was on, then throws the store's error.
+ * refuses a write, it still tries to fail the run as `interrupted` at the node it was on, then throws a
+ * `RunNotSavedError` holding the store's error and whether that failure was saved.
  */
 export async function executeRun(
   run: QueuedRun,
@@ -140,8 +152,11 @@ export async function executeRun(
       node: at.node,
       message: 'the server could not save this run',
     };
-    await options.store.finishRun(run.id, failure).catch(() => undefined);
-    throw error;
+    const failureSaved = await options.store.finishRun(run.id, failure).then(
+      () => true,
+      () => false,
+    );
+    throw new RunNotSavedError(failureSaved, error);
   }
 }
 
