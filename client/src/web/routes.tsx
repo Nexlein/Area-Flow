@@ -3,6 +3,7 @@ import { Route } from '@solidjs/router';
 import { ProtectedRoute } from './ProtectedRoute.tsx';
 import { ComponentGallery } from './screens/ComponentGallery.tsx';
 import { Confirm } from './screens/Confirm.tsx';
+import { IconGallery } from './screens/IconGallery.tsx';
 import { Login } from './screens/Login.tsx';
 import { Me } from './screens/Me.tsx';
 import { NotFound } from './screens/NotFound.tsx';
@@ -20,6 +21,7 @@ export const routes = (
     <Route path="/" component={ProtectedRoute}>
       <Route path="/" component={Me} />
       <Route path="/components" component={ComponentGallery} />
+      <Route path="/icons" component={IconGallery} />
       <Route path="/services" component={Services} />
       {/* The provider's consent page sends the user back here (WEB_URL/services/{service}/callback?state=…) */}
       <Route path="/services/:service/callback" component={ServiceCallback} />

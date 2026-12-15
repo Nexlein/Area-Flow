@@ -130,4 +130,11 @@ export const fr: Messages = {
   'gallery.form.notifyHint': "Envoyé à l'adresse e-mail ci-dessus.",
   'gallery.form.save': 'Enregistrer le profil',
   'gallery.saved': 'Profil enregistré pour {name}.',
+
+  'icons.title': 'Icônes',
+  'icons.intro': 'Toutes les icônes de l\'application, par le nom à donner à <Icon name="…" />.',
+  'icons.all.title': 'Toutes les icônes',
+  'icons.use.title': 'Dans un bouton',
+  'icons.use.withText': 'Supprimer le workflow',
+  'icons.use.iconOnly': 'Supprimer le workflow',
 };
