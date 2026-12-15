@@ -3,6 +3,7 @@ import { Route } from '@solidjs/router';
 import { ProtectedRoute } from './ProtectedRoute.tsx';
 import { ComponentGallery } from './screens/ComponentGallery.tsx';
 import { Confirm } from './screens/Confirm.tsx';
+import { IconGallery } from './screens/IconGallery.tsx';
 import { CenteredDemo, ListDemo, SidebarDemo } from './screens/LayoutDemos.tsx';
 import { LayoutGallery } from './screens/LayoutGallery.tsx';
 import { Login } from './screens/Login.tsx';
@@ -20,6 +21,7 @@ export const routes = (
     <Route path="/" component={ProtectedRoute}>
       <Route path="/" component={Me} />
       <Route path="/components" component={ComponentGallery} />
+      <Route path="/icons" component={IconGallery} />
       <Route path="/layout" component={LayoutGallery} />
       {/* The gallery's previews: a real screen in each layout */}
       <Route path="/layout/centered" component={CenteredDemo} />

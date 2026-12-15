@@ -132,4 +132,10 @@ export const fr: Messages = {
   'layouts.nav.account': 'Compte',
   'layouts.nav.components': 'Composants',
   'layouts.nav.layouts': 'Mises en page',
+  'icons.title': 'Icônes',
+  'icons.intro': 'Toutes les icônes de l\'application, par le nom à donner à <Icon name="…" />.',
+  'icons.all.title': 'Toutes les icônes',
+  'icons.use.title': 'Dans un bouton',
+  'icons.use.withText': 'Supprimer le workflow',
+  'icons.use.iconOnly': 'Supprimer le workflow',
 };
