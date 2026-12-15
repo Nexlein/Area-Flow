@@ -25,6 +25,9 @@ export function SiteHeader(props: SiteHeaderProps) {
             <LanguageSwitcher />
           </div>
           <Show when={props.onLogOut}>
+            <nav aria-label={t('nav.workflows')}>
+              <A href="/workflows">{t('nav.workflows')}</A>
+            </nav>
             <Button variant="secondary" onClick={() => props.onLogOut?.()}>
               {t('app.logout')}
             </Button>

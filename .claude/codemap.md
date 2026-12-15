@@ -12,7 +12,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
 - `.prettierignore` (9): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (422): How to contribute
+- `HOWTOCONTRIBUTE.md` (424): How to contribute
 - `README.md` (86): Area-Flow
 - `compose.yaml` (69): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
@@ -83,14 +83,14 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `Resource.tsx` (43): Data a screen loads from the server: the same wait, the same translated error with a retry, and the data once it is there, on every screen.
 - `client.ts` (80): The typed client every screen calls the server through: paths and bodies are checked against the OpenAPI, the token is added, a refused t...
-- `errors.ts` (35): The one error every server call fails with, so screens handle a refused request, a validation error and a lost network alike.
+- `errors.ts` (41): The one error every server call fails with, so screens handle a refused request, a validation error and a lost network alike.
 - `formErrors.ts` (34): Turns a failed server call into the errors a Form shows: each broken rule next to its field, anything else above the form.
-- `schema.d.ts` (1150): Types of the server's API, generated from server/openapi.json by scripts/api-types.ts: never edit by hand.
+- `schema.d.ts` (1711): Types of the server's API, generated from server/openapi.json by scripts/api-types.ts: never edit by hand.
 
 ## client/src/shared/i18n
 
-- `en.ts` (214): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
-- `fr.ts` (215): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `en.ts` (276): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (278): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
 - `i18n.tsx` (122): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
 
 ## client/src/shared/session
@@ -126,7 +126,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Shell.module.css` (15): Styles of the frame around every screen: a column as tall as the window, the screen taking the space between banner and footer.
 - `Shell.tsx` (55): Frame around every screen: skip link, banner, the screen itself and footer, and focus moved to the new screen on each route change.
 - `main.tsx` (7): Starts the web client: loads the theme and mounts its root component into the page.
-- `routes.tsx` (41): Route table of the web client: the one place a screen is registered.
+- `routes.tsx` (45): Route table of the web client: the one place a screen is registered.
 
 ## client/src/web/builder
 
@@ -161,7 +161,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `SiteFooter.module.css` (15): Styles of the footer: muted small text on the page background, as wide as the widest page.
 - `SiteFooter.tsx` (13): Content-info landmark of the web client: one quiet line at the foot of every screen, saying what the project is.
 - `SiteHeader.module.css` (45): Styles of the banner: a bar on the surface colour with a hairline under it, the brand on the left and the tools on the right.
-- `SiteHeader.tsx` (36): Banner of the web client: the brand as a way home, the language picker, and logout when someone is logged in.
+- `SiteHeader.tsx` (39): Banner of the web client: the brand as a way home, the language picker, and logout when someone is logged in.
 
 ## client/src/web/screens
 
@@ -179,7 +179,11 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Me.tsx` (19): Example screen to copy: a protected page that loads data from the server and shows the shared loading and error states.
 - `NotFound.tsx` (14): Screen for an address no route matches, so a mistyped link ends on a page of the app rather than a blank one.
 - `Register.tsx` (84): Registration screen: email and password, then "check your inbox", worded the same whether or not the address was taken.
+- `RunHistory.module.css` (52): Styles of RunHistory: one card per run, a status word tinted by its outcome, the steps in a plain ordered list.
+- `RunHistory.tsx` (196): The runs of one workflow, newest first: each shows how it ended, and opens to its steps with each one's status and error.
 - `WorkflowBuilder.tsx` (27): Workflow builder screen: loads the catalogue (about.json) from the server and keeps the draft for both of its pages (the stack, and a blo...
+- `WorkflowList.module.css` (26): Styles of WorkflowList: one card per workflow, the switch and the link to its runs side by side, wrapping on narrow screens.
+- `WorkflowList.tsx` (159): The user's workflows, each with an on/off switch and a link to its runs: the one place a workflow is turned on or off.
 - `accountParts.tsx` (65): Pieces the account screens share: the logged-out guard, the email field and its texts, the submit that keeps its failure, and a result th...
 - `galleryApi.ts` (15): Stand-in for the profile endpoint the component gallery calls: a module of its own, so tests replace it the way they will replace the rea...
 - `workflowsApi.ts` (19): Stand-in for the workflow save endpoint, which dev does not have yet: a module of its own, so the builder screen swaps it for the real ca...
@@ -202,6 +206,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `routes.test.tsx` (140): Tests of the web client's routing: the guard keeps a logged-out user off protected screens, and the example screen shows the shared states.
 - `setup.ts` (19): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
 - `theme.test.ts` (82): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
+- `workflows.test.tsx` (323): Tests of the workflow screens: the list with its on/off switch, a refusal to turn one on, and the run history with each step's status and...
 - `workflowsApi.test.ts` (37): Tests of the builder's stand-in save: it answers after its delay, and refuses a workflow with no reaction in the server's shape.
 
 ## client/test/support
@@ -229,7 +234,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/accessibility
 
-- `audit.md` (30): Accessibility audit
+- `audit.md` (32): Accessibility audit
 
 ## docs/adr
 
@@ -245,12 +250,12 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/architecture
 
-- `README.md` (111): Architecture
+- `README.md` (113): Architecture
 - `auth.md` (155): Authentication and delegated access
 - `hooks.md` (22): Hooks
 - `persistence-model.md` (49): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
-- `workflow-model.md` (182): Workflow model and failure semantics
+- `workflow-model.md` (197): Workflow model and failure semantics
 
 ## docs/features
 
@@ -353,11 +358,11 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src
 
-- `app.ts` (51): Builds the Fastify application without listening, so tests can use inject().
+- `app.ts` (62): Builds the Fastify application without listening, so tests can use inject().
 - `config.ts` (85): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
 - `logger.ts` (73): The server's logger: every line is scrubbed of tokens, passwords and keys before it is written (SYS-SECRETS).
-- `server.ts` (106): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
+- `server.ts` (108): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
 
 ## server/src/accounts
 
@@ -376,6 +381,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `openapi.ts` (51): Generates the OpenAPI description from the route schemas and serves it with a browsable UI.
 - `runs.ts` (155): Run history: a workflow's runs, newest first, and one run with each step's status, outputs and error.
 - `subscriptions.ts` (160): Service accounts: list them, connect one with OAuth2 (start, then complete with the callback) and disconnect it.
+- `workflows.ts` (225): Workflow management: create, read, list, edit, delete, enable and disable the caller's workflows.
 
 ## server/src/engine/contract
 
@@ -398,9 +404,10 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/engine/workflow
 
+- `check.ts` (195): The save check: finds every reason a workflow cannot run, so the user fixes it before it ever fails.
 - `condition.ts` (37): Decides which branch of a workflow's condition runs.
-- `format.ts` (87): The stored shape of a workflow, as one TypeBox schema: the route schemas validate requests with it, the OpenAPI publishes it, and the Typ...
-- `index.ts` (14): The workflow layer: the stored document, and the plain functions that read it (key paths, the condition).
+- `format.ts` (91): The stored shape of a workflow, as one TypeBox schema: the route schemas validate requests with it, the OpenAPI publishes it, and the Typ...
+- `index.ts` (15): The workflow layer: the stored document, and the plain functions that read it (key paths, the condition).
 - `substitute.ts` (63): Replaces the key paths of a node's parameters with the values earlier nodes published: data in, data out, never code.
 
 ## server/src/runs
@@ -432,6 +439,10 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `sealing.ts` (65): Seals the Service tokens at rest with AES-256-GCM, so a database dump shows ciphertext only (SEC-CRYPTO).
 - `store.ts` (160): What the Service account connections read and write, and its PostgreSQL implementation.
 
+## server/src/workflows
+
+- `store.ts` (130): A user's workflows in PostgreSQL: the store the workflow API reads and writes, one JSON document per workflow.
+
 ## server/test
 
 - `about.test.ts` (62): Tests of about.json: the catalogue comes from the registry alone, is public, and shows nothing only the server needs.
@@ -448,6 +459,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `executor.test.ts` (255): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 - `fake-accounts.ts` (108): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
 - `fake-subscriptions.ts` (153): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
+- `fake-workflows.ts` (79): In-memory workflow store for route tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
 - `github.test.ts` (274): Tests of the GitHub Service with GitHub mocked: what each node asks, what it returns, and what fails its step.
 - `hooks.test.ts` (256): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
@@ -461,9 +473,13 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `subscriptions.test.ts` (314): Tests of the Service account routes: connect with OAuth2 (state, PKCE, callback), list and disconnect, on their success and failure paths...
 - `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
 - `timer.test.ts` (82): Tests of the Timer Service: ticks counted from midnight UTC, one key per tick, one event after a long stop.
+- `workflow-check.test.ts` (355): Tests of the save check: each rule of the workflow model refuses what it names, with the place and the code, and a good workflow passes.
+- `workflow-store.test.ts` (122): Tests of the PostgreSQL workflow store: owner scoping, creation disabled, and the trigger reset on a trigger edit or a re-enable.
+- `workflows.test.ts` (443): Tests of the workflow routes: create, read, list, edit, delete, enable and disable on their success and failure paths, the owner check, a...
 
 ## server/test/fixtures
 
+- `lab-service.ts` (48): A second Service for the save check's tests: a parameter with choices, a yes/no one, and a node of the wrong kind.
 - `memory-history.ts` (57): The run history read from the memory store, for the tests: the same promises as the PostgreSQL one (src/runs/history.ts), which engine-st...
 - `memory-store.ts` (195): The engine's store kept in memory, for the engine's tests: the same promises as the PostgreSQL store (src/runs/store.ts), which engine-st...
 - `test-service.ts` (144): A Service for the engine's tests only: an Action fed by the test and REActions that echo, fail, hang or misbehave.

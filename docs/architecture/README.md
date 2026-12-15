@@ -43,19 +43,21 @@ flowchart TB
   ENG --> C
 ```
 
-| Folder or file      | Holds                                                                                                                                                                  | Task, issue               |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `engine/contract/`  | What a Service, an Action and a REAction declare and receive; the registry that checks them at startup                                                                 | B3, #105                  |
-| `engine/workflow/`  | The workflow document as a TypeBox schema, the key path parser, substitution and the condition; save checks to come                                                    | B3 #105, B4 #108, W1 #113 |
-| `engine/run/`       | Runs one run: resolves its nodes, substitutes, calls each REAction through `ctx.fetch` with a deadline; what a run records                                             | B4, #108                  |
-| `engine/hooks/`     | The hook loop and the run loop ([ADR 0006](../adr/0006-hooks-in-process-polling.md)), and the interface of the store they share; a memory store for the engine's tests | B4 #108; H1 #114          |
-| `runs/store.ts`     | The engine's store in PostgreSQL: cursors, seen occurrences, runs and their steps                                                                                      | H1 #114, H2 #119          |
-| `runs/history.ts`   | The run history read from PostgreSQL: a workflow's runs, one run with its steps                                                                                        | H2, #119                  |
-| `services/index.ts` | The list of Services: an import and an entry each                                                                                                                      | B3, #105                  |
-| `services/<id>/`    | One Service: its declaration, Actions and REActions                                                                                                                    | H1 #114, S2 #116          |
-| `api/`              | Routes, one file per domain; pattern: [add an endpoint](../../HOWTOCONTRIBUTE.md#server-add-an-endpoint)                                                               | B2, #107                  |
-| `api/runs.ts`       | `GET /workflows/{id}/runs` and `GET /runs/{id}` ([run lifecycle](workflow-model.md#run-lifecycle))                                                                     | H2, #119                  |
-| `api/about.ts`      | `GET /about.json`, built from the registry ([service discovery](service-discovery.md))                                                                                 | B4, #108                  |
+| Folder or file       | Holds                                                                                                                                                                  | Task, issue               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `engine/contract/`   | What a Service, an Action and a REAction declare and receive; the registry that checks them at startup                                                                 | B3, #105                  |
+| `engine/workflow/`   | The workflow document as a TypeBox schema, the key path parser, substitution, the condition and the save check                                                         | B3 #105, B4 #108, W1 #113 |
+| `engine/run/`        | Runs one run: resolves its nodes, substitutes, calls each REAction through `ctx.fetch` with a deadline; what a run records                                             | B4, #108                  |
+| `engine/hooks/`      | The hook loop and the run loop ([ADR 0006](../adr/0006-hooks-in-process-polling.md)), and the interface of the store they share; a memory store for the engine's tests | B4 #108; H1 #114          |
+| `runs/store.ts`      | The engine's store in PostgreSQL: cursors, seen occurrences, runs and their steps                                                                                      | H1 #114, H2 #119          |
+| `runs/history.ts`    | The run history read from PostgreSQL: a workflow's runs, one run with its steps                                                                                        | H2, #119                  |
+| `services/index.ts`  | The list of Services: an import and an entry each                                                                                                                      | B3, #105                  |
+| `services/<id>/`     | One Service: its declaration, Actions and REActions                                                                                                                    | H1 #114, S2 #116          |
+| `api/`               | Routes, one file per domain; pattern: [add an endpoint](../../HOWTOCONTRIBUTE.md#server-add-an-endpoint)                                                               | B2, #107                  |
+| `api/runs.ts`        | `GET /workflows/{id}/runs` and `GET /runs/{id}` ([run lifecycle](workflow-model.md#run-lifecycle))                                                                     | H2, #119                  |
+| `api/about.ts`       | `GET /about.json`, built from the registry ([service discovery](service-discovery.md))                                                                                 | B4, #108                  |
+| `api/workflows.ts`   | `/workflows`: create, read, list, edit, delete, enable, disable; refuses at save with [`checkWorkflow`](../../server/src/engine/workflow/check.ts)                     | W1, #113                  |
+| `workflows/store.ts` | The workflows of each user in PostgreSQL; resets a trigger's state when its trigger is edited or the workflow enabled again                                            | W1, #113                  |
 
 ### Life of an event
 

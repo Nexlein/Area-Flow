@@ -12,6 +12,8 @@ import { Login } from './screens/Login.tsx';
 import { Me } from './screens/Me.tsx';
 import { NotFound } from './screens/NotFound.tsx';
 import { Register } from './screens/Register.tsx';
+import { RunHistory } from './screens/RunHistory.tsx';
+import { WorkflowList } from './screens/WorkflowList.tsx';
 import { BUILDER_PATH, WorkflowBuilder } from './screens/WorkflowBuilder.tsx';
 
 export const routes = (
@@ -23,6 +25,8 @@ export const routes = (
     {/* Every screen below needs a session: add yours here */}
     <Route path="/" component={ProtectedRoute}>
       <Route path="/" component={Me} />
+      <Route path="/workflows" component={WorkflowList} />
+      <Route path="/workflows/:id/runs" component={RunHistory} />
       <Route path="/components" component={ComponentGallery} />
       <Route path="/icons" component={IconGallery} />
       {/* The builder: the stack of blocks, and under it the page of each block. One parent keeps the draft for both */}
