@@ -61,6 +61,7 @@ const pairs: [foreground: string, background: string, minimum: number][] = [
   ['color-on-brand', 'color-brand-timer', TEXT],
   ['color-on-brand', 'color-brand-github', TEXT],
   ['color-on-brand', 'color-brand-discord', TEXT],
+  ['color-on-brand', 'color-brand-ntfy', TEXT],
   ['color-info', 'color-info-surface', NON_TEXT],
   ['color-success', 'color-success-surface', NON_TEXT],
   ['color-warning', 'color-warning-surface', NON_TEXT],

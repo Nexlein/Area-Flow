@@ -118,7 +118,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Toggle.module.css` (80): Styles of Toggle: a track and a knob drawn on the checkbox itself, the knob springing to the right and filling when on.
 - `Toggle.tsx` (49): On/off switch of the clients: a native checkbox exposed as a switch, showing the state its owner holds, not its own.
 - `icons.ts` (21): Every icon of the clients, stored by name as SVG paths on a 20×20 grid: the one list `Icon` draws from and the `/icons` gallery shows.
-- `theme.css` (150): Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables.
+- `theme.css` (151): Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables.
 
 ## client/src/web
 
@@ -134,7 +134,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `AddSlot.tsx` (72): The "+" between two blocks: adds a step there, or asks "step or condition?" where a condition may go.
 - `BlockCard.tsx` (65): A trigger or a step on the stack: a card with only its Service and the Action chosen, and a link to the page where the rest is filled in.
 - `BlockPage.tsx` (212): The page of one block, opened from its card: the Service and Action, their parameters with values from earlier blocks, and the buttons to...
-- `Builder.module.css` (231): Styles of the workflow builder: blocks as cards in one column, joined by a line with a "+" on it, and the condition's branches indented u...
+- `Builder.module.css` (236): Styles of the workflow builder: blocks as cards in one column, joined by a line with a "+" on it, and the condition's branches indented u...
 - `BuilderContext.ts` (44): Shares the builder's draft between its two pages (the stack and a block's own page): they read it, change it through one function, and re...
 - `BuilderProvider.tsx` (108): Holds the workflow being built for both pages of the builder, so a block's page and the stack share one draft, and saves it.
 - `ConditionCard.tsx` (95): The condition on the stack: a card saying what it checks, with a link to its page, and the two branches that follow, each its own stack o...
@@ -213,7 +213,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `saveErrors.test.ts` (11): Tests of the sentences of a refused save: a code the client knows has its own, any other the general one.
 - `services.test.tsx` (335): Tests of the Services screens: the catalogue, connecting through the provider's consent page and back, and disconnecting.
 - `setup.ts` (19): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
-- `theme.test.ts` (85): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
+- `theme.test.ts` (86): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
 - `workflows.test.tsx` (323): Tests of the workflow screens: the list with its on/off switch, a refusal to turn one on, and the run history with each step's status and...
 - `workflowsApi.test.ts` (47): Tests of the builder's save: it creates the workflow once, then replaces it, and passes the server's refusal on.
 
