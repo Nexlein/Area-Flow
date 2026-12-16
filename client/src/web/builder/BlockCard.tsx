@@ -37,7 +37,9 @@ export function BlockCard(props: { id: string }) {
     <Show when={node()}>
       <section id={blockElementId(id)} class={styles.block} aria-labelledby={titleId} tabIndex={-1}>
         <div class={styles.cardMain}>
-          <Show when={service()}>{(current) => <ServiceLogo name={current().name} />}</Show>
+          <Show when={service()}>
+            {(current) => <ServiceLogo id={current().id} name={current().name} />}
+          </Show>
           <div class={styles.cardText}>
             <h2 id={titleId} class={styles.cardTitle}>
               {/* The link covers the whole card; its name is the block's place, then the Service */}

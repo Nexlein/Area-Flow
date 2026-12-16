@@ -102,7 +102,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `Alert.module.css` (54): Styles of Alert: a tinted panel with an icon in the tone's colour; the icon's shape and the hidden prefix, not the colour, tell the kind.
 - `Alert.tsx` (45): Message banner of the clients: its kind shown by colour, icon and a word read aloud, announced at once only for errors.
-- `Button.module.css` (86): Styles of Button: one shape for every variant, colours from the theme tokens, a small lift on hover and a press on click.
+- `Button.module.css` (87): Styles of Button: one shape for every variant, colours from the theme tokens, a small lift on hover and a press on click.
 - `Button.tsx` (48): Button of the clients: a native button with a visual variant, a type that never submits by accident, and a busy state.
 - `Field.module.css` (59): Styles of Field, TextField and SelectField: label above, hint and error between label and control, a bar marking errors.
 - `Field.tsx` (77): Labelled form field of the clients: ties a label, a hint and an error message to one control, so they are read together.
@@ -118,7 +118,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Toggle.module.css` (80): Styles of Toggle: a track and a knob drawn on the checkbox itself, the knob springing to the right and filling when on.
 - `Toggle.tsx` (49): On/off switch of the clients: a native checkbox exposed as a switch, showing the state its owner holds, not its own.
 - `icons.ts` (21): Every icon of the clients, stored by name as SVG paths on a 20×20 grid: the one list `Icon` draws from and the `/icons` gallery shows.
-- `theme.css` (145): Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables.
+- `theme.css` (150): Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables.
 
 ## client/src/web
 
@@ -132,16 +132,16 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## client/src/web/builder
 
 - `AddSlot.tsx` (72): The "+" between two blocks: adds a step there, or asks "step or condition?" where a condition may go.
-- `BlockCard.tsx` (63): A trigger or a step on the stack: a card with only its Service and the Action chosen, and a link to the page where the rest is filled in.
-- `BlockPage.tsx` (204): The page of one block, opened from its card: the Service and Action, their parameters with values from earlier blocks, and the buttons to...
-- `Builder.module.css` (196): Styles of the workflow builder: blocks as cards in one column, joined by a line with a "+" on it, and the condition's branches indented u...
+- `BlockCard.tsx` (65): A trigger or a step on the stack: a card with only its Service and the Action chosen, and a link to the page where the rest is filled in.
+- `BlockPage.tsx` (212): The page of one block, opened from its card: the Service and Action, their parameters with values from earlier blocks, and the buttons to...
+- `Builder.module.css` (231): Styles of the workflow builder: blocks as cards in one column, joined by a line with a "+" on it, and the condition's branches indented u...
 - `BuilderContext.ts` (44): Shares the builder's draft between its two pages (the stack and a block's own page): they read it, change it through one function, and re...
 - `BuilderProvider.tsx` (108): Holds the workflow being built for both pages of the builder, so a block's page and the stack share one draft, and saves it.
 - `ConditionCard.tsx` (95): The condition on the stack: a card saying what it checks, with a link to its page, and the two branches that follow, each its own stack o...
 - `ConditionPage.tsx` (150): The page of the condition, opened from its card: the value to check, how to compare it and what to compare it with.
 - `NumberField.tsx` (38): Number field of the builder: keeps what the user types (`1.` on the way to `1.5`) while the draft holds the number itself.
 - `ParamInput.tsx` (118): One parameter of a block, as the control its declaration asks for: choices, text with values from earlier blocks, a number or a yes/no.
-- `ServiceLogo.tsx` (11): Service mark of a block: the Service's first letter in a tile, until a logo is bundled for it; the name always sits beside it.
+- `ServiceLogo.tsx` (12): Service mark of a block: the Service's first letter on a tile in its colour, until a logo is bundled for it; the name always sits beside it.
 - `StackPage.tsx` (92): The workflow on one page: its name, the blocks stacked from the trigger down as cards, a "+" between two of them, and Save with the serve...
 - `blockInfo.ts` (26): What both pages say of a block from the draft alone: whether it is a trigger or a reaction, and its name ("Trigger", "Step 2", "If true ·...
 - `catalogue.ts` (43): Reads about.json for the builder: which Services offer a trigger or a reaction, and what a node type declares, in the user's language.
@@ -212,7 +212,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `routes.test.tsx` (140): Tests of the web client's routing: the guard keeps a logged-out user off protected screens, and the example screen shows the shared states.
 - `services.test.tsx` (335): Tests of the Services screens: the catalogue, connecting through the provider's consent page and back, and disconnecting.
 - `setup.ts` (19): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
-- `theme.test.ts` (82): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
+- `theme.test.ts` (85): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
 - `workflows.test.tsx` (323): Tests of the workflow screens: the list with its on/off switch, a refusal to turn one on, and the run history with each step's status and...
 - `workflowsApi.test.ts` (47): Tests of the builder's save: it creates the workflow once, then replaces it, and passes the server's refusal on.
 
