@@ -206,7 +206,7 @@ app.get(
 
 A node type is an Action (`defineAction`, listed in the Service's `actions`) or a REAction (`defineReaction`, listed in its `reactions`). The contract: [`server/src/engine/contract/contract.ts`](server/src/engine/contract/contract.ts); the rules it follows: [`workflow-model.md`](docs/architecture/workflow-model.md#node-types); why it looks like this: [ADR 0005](docs/adr/0005-workflow-engine-node-contract.md).
 
-The commit touches only `server/src/services/<service>/`, its tests and, for a new Service, `server/src/services/index.ts`. Nothing under `server/src/engine/` changes: if it seems to need to, ask the engine owner first. The example is ntfy, push notifications with no account, so it runs with no OAuth2 setup.
+The commit touches only `server/src/services/<service>/`, its tests and, for a new Service, `server/src/services/index.ts`. Nothing under `server/src/engine/` changes: if it seems to need to, ask the engine owner first. The example is a shortened form of ntfy, push notifications with no account, so it runs with no OAuth2 setup; the shipped one is [`server/src/services/ntfy/`](server/src/services/ntfy/).
 
 1. Create the folder `server/src/services/<service>/`. A Service is a folder of files, with no subfolder; a test checks it.
 2. Create `server/src/services/<service>/<name>.ts`, starting with a comment saying what it does:
@@ -266,6 +266,8 @@ The commit touches only `server/src/services/<service>/`, its tests and, for a n
    ```
 
    An Action uses `defineAction` and has `poll(ctx, params, cursor)` instead of `run`: it returns the events after `cursor`, each with a `key` unique for this trigger, and the next cursor; with `cursor` null it returns no event ([first poll](docs/architecture/workflow-model.md#our-decisions)).
+
+   A code of your own from `validate` needs its sentence in both languages in the client (`saveErrors.ts`, `WorkflowList.tsx`), or the user reads the general one.
 
    Optional: `choices` and `default` on a parameter the builder offers as a list; `optional: true` on an output the Service sometimes leaves out.
 

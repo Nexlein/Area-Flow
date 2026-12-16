@@ -217,6 +217,7 @@ export const en = {
   'builder.error.summary': 'The workflow was not saved',
   'builder.error.unknown': 'This is not valid. Check it and save again.',
   'builder.error.invalid_text': 'The text holds a character that cannot be saved.',
+  'builder.error.invalid_topic': 'A topic holds 1 to 64 letters, digits, - or _.',
   'builder.error.incomplete': 'Finish this block: choose its Service and what it does.',
   'builder.error.unknown_node_type': 'The server does not offer this any more. Choose another.',
   'builder.error.wrong_node_kind':
@@ -259,6 +260,7 @@ export const en = {
   'workflows.problem.invalid_param_type': 'the value is of the wrong type',
   'workflows.problem.invalid_choice': 'the value is not one of the choices',
   'workflows.problem.invalid_text': 'the text holds a character that cannot be saved',
+  'workflows.problem.invalid_topic': 'the ntfy topic name is not valid',
   'workflows.problem.key_path_unclosed': 'a {{ is never closed',
   'workflows.problem.key_path_malformed': 'a value reference is malformed',
   'workflows.problem.key_path_in_trigger': 'a value reference is not allowed here',

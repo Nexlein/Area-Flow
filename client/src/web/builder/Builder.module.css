@@ -119,6 +119,11 @@
   color: var(--color-on-brand);
 }
 
+.logo[data-service='ntfy'] {
+  background: var(--color-brand-ntfy);
+  color: var(--color-on-brand);
+}
+
 .logo[data-service='discord'] {
   background: var(--color-brand-discord);
   color: var(--color-on-brand);
