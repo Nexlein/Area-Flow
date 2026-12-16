@@ -151,17 +151,18 @@ Each Service is one folder under `server/src/services/` declaring its Actions an
 
 What the engine guarantees a node, and what a node must do:
 
-| Rule                                                                                                                                            | Why                                                                          |
-| ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `ctx.fetch` reaches only the Service's `origins`, follows no redirect to another origin, and adds the owner's credentials for an OAuth2 Service | A URL from a parameter or a key path can never receive the token             |
-| First poll (`cursor` null): no event, only a cursor marking "now"                                                                               | See "First poll of a trigger" above                                          |
-| Return every declared output, optional ones excepted, and only those                                                                            | Later nodes were accepted at save on that declaration                        |
-| Throw when the Service refuses (`!response.ok`) or answers unexpectedly                                                                         | The step fails visibly instead of passing empty values on                    |
-| Encode every parameter put in a URL (`encodeURIComponent`)                                                                                      | A substituted value must never change the path                               |
-| Pass `ctx.idempotencyKey` (`<run id>:<node id>`) when the Service accepts one                                                                   | A retried or replayed step must not post or create twice                     |
-| Keys are flat: `file_name`, not an object `file` with a `name`                                                                                  | Key paths are one level deep                                                 |
-| Never read the database, the environment, the workflow or other nodes                                                                           | The node gets its parameters and returns values; lint enforces the first two |
-| Never log or return a token or a whole response                                                                                                 | Third-party tokens never reach a client, a log or the repository             |
+| Rule                                                                                                                                                                 | Why                                                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `ctx.fetch` reaches only the Service's `origins`, follows no redirect to another origin, and adds the owner's credentials for an OAuth2 Service                      | A URL from a parameter or a key path can never receive the token             |
+| `ctx.webhook` calls the webhook the owner's connection gave, on the Service's `origins`, with no redirect; the node gets neither its URL nor a network error's cause | The URL holds a secret                                                       |
+| First poll (`cursor` null): no event, only a cursor marking "now"                                                                                                    | See "First poll of a trigger" above                                          |
+| Return every declared output, optional ones excepted, and only those                                                                                                 | Later nodes were accepted at save on that declaration                        |
+| Throw when the Service refuses (`!response.ok`) or answers unexpectedly                                                                                              | The step fails visibly instead of passing empty values on                    |
+| Encode every parameter put in a URL (`encodeURIComponent`)                                                                                                           | A substituted value must never change the path                               |
+| Pass `ctx.idempotencyKey` (`<run id>:<node id>`) when the Service accepts one                                                                                        | A retried or replayed step must not post or create twice                     |
+| Keys are flat: `file_name`, not an object `file` with a `name`                                                                                                       | Key paths are one level deep                                                 |
+| Never read the database, the environment, the workflow or other nodes                                                                                                | The node gets its parameters and returns values; lint enforces the first two |
+| Never log or return a token or a whole response                                                                                                                      | Third-party tokens never reach a client, a log or the repository             |
 
 ## Run lifecycle
 

@@ -11,6 +11,8 @@ export interface SealedTokens {
   refreshToken: Bytes | null;
   scopes: string[];
   expiresAt: Date | null;
+  /** The account's webhook URL; left out by `update`, which then keeps the stored one. */
+  webhook?: Bytes | null;
 }
 
 /** A connection the user started: what the callback needs, found by the SHA-256 of its `state`. */
@@ -54,6 +56,7 @@ const TOKEN_COLUMNS = {
   refreshTokenEncrypted: true,
   scopes: true,
   expiresAt: true,
+  webhookEncrypted: true,
 } as const;
 
 export function prismaSubscriptionStore(db: Db): SubscriptionStore {
@@ -63,17 +66,20 @@ export function prismaSubscriptionStore(db: Db): SubscriptionStore {
     refreshTokenEncrypted: tokens.refreshToken,
     scopes: tokens.scopes,
     expiresAt: tokens.expiresAt,
+    ...(tokens.webhook !== undefined && { webhookEncrypted: tokens.webhook }),
   });
   const fromRow = (row: {
     accessTokenEncrypted: Bytes;
     refreshTokenEncrypted: Bytes | null;
     scopes: string[];
     expiresAt: Date | null;
+    webhookEncrypted: Bytes | null;
   }): SealedTokens => ({
     accessToken: row.accessTokenEncrypted,
     refreshToken: row.refreshTokenEncrypted,
     scopes: row.scopes,
     expiresAt: row.expiresAt,
+    ...(row.webhookEncrypted && { webhook: row.webhookEncrypted }),
   });
 
   return {

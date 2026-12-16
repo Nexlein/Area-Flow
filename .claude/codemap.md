@@ -250,7 +250,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `0002-frontend-solid-capacitor.md` (66): ADR 0002: Front-end: Solid and Capacitor
 - `0003-persistence-postgresql.md` (59): ADR 0003: Persistence: PostgreSQL
 - `0004-access-layer-prisma.md` (56): ADR 0004: Database access layer: Prisma
-- `0005-workflow-engine-node-contract.md` (74): ADR 0005: Workflow engine: our own interpreter behind one Service contract
+- `0005-workflow-engine-node-contract.md` (75): ADR 0005: Workflow engine: our own interpreter behind one Service contract
 - `0006-hooks-in-process-polling.md` (54): ADR 0006: Hooks: in-process polling, recorded before it runs
 - `0007-android-capacitor-9.md` (44): ADR 0007: Android wrapper: Capacitor 9
 - `README.md` (25): Architecture Decision Records
@@ -258,11 +258,11 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## docs/architecture
 
 - `README.md` (113): Architecture
-- `auth.md` (156): Authentication and delegated access
+- `auth.md` (157): Authentication and delegated access
 - `hooks.md` (22): Hooks
 - `persistence-model.md` (49): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
-- `workflow-model.md` (197): Workflow model and failure semantics
+- `workflow-model.md` (198): Workflow model and failure semantics
 
 ## docs/features
 
@@ -337,7 +337,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/prisma
 
-- `schema.prisma` (149): MVP database schema: one table per piece of data the slices store.
+- `schema.prisma` (150): MVP database schema: one table per piece of data the slices store.
 
 ## server/prisma/migrations
 
@@ -359,6 +359,10 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `migration.sql` (7): Keeps why a run failed as the engine's code, node and message, and each step's log lines (#114).
 
+## server/prisma/migrations/20261216000000_subscription_webhook
+
+- `migration.sql` (2): A Service account may hold a webhook URL (Discord): sealed like its tokens (SEC-CRYPTO).
+
 ## server/scripts
 
 - `openapi.ts` (14): Writes server/openapi.json from the route schemas: npm run openapi -w server.
@@ -370,7 +374,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `config.ts` (85): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
 - `logger.ts` (73): The server's logger: every line is scrubbed of tokens, passwords and keys before it is written (SYS-SECRETS).
-- `server.ts` (108): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
+- `server.ts` (109): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
 
 ## server/src/accounts
 
@@ -394,21 +398,21 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/engine/contract
 
-- `contract.ts` (187): The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
+- `contract.ts` (197): The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
 - `index.ts` (27): The contract layer: what a Service declares and the engine checks at startup.
-- `registry.ts` (160): Checks the Service declarations once and answers lookups: the one catalogue about.json, the save checks and the executor read.
+- `registry.ts` (165): Checks the Service declarations once and answers lookups: the one catalogue about.json, the save checks and the executor read.
 
 ## server/src/engine/hooks
 
-- `hooks.ts` (217): The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
+- `hooks.ts` (230): The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
 - `index.ts` (10): The hooks layer: the hook loop and the run loop, and the store they share.
 - `store.ts` (38): What the hook loop and the run loop need stored, as one interface: test/fixtures/memory-store.ts for the tests, src/runs/store.ts in Post...
 
 ## server/src/engine/run
 
-- `context.ts` (92): What a node gets from the engine to reach its Service: a fetch held to the Service's origins, and a deadline.
-- `executor.ts` (256): Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
-- `index.ts` (24): The run layer: executes one run, and gives each node its context (a fetch held to its Service, a deadline).
+- `context.ts` (130): What a node gets from the engine to reach its Service: a fetch held to the Service's origins, and a deadline.
+- `executor.ts` (282): Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
+- `index.ts` (27): The run layer: executes one run, and gives each node its context (a fetch held to its Service, a deadline).
 - `record.ts` (47): What one run records while the executor runs it: the part of the store the executor sees.
 
 ## server/src/engine/workflow
@@ -442,11 +446,11 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/subscriptions
 
-- `connections.ts` (197): Connects and disconnects a user's account on an OAuth2 Service; its tokens are stored sealed, never plain.
-- `credentials.ts` (146): Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
-- `oauth2.ts` (188): Talks to an OAuth2 provider: the consent URL (with PKCE), the code exchange, the refresh and the revocation.
+- `connections.ts` (213): Connects and disconnects a user's account on an OAuth2 Service; its tokens are stored sealed, never plain.
+- `credentials.ts` (166): Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
+- `oauth2.ts` (222): Talks to an OAuth2 provider: the consent URL (with PKCE), the code exchange, the refresh and the revocation.
 - `sealing.ts` (65): Seals the Service tokens at rest with AES-256-GCM, so a database dump shows ciphertext only (SEC-CRYPTO).
-- `store.ts` (160): What the Service account connections read and write, and its PostgreSQL implementation.
+- `store.ts` (166): What the Service account connections read and write, and its PostgreSQL implementation.
 
 ## server/src/workflows
 
@@ -467,10 +471,10 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `errors.test.ts` (107): Tests that every failure answers in the one error shape.
 - `executor.test.ts` (255): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 - `fake-accounts.ts` (108): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
-- `fake-subscriptions.ts` (153): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
+- `fake-subscriptions.ts` (160): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
 - `fake-workflows.ts` (79): In-memory workflow store for route tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
-- `github.test.ts` (274): Tests of the GitHub Service with GitHub mocked: what each node asks, what it returns, and what fails its step.
+- `github.test.ts` (275): Tests of the GitHub Service with GitHub mocked: what each node asks, what it returns, and what fails its step.
 - `hooks.test.ts` (348): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `logger.test.ts` (116): Tests that no token, password or key reaches the logs: each scrub rule, then a full run grepped as an evaluator would.
 - `oauth2.test.ts` (214): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
@@ -483,6 +487,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `subscriptions.test.ts` (314): Tests of the Service account routes: connect with OAuth2 (state, PKCE, callback), list and disconnect, on their success and failure paths...
 - `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
 - `timer.test.ts` (82): Tests of the Timer Service: ticks counted from midnight UTC, one key per tick, one event after a long stop.
+- `webhook.test.ts` (89): Tests of the webhook a connection can give: stored sealed, reached without the node seeing its URL, then deleted.
 - `workflow-check.test.ts` (355): Tests of the save check: each rule of the workflow model refuses what it names, with the place and the code, and a good workflow passes.
 - `workflow-store.test.ts` (122): Tests of the PostgreSQL workflow store: owner scoping, creation disabled, and the trigger reset on a trigger edit or a re-enable.
 - `workflows.test.ts` (443): Tests of the workflow routes: create, read, list, edit, delete, enable and disable on their success and failure paths, the owner check, a...

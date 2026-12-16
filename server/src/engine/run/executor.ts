@@ -15,9 +15,11 @@ import {
   noCredentials,
   NotConnectedError,
   serviceFetch,
+  serviceWebhook,
   TimeoutError,
   withDeadline,
   type Credentials,
+  type Webhooks,
 } from './context.ts';
 import { evaluate, substitute, type NodeInstance, type Workflow } from '../workflow/index.ts';
 import type { QueuedRun, RunFailure, RunRecorder } from './record.ts';
@@ -112,6 +114,19 @@ export interface ExecuteOptions {
   timeoutMs?: number;
   /** The owner's token for each OAuth2 Service a node calls; left out, those nodes fail as `not_connected`. */
   credentials?: Credentials;
+  /** The owner's webhook for each Service that has one; left out, those nodes fail as `not_connected`. */
+  webhooks?: Webhooks;
+}
+
+/** The webhook lookup a node's `ctx.webhook` uses: only for a Service whose connection gives one. */
+export function webhookFor(
+  webhooks: Webhooks,
+  workflowId: string,
+  service: ServiceDefinition,
+): (() => Promise<string>) | undefined {
+  return service.auth.kind === 'oauth2' && service.auth.webhook
+    ? () => webhooks(workflowId, service)
+    : undefined;
 }
 
 /** The token lookup a node's `ctx.fetch` uses: only for a Service the user connects an account on. */
@@ -162,7 +177,13 @@ export async function executeRun(
 
 async function runToEnd(
   run: QueuedRun,
-  { registry, store, timeoutMs = NODE_TIMEOUT_MS, credentials = noCredentials }: ExecuteOptions,
+  {
+    registry,
+    store,
+    timeoutMs = NODE_TIMEOUT_MS,
+    credentials = noCredentials,
+    webhooks = noCredentials,
+  }: ExecuteOptions,
   at: { node: string },
 ): Promise<RunFailure | null> {
   const resolved = resolveWorkflow(registry, run.document);
@@ -200,6 +221,11 @@ async function runToEnd(
           service.origins,
           signal,
           authorizeFor(credentials, run.workflowId, service),
+        ),
+        webhook: serviceWebhook(
+          service.origins,
+          signal,
+          webhookFor(webhooks, run.workflowId, service),
         ),
         signal,
         log: (message: string) => logs.push(storableText(String(message).slice(0, MAX_MESSAGE))),

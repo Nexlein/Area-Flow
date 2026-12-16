@@ -1,7 +1,7 @@
 // Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
 // Lifecycle: docs/architecture/auth.md, "Service accounts"; a refused token: docs/security/SEC-CRYPTO.md.
 import type { OAuthClient } from '../config.ts';
-import { NotConnectedError, type Credentials } from '../engine/run/index.ts';
+import { NotConnectedError, type Credentials, type Webhooks } from '../engine/run/index.ts';
 import {
   clientFor,
   isOAuth2Service,
@@ -131,6 +131,26 @@ export function createCredentials({
     );
     refreshing.set(key, refresh);
     return refresh;
+  };
+}
+
+/** Gives the engine the webhook URL of a workflow owner's account, opened from its seal. */
+export function createWebhooks({
+  store,
+  sealer,
+  log,
+}: Pick<CredentialDeps, 'store' | 'sealer' | 'log'>): Webhooks {
+  return async (workflowId, service) => {
+    const owner = await store.ownerOf(workflowId);
+    const row = owner ? await store.find(owner, service.id) : null;
+    if (!owner || !row?.webhook) throw new NotConnectedError(service.name);
+    try {
+      return sealer.open(row.webhook, tokenPlace(owner, service.id, 'webhook'));
+    } catch (error) {
+      if (!(error instanceof TamperedError)) throw error;
+      log.warn({ service: service.id }, 'stored webhook refused: integrity check failed');
+      throw new NotConnectedError(service.name);
+    }
   };
 }
 

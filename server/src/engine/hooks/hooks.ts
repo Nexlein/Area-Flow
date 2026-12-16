@@ -11,9 +11,12 @@ import {
   resolveWorkflow,
   RunNotSavedError,
   serviceFetch,
+  serviceWebhook,
+  webhookFor,
   withDeadline,
   type Credentials,
   type QueuedRun,
+  type Webhooks,
 } from '../run/index.ts';
 import { substitute } from '../workflow/index.ts';
 import type { EngineStore, PolledWorkflow } from './store.ts';
@@ -38,6 +41,8 @@ export interface EngineOptions {
   timeoutMs?: number;
   /** The owner's token for each OAuth2 Service; left out, their polls and steps fail as not connected. */
   credentials?: Credentials;
+  /** The owner's webhook for each Service that has one; left out, those nodes fail as not connected. */
+  webhooks?: Webhooks;
 }
 
 export interface Engine {
@@ -56,6 +61,7 @@ export function createEngine({
   pollEveryMs = POLL_EVERY_MS,
   timeoutMs = NODE_TIMEOUT_MS,
   credentials = noCredentials,
+  webhooks = noCredentials,
 }: EngineOptions): Engine {
   /** Set by stop() only: tick() before start() runs everything that waits. */
   let stopped = false;
@@ -86,6 +92,7 @@ export function createEngine({
     const signal = AbortSignal.timeout(timeoutMs);
     const ctx = {
       fetch: serviceFetch(service.origins, signal, authorizeFor(credentials, id, service)),
+      webhook: serviceWebhook(service.origins, signal, webhookFor(webhooks, id, service)),
       signal,
       log: (message: string) =>
         log.info({ workflowId: id, message: String(message).slice(0, 300) }, 'trigger log'),
@@ -150,7 +157,13 @@ export function createEngine({
 
   async function runOne(run: QueuedRun): Promise<void> {
     try {
-      const failure = await executeRun(run, { registry, store, timeoutMs, credentials });
+      const failure = await executeRun(run, {
+        registry,
+        store,
+        timeoutMs,
+        credentials,
+        webhooks,
+      });
       log.info(
         { runId: run.id, workflowId: run.workflowId, failure },
         failure ? 'run failed' : 'run succeeded',

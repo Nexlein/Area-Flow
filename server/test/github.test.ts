@@ -40,7 +40,8 @@ function fakeGitHub(answer: (call: Call) => Response | Promise<Response>): Call[
 function context(): ReactionContext {
   const signal = new AbortController().signal;
   const fetch = serviceFetch(github.origins, signal, () => Promise.resolve('ada-token'));
-  return { fetch, signal, log: () => {}, idempotencyKey: 'run-1:node_2' };
+  const webhook = () => Promise.reject(new Error('GitHub has no webhook'));
+  return { fetch, webhook, signal, log: () => {}, idempotencyKey: 'run-1:node_2' };
 }
 
 const repository = { owner: 'octocat', repo: 'hello-world' };

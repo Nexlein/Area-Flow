@@ -72,3 +72,4 @@ How hooks detect events and schedule polls is the hooks ADR of B4 (#108).
 - 2026-12-08: revised after Nexlein's review (#126): one question in the alternatives, registration and credentials as rules with their reasons, format as a TypeBox schema, error codes as in #127, the hooks ADR assigned to B4.
 - 2026-12-09: a Service lists its `actions` and `reactions` apart, the shape `about.json` serves, and declares each with `defineAction` or `defineReaction`, which type its parameters and outputs (#108).
 - 2026-12-09: the engine is split into `contract/`, `workflow/`, `run/` and `hooks/`, each used through its `index.ts`; a Service imports `engine/contract/index.ts` (#108).
+- 2026-12-16: `NodeContext` gains `webhook`, for a Service whose connection gives a webhook URL: Discord has no user token that posts a message.

@@ -50,14 +50,21 @@ export function fakeSubscriptions(): FakeSubscriptions {
     },
     update: (userId, serviceId, tokens) => {
       const row = rows.get(key(userId, serviceId));
-      if (row) rows.set(key(userId, serviceId), { ...tokens, connectedAt: row.connectedAt });
+      // As PostgreSQL does: a column `tokens` leaves out keeps its value
+      if (row) rows.set(key(userId, serviceId), { ...row, ...tokens });
       return Promise.resolve(row !== undefined);
     },
     find: (userId, serviceId) => {
       const row = rows.get(key(userId, serviceId));
       if (!row) return Promise.resolve(null);
-      const { accessToken, refreshToken, scopes, expiresAt } = row;
-      return Promise.resolve({ accessToken, refreshToken, scopes, expiresAt });
+      const { accessToken, refreshToken, scopes, expiresAt, webhook } = row;
+      return Promise.resolve({
+        accessToken,
+        refreshToken,
+        scopes,
+        expiresAt,
+        ...(webhook && { webhook }),
+      });
     },
     list: (userId) =>
       Promise.resolve(
