@@ -1,6 +1,6 @@
 // REAction that posts a message in the Discord channel the user chose when connecting.
 import { defineReaction } from '../../engine/contract/index.ts';
-import { readAnswer, USER_AGENT } from './api.ts';
+import { cut, postToChannel } from './api.ts';
 
 /** Discord's limit on the content of one message. */
 const MAX_LENGTH = 2000;
@@ -32,21 +32,6 @@ export const sendMessage = defineReaction({
     // Checked again: a key path can bring an empty or a long text
     if (message === '') throw new Error('the message is empty');
     // Cut, not refused: a long issue body should still be announced
-    const content = message.length > MAX_LENGTH ? `${message.slice(0, MAX_LENGTH - 1)}…` : message;
-    const response = await ctx.webhook(
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'user-agent': USER_AGENT },
-        // No mention pings anyone: the text may come from a stranger (an issue's title)
-        body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
-      },
-      // `wait`: Discord answers with the message instead of an empty 204
-      { wait: 'true' },
-    );
-    const sent = (await readAnswer(response)) as { id?: unknown; channel_id?: unknown } | null;
-    if (typeof sent?.id !== 'string' || typeof sent.channel_id !== 'string') {
-      throw new Error('Discord answered without the message');
-    }
-    return { message_id: sent.id, channel_id: sent.channel_id };
+    return postToChannel(ctx, { content: cut(message, MAX_LENGTH) });
   },
 });

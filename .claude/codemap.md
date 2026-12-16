@@ -434,10 +434,11 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/services/discord
 
-- `api.ts` (15): What both Discord nodes share: the headers Discord asks for and how its answers are read.
-- `index.ts` (25): Discord: messages to a channel through its webhook, and the servers of the user who connects with OAuth2.
+- `api.ts` (43): What the Discord nodes share: the headers Discord asks for, how its answers are read and how a message is posted.
+- `index.ts` (26): Discord: messages to a channel through its webhook, and the servers of the user who connects with OAuth2.
 - `new_server.ts` (55): Action that fires when the connected user joins a Discord server, or creates one.
-- `send_message.ts` (52): REAction that posts a message in the Discord channel the user chose when connecting.
+- `send_embed.ts` (65): REAction that posts a card (title, text, link) in the Discord channel the user chose when connecting.
+- `send_message.ts` (37): REAction that posts a message in the Discord channel the user chose when connecting.
 
 ## server/src/services/github
 
@@ -475,7 +476,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `context.test.ts` (122): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
 - `contract.test.ts` (67): Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
 - `credentials.test.ts` (215): Tests of the tokens the engine gets: opened from their seal, refreshed before they expire, once per account, and refused when tampered wi...
-- `discord.test.ts` (91): Tests of the Discord Service with Discord mocked: what each node asks, what it returns, and what fails its step.
+- `discord.test.ts` (128): Tests of the Discord Service with Discord mocked: what each node asks, what it returns, and what fails its step.
 - `engine-store.test.ts` (449): Tests that each engine store keeps the hooks' promises: one run per occurrence, across a restart, and none for a workflow disabled or edi...
 - `errors.test.ts` (107): Tests that every failure answers in the one error shape.
 - `executor.test.ts` (255): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.

@@ -5,6 +5,7 @@ import { createRegistry, type ReactionContext } from '../src/engine/contract/ind
 import { checkOutputs, serviceFetch, serviceWebhook } from '../src/engine/run/index.ts';
 import { discord } from '../src/services/discord/index.ts';
 import { newServer } from '../src/services/discord/new_server.ts';
+import { sendEmbed } from '../src/services/discord/send_embed.ts';
 import { sendMessage } from '../src/services/discord/send_message.ts';
 import { services } from '../src/services/index.ts';
 
@@ -34,10 +35,46 @@ function context(): ReactionContext {
   };
 }
 
-test('Discord is registered with one Action and one REAction', () => {
+test('Discord is registered with one Action and two REActions', () => {
   const registry = createRegistry(services);
   assert.ok(registry.action('discord.new_server'));
   assert.ok(registry.reaction('discord.send_message'));
+  assert.ok(registry.reaction('discord.send_embed'));
+});
+
+test('a card goes to the webhook with its title, text and link, and pings nobody', async (t) => {
+  t.after(() => mock.restoreAll());
+  const calls = fakeDiscord(() => Response.json({ id: '10', channel_id: '20' }));
+  const outputs = await sendEmbed.run(context(), {
+    title: 'a'.repeat(300),
+    description: 'What moved',
+    url: 'https://example.com/1',
+  });
+  await sendEmbed.run(context(), { title: 'Alone', description: undefined, url: undefined });
+
+  assert.deepEqual(outputs, { message_id: '10', channel_id: '20' });
+  assert.equal(checkOutputs(sendEmbed.outputs, outputs), null);
+  const sent = calls[0]?.json as { embeds: { title: string }[]; allowed_mentions: object };
+  assert.equal(sent.embeds[0]?.title.length, 256);
+  assert.deepEqual(sent.allowed_mentions, { parse: [] });
+  assert.deepEqual(calls[1]?.json, {
+    embeds: [{ title: 'Alone' }],
+    allowed_mentions: { parse: [] },
+  });
+});
+
+test('a card with no title or a link that is not http is refused', async (t) => {
+  t.after(() => mock.restoreAll());
+  const calls = fakeDiscord(() => Response.json({ id: '10', channel_id: '20' }));
+  const bad = { title: '', description: undefined, url: 'javascript:alert(1)' };
+
+  assert.deepEqual(sendEmbed.validate?.(bad), [
+    { param: 'title', code: 'invalid_title' },
+    { param: 'url', code: 'invalid_url' },
+  ]);
+  await assert.rejects(sendEmbed.run(context(), bad), /title is empty/);
+  await assert.rejects(sendEmbed.run(context(), { ...bad, title: 'x' }), /not an http/);
+  assert.deepEqual(calls, []);
 });
 
 test('a message goes to the webhook, pings nobody and publishes its ids', async (t) => {
