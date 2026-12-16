@@ -257,7 +257,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/architecture
 
-- `README.md` (113): Architecture
+- `README.md` (115): Architecture
 - `auth.md` (157): Authentication and delegated access
 - `hooks.md` (23): Hooks
 - `persistence-model.md` (49): Persistence model and data structures

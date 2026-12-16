@@ -14,7 +14,7 @@ A tree, not a graph: a trigger, a chain of reactions, then at most one condition
     {
       "id": "node_2",
       "type": "discord.send_message",
-      "params": { "channel": "general", "message": "Mail from {{ trigger.from }}" }
+      "params": { "message": "Mail from {{ trigger.from }}" }
     }
   ],
   "condition": {
@@ -77,19 +77,19 @@ Rejected "for this project":
 | Fields inside each card        | The first version did this: a trigger, two steps and a condition made a page of 3 600 px with a dozen fields, and the stack no longer showed the shape of the workflow |
 | Wizard, one step per screen    | Hides the chain: a key path is chosen by looking at the earlier blocks                                                                                                 |
 
-| Cost or limit                                                                                                            | How we survive it                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| A number or yes/no parameter takes a constant only, though the server also accepts one key path of the right type        | No MVP use case needs it; the text parameters carry the values                                     |
-| A Service's mark is its first letter in a tile                                                                           | A logo is bundled per Service when its node ships; the name is always written beside the mark      |
-| The draft lives in memory: a reload, or leaving the builder, loses it; a block's page opened after a reload has no block | The page returns to the stack; a draft kept across reloads can come with the edit and list screens |
-| No move between `then` and `else`                                                                                        | Remove the block and add it where it belongs                                                       |
-| The condition cannot be added in the middle of the chain                                                                 | Add it at the end; reorder the steps first                                                         |
+| Cost or limit                                                                                                            | How we survive it                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| A number or yes/no parameter takes a constant only, though the server also accepts one key path of the right type        | No MVP use case needs it; the text parameters carry the values                                  |
+| A Service's mark is its first letter in a tile                                                                           | The tile has the Service's colour until a logo is bundled; the name is always written beside it |
+| The draft lives in memory: a reload, or leaving the builder, loses it; a block's page opened after a reload has no block | The page returns to the stack; a draft kept across reloads can come with the edit screen        |
+| No move between `then` and `else`                                                                                        | Remove the block and add it where it belongs                                                    |
+| The condition cannot be added in the middle of the chain                                                                 | Add it at the end; reorder the steps first                                                      |
 
 ## Storage
 
 | Rule                                                                                     | Why                                                                                       |
 | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| One workflow = one JSON document (PostgreSQL `jsonb`), not one row per node              | Checked and saved as a whole: valid or not saved at all; schema to agree in B1 (#104)     |
+| One workflow = one JSON document (PostgreSQL `jsonb`), not one row per node              | Checked and saved as a whole: valid or not saved at all                                   |
 | Each run keeps a copy of the document it started with                                    | Editing a workflow never changes a run in progress; the run history shows what really ran |
 | The document holds no credential: a node uses its owner's account for the node's Service | Reading or copying a workflow never exposes an account                                    |
 | `version` in every document                                                              | A later shape change migrates stored workflows instead of breaking them                   |
