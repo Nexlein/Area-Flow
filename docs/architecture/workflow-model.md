@@ -49,6 +49,8 @@ flowchart LR
 
 Save ([`workflowsApi.ts`](../../client/src/web/screens/workflowsApi.ts)) creates the workflow with `POST /workflows`, then replaces that same one with `PUT /workflows/{id}`, so pressing it again makes no copy. It is created disabled: the user turns it on in the workflow list. Limit: if the answer to the first save is lost on the network, saving again creates a second one.
 
+A stored workflow opens again from the list, at `/workflows/{id}/edit`: the same builder, filled from the document, where Save replaces that workflow. Each card shows the values filled in, so the whole chain reads from the stack.
+
 ```mermaid
 flowchart TD
   T[Trigger block] --> P0(("+"))
@@ -81,7 +83,7 @@ Rejected "for this project":
 | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | A number or yes/no parameter takes a constant only, though the server also accepts one key path of the right type        | No MVP use case needs it; the text parameters carry the values                                  |
 | A Service's mark is its first letter in a tile                                                                           | The tile has the Service's colour until a logo is bundled; the name is always written beside it |
-| The draft lives in memory: a reload, or leaving the builder, loses it; a block's page opened after a reload has no block | The page returns to the stack; a draft kept across reloads can come with the edit screen        |
+| The draft lives in memory: a reload, or leaving the builder, loses it; a block's page opened after a reload has no block | The page returns to the stack; only unsaved changes are lost: a saved workflow reopens          |
 | No move between `then` and `else`                                                                                        | Remove the block and add it where it belongs                                                    |
 | The condition cannot be added in the middle of the chain                                                                 | Add it at the end; reorder the steps first                                                      |
 
