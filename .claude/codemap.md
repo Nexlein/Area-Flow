@@ -235,7 +235,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs
 
-- `README.md` (29): Documentation
+- `README.md` (30): Documentation
 - `defense.md` (22): Defense
 - `postmortem.md` (11): Post-mortem
 
@@ -274,6 +274,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `architecture-questions.md` (10): Architecture questions
 - `features-overview.md` (88): Working overview of the 24 additional features, one line each by domain, to prepare the selection in features-selection.md.
 - `features-selection.md` (114): Additional features selection
+- `final-product.md` (142): Final product: what we build
 - `management.md` (31): Project management: method and tools
 - `scores.md` (89): Each member's own scores of the four technology matrices, filled alone before comparing, and the gaps the team discussed.
 - `task-breakdown.md` (218): Task breakdown

@@ -173,7 +173,7 @@ F1 starts on a hand-written draft of the OpenAPI and switches to the generated o
 
 ## Final backlog
 
-Not planned as issues yet: they are created after the MVP, from the subject's Final requirements.
+Not planned as issues yet: they are created after the MVP, from the subject's Final requirements. Full scope, proposed: [`final-product.md`](final-product.md).
 
 | Area     | What remains                                                                                       |
 | -------- | -------------------------------------------------------------------------------------------------- |
