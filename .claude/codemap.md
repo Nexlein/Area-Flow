@@ -442,8 +442,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## server/src/services/github
 
 - `api.ts` (122): What both GitHub nodes share: the REST API call, a repository's parameters and path, and how an issue is read.
+- `comment_issue.ts` (54): REAction that comments on an issue of a public GitHub repository, as the connected user.
 - `create_issue.ts` (45): REAction that opens an issue in a public GitHub repository, as the connected user.
-- `index.ts` (26): GitHub: issues of public repositories, acting as the user who connects their account with OAuth2.
+- `index.ts` (27): GitHub: issues of public repositories, acting as the user who connects their account with OAuth2.
 - `new_issue.ts` (49): Action that fires when a new issue appears in a public GitHub repository.
 
 ## server/src/services/timer
@@ -482,7 +483,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `fake-subscriptions.ts` (160): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
 - `fake-workflows.ts` (79): In-memory workflow store for route tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
-- `github.test.ts` (275): Tests of the GitHub Service with GitHub mocked: what each node asks, what it returns, and what fails its step.
+- `github.test.ts` (305): Tests of the GitHub Service with GitHub mocked: what each node asks, what it returns, and what fails its step.
 - `hooks.test.ts` (348): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `logger.test.ts` (116): Tests that no token, password or key reaches the logs: each scrub rule, then a full run grepped as an evaluator would.
 - `oauth2.test.ts` (214): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.

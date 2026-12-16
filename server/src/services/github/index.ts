@@ -1,5 +1,6 @@
 // GitHub: issues of public repositories, acting as the user who connects their account with OAuth2.
 import type { ServiceDefinition } from '../../engine/contract/index.ts';
+import { commentIssue } from './comment_issue.ts';
 import { createIssue } from './create_issue.ts';
 import { newIssue } from './new_issue.ts';
 
@@ -22,5 +23,5 @@ export const github: ServiceDefinition = {
   },
   origins: ['https://api.github.com'],
   actions: [newIssue],
-  reactions: [createIssue],
+  reactions: [createIssue, commentIssue],
 };
