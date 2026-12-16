@@ -6,16 +6,16 @@ A feature counts only when every criterion is observable; the evaluator may pick
 
 MVP target: at least one third of the selected points observably advanced.
 
-| Feature                                           | Difficulty | Owner      | Criteria observable | Status                                                                   |
-| ------------------------------------------------- | ---------- | ---------- | ------------------- | ------------------------------------------------------------------------ |
-| [ENG-ADR](#eng-adr-architecture-decision-records) | 1          | —          | 4 / 5               | Advanced: the last criterion is oral, at the defense                     |
-| [ENG-EXT](#eng-ext-extensible-connectors)         | 2          | —          | 4 / 5               | Advanced: adding a node from the guide is not rehearsed yet              |
-| [SEC-CRYPTO](#sec-crypto-encryption-at-rest)      | 2          | Nexlein    | 4 / 6               | Advanced (MVP part, #112)                                                |
-| [SYS-SECRETS](#sys-secrets-secrets-management)    | 1          | Quinceyyyy | 5 / 5               | Met for today's secrets; checked again with each OAuth2 Service's app    |
-| [SEC-AUTH](#sec-auth-authentication-hardening)    | 2          | —          | 3 / 8               | Advanced: request limits; login callback, mobile and attempt log: Final  |
-| SEC-DEPS                                          | 1          | —          | 1 / 5               | Started: Dependabot, CodeQL, one accepted finding; no blocking threshold |
-| SYS-HEALTH                                        | 1          | —          | 0 / 5               | Final: `/health` is a liveness probe only                                |
-| ENG-RETRY                                         | 2          | —          | 0 / 7               | Final: each step gets an idempotency key, nothing retries yet            |
+| Feature                                           | Difficulty | Owner      | Criteria observable | Status                                                                  |
+| ------------------------------------------------- | ---------- | ---------- | ------------------- | ----------------------------------------------------------------------- |
+| [ENG-ADR](#eng-adr-architecture-decision-records) | 1          | —          | 4 / 5               | Advanced: the last criterion is oral, at the defense                    |
+| [ENG-EXT](#eng-ext-extensible-connectors)         | 2          | —          | 4 / 5               | Advanced: adding a node from the guide is not rehearsed yet             |
+| [SEC-CRYPTO](#sec-crypto-encryption-at-rest)      | 2          | Nexlein    | 4 / 6               | Advanced (MVP part, #112)                                               |
+| [SYS-SECRETS](#sys-secrets-secrets-management)    | 1          | Quinceyyyy | 5 / 5               | Met for today's secrets; checked again with each OAuth2 Service's app   |
+| [SEC-AUTH](#sec-auth-authentication-hardening)    | 2          | —          | 3 / 8               | Advanced: request limits; login callback, mobile and attempt log: Final |
+| SEC-DEPS                                          | 1          | —          | 1 / 5               | Started: Dependabot, CodeQL, findings file; no blocking threshold       |
+| SYS-HEALTH                                        | 1          | —          | 0 / 5               | Final: `/health` is a liveness probe only                               |
+| ENG-RETRY                                         | 2          | —          | 0 / 7               | Final: each step gets an idempotency key, nothing retries yet           |
 
 **At the MVP:** 8 of the 12 points advanced (ENG-ADR, ENG-EXT, SEC-CRYPTO, SYS-SECRETS, SEC-AUTH), against a target of 4; 1 delivered (SYS-SECRETS). Owners marked —: to be set by the team.
 
@@ -47,7 +47,7 @@ MVP target: at least one third of the selected points observably advanced.
 
 ### SYS-SECRETS: Secrets management
 
-**Owner:** Quinceyyyy · **Need in our product:** the database password, SMTP credentials, and soon OAuth client secrets and users' Service tokens must never reach the repository, an image or a log · **Design:** [`HOWTOCONTRIBUTE.md` § 1](../../HOWTOCONTRIBUTE.md#1-setup), [`server/src/logger.ts`](../../server/src/logger.ts) · **SEC evidence:** none (a SYS feature)
+**Owner:** Quinceyyyy · **Need in our product:** the database password, SMTP credentials, OAuth client secrets and users' Service tokens must never reach the repository, an image or a log · **Design:** [`HOWTOCONTRIBUTE.md` § 1](../../HOWTOCONTRIBUTE.md#1-setup), [`server/src/logger.ts`](../../server/src/logger.ts) · **SEC evidence:** none (a SYS feature)
 
 | Criterion                                                               | Observed in (test, command, screen, document)                                                                                                                                                                                                                                                  | Status |
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
@@ -79,13 +79,13 @@ Live check for the last criterion: register, confirm, log in and log out with a 
 
 **Owner:** — · **Need in our product:** four people add Services, Actions and REActions in parallel without touching the engine · **Design:** [ADR 0005](../adr/0005-workflow-engine-node-contract.md) · **SEC evidence:** none (an ENG feature)
 
-| Criterion                                                           | Observed in (test, command, screen, document)                                                                                                                                                             | Status  |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| One documented interface for validation and execution               | [`contract.ts`](../../server/src/engine/contract/contract.ts) (`defineAction`, `defineReaction`); `contract.test.ts`                                                                                      | Done    |
-| Registered at startup, isolated, no dynamic loading                 | [`services/index.ts`](../../server/src/services/index.ts) (static imports); `registry.test.ts` "a Service or a node declared twice stops startup"                                                         | Done    |
-| The last node type did not change the engine                        | `git show --stat 14d73d4` (Timer): only `services/timer/` and its line in `services/index.ts`, plus the generated code map; `0605ab5` (GitHub) also adds its test and its app variables in `compose.yaml` | Done    |
-| A reproducible procedure; a trivial node added at the defense       | [`HOWTOCONTRIBUTE.md` "Server: add a workflow node type"](../../HOWTOCONTRIBUTE.md#server-add-a-workflow-node-type)                                                                                       | Partial |
-| A new node appears in `about.json`, no second catalogue, same shape | `about.test.ts` "every registered Action and REAction is listed, with no second catalogue"                                                                                                                | Done    |
+| Criterion                                                           | Observed in (test, command, screen, document)                                                                                                     | Status  |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| One documented interface for validation and execution               | [`contract.ts`](../../server/src/engine/contract/contract.ts) (`defineAction`, `defineReaction`); `contract.test.ts`                              | Done    |
+| Registered at startup, isolated, no dynamic loading                 | [`services/index.ts`](../../server/src/services/index.ts) (static imports); `registry.test.ts` "a Service or a node declared twice stops startup" | Done    |
+| The last node type did not change the engine                        | `git show --stat 4e1f4f2` (Discord card) and `d70a0fe` (GitHub comment): only their Service's folder and test, plus the generated code map        | Done    |
+| A reproducible procedure; a trivial node added at the defense       | [`HOWTOCONTRIBUTE.md` "Server: add a workflow node type"](../../HOWTOCONTRIBUTE.md#server-add-a-workflow-node-type)                               | Partial |
+| A new node appears in `about.json`, no second catalogue, same shape | `about.test.ts` "every registered Action and REAction is listed, with no second catalogue"                                                        | Done    |
 
 **Limits:** nobody has added a node from the guide end to end yet: rehearse it before the defense.
 

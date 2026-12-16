@@ -241,7 +241,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/accessibility
 
-- `audit.md` (34): Accessibility audit
+- `audit.md` (36): Accessibility audit
 
 ## docs/adr
 
@@ -309,7 +309,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `0000-template.md` (38): SEC-XXX: Template
 - `README.md` (11): Security evidence
 - `SEC-CRYPTO.md` (91): SEC-CRYPTO: Encryption at rest
-- `dependency-findings.md` (10): Accepted dependency findings
+- `dependency-findings.md` (11): Accepted dependency findings
 
 ## docs/subject
 
