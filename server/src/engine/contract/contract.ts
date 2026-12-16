@@ -51,6 +51,11 @@ export interface ParamProblem {
 export interface NodeContext {
   /** Calls the node's Service with the owner's credentials; rules: workflow-model.md, "Node types". The node never sees the token. */
   fetch(url: string, init?: RequestInit): Promise<Response>;
+  /**
+   * Calls the webhook the provider gave when the owner connected (OAuth2Settings.webhook), with `query` added to its
+   * URL. The URL holds a secret, so the node never sees it.
+   */
+  webhook(init: RequestInit, query?: Readonly<Record<string, string>>): Promise<Response>;
   /** Aborted when the engine's timeout for this call expires. */
   signal: AbortSignal;
   /** Written to the run record; never pass it a token or a whole response. */
@@ -170,6 +175,11 @@ export interface OAuth2Settings {
    * accept; `body` for one that only reads `client_id` and `client_secret` from the form.
    */
   clientAuth?: 'basic' | 'body';
+  /**
+   * For a provider whose token answer also holds a webhook (`webhook.url`): the URL must start with `urlPrefix`, is
+   * stored sealed like a token, and is reached by `ctx.webhook` only.
+   */
+  webhook?: { urlPrefix: string };
 }
 
 /** A Service and the Actions and REActions it offers: the unit `about.json` lists. */

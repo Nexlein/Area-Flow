@@ -13,6 +13,8 @@ export interface TokenSet {
   refreshToken: string | null;
   expiresAt: Date | null;
   scopes: string[];
+  /** The webhook of a provider that gives one (OAuth2Settings.webhook), at the code exchange only. */
+  webhookUrl?: string;
 }
 
 /**
@@ -67,7 +69,23 @@ export function exchangeCode(
     redirect_uri: grant.redirectUri,
     code_verifier: grant.codeVerifier,
   };
-  return tokenRequest(settings, client, params, now, settings.scopes);
+  return tokenRequest(settings, client, params, now, settings.scopes).then(({ tokens, body }) => {
+    if (!settings.webhook) return tokens;
+    return { ...tokens, webhookUrl: webhookUrlOf(body.webhook, settings.webhook.urlPrefix) };
+  });
+}
+
+/** `webhook.url` of a token answer; refused unless it is where the Service says its webhooks live. */
+function webhookUrlOf(webhook: unknown, prefix: string): string {
+  const url =
+    typeof webhook === 'object' && webhook !== null
+      ? (webhook as Record<string, unknown>).url
+      : undefined;
+  // Parsed first: `..` in the path would pass a plain prefix check and lead elsewhere
+  if (typeof url !== 'string' || !URL.canParse(url) || !new URL(url).href.startsWith(prefix)) {
+    throw new OAuthError('bad_response');
+  }
+  return new URL(url).href;
 }
 
 /** `scopes`: what the token had, kept when the provider does not repeat them (RFC 6749 §5.1). */
@@ -79,7 +97,7 @@ export function refreshTokens(
   now: Date,
 ): Promise<TokenSet> {
   const params = { grant_type: 'refresh_token', refresh_token: refreshToken };
-  return tokenRequest(settings, client, params, now, scopes);
+  return tokenRequest(settings, client, params, now, scopes).then(({ tokens }) => tokens);
 }
 
 /** RFC 7009: the provider forgets the token, so a copy taken before the disconnection stops working too. */
@@ -94,13 +112,28 @@ export async function revokeToken(
   if (!response.ok) throw new OAuthError(`http_${response.status}`);
 }
 
+/** A webhook is deleted by a DELETE on its own URL, with no other credential (Discord's webhook resource). */
+export async function deleteWebhook(url: string): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: 'DELETE',
+      redirect: 'error',
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+    });
+  } catch {
+    throw new OAuthError('unreachable');
+  }
+  if (!response.ok) throw new OAuthError(`http_${response.status}`);
+}
+
 async function tokenRequest(
   settings: OAuth2Settings,
   client: OAuthClient,
   params: Record<string, string>,
   now: Date,
   requestedScopes: readonly string[],
-): Promise<TokenSet> {
+): Promise<{ tokens: TokenSet; body: Record<string, unknown> }> {
   const response = await post(settings.tokenUrl, client, settings.clientAuth, params);
   let parsed: unknown;
   try {
@@ -127,12 +160,13 @@ async function tokenRequest(
   if (typeof token_type === 'string' && token_type.toLowerCase() !== 'bearer') {
     throw new OAuthError('unsupported_token_type');
   }
-  return {
+  const tokens = {
     accessToken: access_token,
     refreshToken: typeof refresh_token === 'string' && refresh_token !== '' ? refresh_token : null,
     expiresAt: expiryOf(expires_in, now),
     scopes: typeof scope === 'string' ? scope.split(/[ ,]+/).filter(Boolean) : [...requestedScopes],
   };
+  return { tokens, body };
 }
 
 /** `expires_in` in seconds (RFC 6749 §5.1), also when a provider sends it as text; none when it is no positive number. */

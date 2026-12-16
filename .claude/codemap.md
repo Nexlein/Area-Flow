@@ -6,15 +6,15 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## (root)
 
 - `.dockerignore` (14): Files kept out of Docker builds.
-- `.env.example` (33): Settings of the Docker Compose stack: copy to .env (gitignored, never committed), then `docker compose up --build`.
+- `.env.example` (37): Settings of the Docker Compose stack: copy to .env (gitignored, never committed), then `docker compose up --build`.
 - `.gitattributes` (14): LF everywhere, also on Windows checkouts: hooks and scripts break with CRLF.
 - `.gitignore` (93): Files git never tracks: secrets, dependencies, build output, local settings.
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
 - `.prettierignore` (9): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (424): How to contribute
-- `README.md` (86): Area-Flow
-- `compose.yaml` (69): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
+- `HOWTOCONTRIBUTE.md` (425): How to contribute
+- `README.md` (91): Area-Flow
+- `compose.yaml` (71): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
 ## .claude
@@ -90,8 +90,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/src/shared/i18n
 
-- `en.ts` (307): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
-- `fr.ts` (308): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `en.ts` (309): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (310): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
 - `i18n.tsx` (122): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
 
 ## client/src/shared/session
@@ -102,7 +102,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `Alert.module.css` (54): Styles of Alert: a tinted panel with an icon in the tone's colour; the icon's shape and the hidden prefix, not the colour, tell the kind.
 - `Alert.tsx` (45): Message banner of the clients: its kind shown by colour, icon and a word read aloud, announced at once only for errors.
-- `Button.module.css` (86): Styles of Button: one shape for every variant, colours from the theme tokens, a small lift on hover and a press on click.
+- `Button.module.css` (87): Styles of Button: one shape for every variant, colours from the theme tokens, a small lift on hover and a press on click.
 - `Button.tsx` (48): Button of the clients: a native button with a visual variant, a type that never submits by accident, and a busy state.
 - `Field.module.css` (59): Styles of Field, TextField and SelectField: label above, hint and error between label and control, a bar marking errors.
 - `Field.tsx` (77): Labelled form field of the clients: ties a label, a hint and an error message to one control, so they are read together.
@@ -118,7 +118,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Toggle.module.css` (80): Styles of Toggle: a track and a knob drawn on the checkbox itself, the knob springing to the right and filling when on.
 - `Toggle.tsx` (49): On/off switch of the clients: a native checkbox exposed as a switch, showing the state its owner holds, not its own.
 - `icons.ts` (21): Every icon of the clients, stored by name as SVG paths on a 20×20 grid: the one list `Icon` draws from and the `/icons` gallery shows.
-- `theme.css` (145): Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables.
+- `theme.css` (150): Design tokens and base styles of the clients: components read colours, type, spacing, shape and motion only from these variables.
 
 ## client/src/web
 
@@ -132,22 +132,22 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## client/src/web/builder
 
 - `AddSlot.tsx` (72): The "+" between two blocks: adds a step there, or asks "step or condition?" where a condition may go.
-- `BlockCard.tsx` (63): A trigger or a step on the stack: a card with only its Service and the Action chosen, and a link to the page where the rest is filled in.
-- `BlockPage.tsx` (204): The page of one block, opened from its card: the Service and Action, their parameters with values from earlier blocks, and the buttons to...
-- `Builder.module.css` (196): Styles of the workflow builder: blocks as cards in one column, joined by a line with a "+" on it, and the condition's branches indented u...
+- `BlockCard.tsx` (65): A trigger or a step on the stack: a card with only its Service and the Action chosen, and a link to the page where the rest is filled in.
+- `BlockPage.tsx` (212): The page of one block, opened from its card: the Service and Action, their parameters with values from earlier blocks, and the buttons to...
+- `Builder.module.css` (231): Styles of the workflow builder: blocks as cards in one column, joined by a line with a "+" on it, and the condition's branches indented u...
 - `BuilderContext.ts` (44): Shares the builder's draft between its two pages (the stack and a block's own page): they read it, change it through one function, and re...
 - `BuilderProvider.tsx` (108): Holds the workflow being built for both pages of the builder, so a block's page and the stack share one draft, and saves it.
 - `ConditionCard.tsx` (95): The condition on the stack: a card saying what it checks, with a link to its page, and the two branches that follow, each its own stack o...
 - `ConditionPage.tsx` (150): The page of the condition, opened from its card: the value to check, how to compare it and what to compare it with.
 - `NumberField.tsx` (38): Number field of the builder: keeps what the user types (`1.` on the way to `1.5`) while the draft holds the number itself.
 - `ParamInput.tsx` (118): One parameter of a block, as the control its declaration asks for: choices, text with values from earlier blocks, a number or a yes/no.
-- `ServiceLogo.tsx` (11): Service mark of a block: the Service's first letter in a tile, until a logo is bundled for it; the name always sits beside it.
-- `StackPage.tsx` (87): The workflow on one page: its name, the blocks stacked from the trigger down as cards, a "+" between two of them, and Save with the serve...
+- `ServiceLogo.tsx` (12): Service mark of a block: the Service's first letter on a tile in its colour, until a logo is bundled for it; the name always sits beside it.
+- `StackPage.tsx` (92): The workflow on one page: its name, the blocks stacked from the trigger down as cards, a "+" between two of them, and Save with the serve...
 - `blockInfo.ts` (26): What both pages say of a block from the draft alone: whether it is a trigger or a reaction, and its name ("Trigger", "Step 2", "If true ·...
 - `catalogue.ts` (43): Reads about.json for the builder: which Services offer a trigger or a reaction, and what a node type declares, in the user's language.
 - `focus.ts` (18): Moves the keyboard to a block once the screen has drawn it: after a "+" or a removal, focus would otherwise fall back to the page.
 - `model.ts` (347): Holds the workflow being built and the rules of the "+" buttons: where a block may be added, moved or removed, and what an earlier block...
-- `saveErrors.ts` (56): Turns the server's refusal of a workflow into errors on the blocks they concern, and each rule it names into a sentence.
+- `saveErrors.ts` (57): Turns the server's refusal of a workflow into errors on the blocks they concern, and each rule it names into a sentence.
 
 ## client/src/web/layout
 
@@ -185,13 +185,13 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `ServiceCallback.tsx` (59): Page the provider sends the user back to after its consent page: posts what it received once, then returns to the Services screen.
 - `Services.module.css` (85): Styles of the Services screen: one card per Service, its state and buttons, then its Actions and REActions as a quiet list.
 - `Services.tsx` (332): Services screen: the catalogue of about.json, each Service's Actions and REActions, and connecting or disconnecting the user's account on...
-- `WorkflowBuilder.tsx` (27): Workflow builder screen: loads the catalogue (about.json) from the server and keeps the draft for both of its pages (the stack, and a blo...
+- `WorkflowBuilder.tsx` (25): Workflow builder screen: loads the catalogue (about.json) from the server and keeps the draft for both of its pages (the stack, and a blo...
 - `WorkflowList.module.css` (26): Styles of WorkflowList: one card per workflow, the switch and the link to its runs side by side, wrapping on narrow screens.
 - `WorkflowList.tsx` (159): The user's workflows, each with an on/off switch and a link to its runs: the one place a workflow is turned on or off.
 - `accountParts.tsx` (65): Pieces the account screens share: the logged-out guard, the email field and its texts, the submit that keeps its failure, and a result th...
 - `galleryApi.ts` (15): Stand-in for the profile endpoint the component gallery calls: a module of its own, so tests replace it the way they will replace the rea...
 - `serviceConnection.ts` (24): The outcome of a connection, handed from the callback screen to the Services screen in the router's history state, never in the address.
-- `workflowsApi.ts` (19): Stand-in for the workflow save endpoint, which dev does not have yet: a module of its own, so the builder screen swaps it for the real ca...
+- `workflowsApi.ts` (18): Saves the builder's workflow on the server: the first save creates it, later saves replace that same one.
 
 ## client/test
 
@@ -212,9 +212,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `routes.test.tsx` (140): Tests of the web client's routing: the guard keeps a logged-out user off protected screens, and the example screen shows the shared states.
 - `services.test.tsx` (335): Tests of the Services screens: the catalogue, connecting through the provider's consent page and back, and disconnecting.
 - `setup.ts` (19): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
-- `theme.test.ts` (82): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
+- `theme.test.ts` (85): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
 - `workflows.test.tsx` (323): Tests of the workflow screens: the list with its on/off switch, a refusal to turn one on, and the run history with each step's status and...
-- `workflowsApi.test.ts` (37): Tests of the builder's stand-in save: it answers after its delay, and refuses a workflow with no reaction in the server's shape.
+- `workflowsApi.test.ts` (47): Tests of the builder's save: it creates the workflow once, then replaces it, and passes the server's refusal on.
 
 ## client/test/support
 
@@ -235,7 +235,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs
 
-- `README.md` (29): Documentation
+- `README.md` (30): Documentation
 - `defense.md` (22): Defense
 - `postmortem.md` (11): Post-mortem
 
@@ -250,7 +250,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `0002-frontend-solid-capacitor.md` (66): ADR 0002: Front-end: Solid and Capacitor
 - `0003-persistence-postgresql.md` (59): ADR 0003: Persistence: PostgreSQL
 - `0004-access-layer-prisma.md` (56): ADR 0004: Database access layer: Prisma
-- `0005-workflow-engine-node-contract.md` (74): ADR 0005: Workflow engine: our own interpreter behind one Service contract
+- `0005-workflow-engine-node-contract.md` (75): ADR 0005: Workflow engine: our own interpreter behind one Service contract
 - `0006-hooks-in-process-polling.md` (54): ADR 0006: Hooks: in-process polling, recorded before it runs
 - `0007-android-capacitor-9.md` (44): ADR 0007: Android wrapper: Capacitor 9
 - `README.md` (25): Architecture Decision Records
@@ -258,11 +258,11 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## docs/architecture
 
 - `README.md` (113): Architecture
-- `auth.md` (156): Authentication and delegated access
-- `hooks.md` (22): Hooks
+- `auth.md` (157): Authentication and delegated access
+- `hooks.md` (23): Hooks
 - `persistence-model.md` (49): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
-- `workflow-model.md` (197): Workflow model and failure semantics
+- `workflow-model.md` (198): Workflow model and failure semantics
 
 ## docs/features
 
@@ -274,6 +274,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `architecture-questions.md` (10): Architecture questions
 - `features-overview.md` (88): Working overview of the 24 additional features, one line each by domain, to prepare the selection in features-selection.md.
 - `features-selection.md` (114): Additional features selection
+- `final-product.md` (141): Final product: what we build
 - `management.md` (31): Project management: method and tools
 - `scores.md` (89): Each member's own scores of the four technology matrices, filled alone before comparing, and the gaps the team discussed.
 - `task-breakdown.md` (218): Task breakdown
@@ -307,7 +308,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `0000-template.md` (38): SEC-XXX: Template
 - `README.md` (11): Security evidence
-- `SEC-CRYPTO.md` (90): SEC-CRYPTO: Encryption at rest
+- `SEC-CRYPTO.md` (91): SEC-CRYPTO: Encryption at rest
 - `dependency-findings.md` (10): Accepted dependency findings
 
 ## docs/subject
@@ -336,7 +337,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/prisma
 
-- `schema.prisma` (149): MVP database schema: one table per piece of data the slices store.
+- `schema.prisma` (150): MVP database schema: one table per piece of data the slices store.
 
 ## server/prisma/migrations
 
@@ -358,6 +359,10 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `migration.sql` (7): Keeps why a run failed as the engine's code, node and message, and each step's log lines (#114).
 
+## server/prisma/migrations/20261216000000_subscription_webhook
+
+- `migration.sql` (2): A Service account may hold a webhook URL (Discord): sealed like its tokens (SEC-CRYPTO).
+
 ## server/scripts
 
 - `openapi.ts` (14): Writes server/openapi.json from the route schemas: npm run openapi -w server.
@@ -369,7 +374,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `config.ts` (85): Reads and validates the server's settings from the environment.
 - `db.ts` (9): Creates the Prisma client over the pg driver adapter (ADR 0004).
 - `logger.ts` (73): The server's logger: every line is scrubbed of tokens, passwords and keys before it is written (SYS-SECRETS).
-- `server.ts` (108): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
+- `server.ts` (109): Server entry point: loads the configuration, serves the HTTP API and runs the hook loop and the run loop.
 
 ## server/src/accounts
 
@@ -393,21 +398,21 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/engine/contract
 
-- `contract.ts` (187): The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
+- `contract.ts` (197): The contract between the engine and the Services: what a Service, an Action and a REAction declare and receive.
 - `index.ts` (27): The contract layer: what a Service declares and the engine checks at startup.
-- `registry.ts` (160): Checks the Service declarations once and answers lookups: the one catalogue about.json, the save checks and the executor read.
+- `registry.ts` (165): Checks the Service declarations once and answers lookups: the one catalogue about.json, the save checks and the executor read.
 
 ## server/src/engine/hooks
 
-- `hooks.ts` (217): The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
+- `hooks.ts` (230): The hook loop and the run loop: they detect Actions and run workflows with no client open, in the server's process.
 - `index.ts` (10): The hooks layer: the hook loop and the run loop, and the store they share.
 - `store.ts` (38): What the hook loop and the run loop need stored, as one interface: test/fixtures/memory-store.ts for the tests, src/runs/store.ts in Post...
 
 ## server/src/engine/run
 
-- `context.ts` (92): What a node gets from the engine to reach its Service: a fetch held to the Service's origins, and a deadline.
-- `executor.ts` (256): Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
-- `index.ts` (24): The run layer: executes one run, and gives each node its context (a fetch held to its Service, a deadline).
+- `context.ts` (130): What a node gets from the engine to reach its Service: a fetch held to the Service's origins, and a deadline.
+- `executor.ts` (282): Runs one waiting run: its steps in order, then one branch of its condition; the first failure stops it.
+- `index.ts` (27): The run layer: executes one run, and gives each node its context (a fetch held to its Service, a deadline).
 - `record.ts` (47): What one run records while the executor runs it: the part of the store the executor sees.
 
 ## server/src/engine/workflow
@@ -425,7 +430,14 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/services
 
-- `index.ts` (6): The Services the server offers: adding one is an import and an entry in this list.
+- `index.ts` (7): The Services the server offers: adding one is an import and an entry in this list.
+
+## server/src/services/discord
+
+- `api.ts` (15): What both Discord nodes share: the headers Discord asks for and how its answers are read.
+- `index.ts` (25): Discord: messages to a channel through its webhook, and the servers of the user who connects with OAuth2.
+- `new_server.ts` (55): Action that fires when the connected user joins a Discord server, or creates one.
+- `send_message.ts` (52): REAction that posts a message in the Discord channel the user chose when connecting.
 
 ## server/src/services/github
 
@@ -441,11 +453,11 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/subscriptions
 
-- `connections.ts` (197): Connects and disconnects a user's account on an OAuth2 Service; its tokens are stored sealed, never plain.
-- `credentials.ts` (146): Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
-- `oauth2.ts` (188): Talks to an OAuth2 provider: the consent URL (with PKCE), the code exchange, the refresh and the revocation.
+- `connections.ts` (213): Connects and disconnects a user's account on an OAuth2 Service; its tokens are stored sealed, never plain.
+- `credentials.ts` (166): Gives the engine the access token of a workflow owner's Service account, refreshed before it expires.
+- `oauth2.ts` (222): Talks to an OAuth2 provider: the consent URL (with PKCE), the code exchange, the refresh and the revocation.
 - `sealing.ts` (65): Seals the Service tokens at rest with AES-256-GCM, so a database dump shows ciphertext only (SEC-CRYPTO).
-- `store.ts` (160): What the Service account connections read and write, and its PostgreSQL implementation.
+- `store.ts` (166): What the Service account connections read and write, and its PostgreSQL implementation.
 
 ## server/src/workflows
 
@@ -462,14 +474,15 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `context.test.ts` (122): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
 - `contract.test.ts` (67): Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
 - `credentials.test.ts` (215): Tests of the tokens the engine gets: opened from their seal, refreshed before they expire, once per account, and refused when tampered wi...
+- `discord.test.ts` (91): Tests of the Discord Service with Discord mocked: what each node asks, what it returns, and what fails its step.
 - `engine-store.test.ts` (449): Tests that each engine store keeps the hooks' promises: one run per occurrence, across a restart, and none for a workflow disabled or edi...
 - `errors.test.ts` (107): Tests that every failure answers in the one error shape.
 - `executor.test.ts` (255): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
 - `fake-accounts.ts` (108): In-memory account store and mailbox for route tests: CI has no database or SMTP server.
-- `fake-subscriptions.ts` (153): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
+- `fake-subscriptions.ts` (160): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
 - `fake-workflows.ts` (79): In-memory workflow store for route tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
-- `github.test.ts` (274): Tests of the GitHub Service with GitHub mocked: what each node asks, what it returns, and what fails its step.
+- `github.test.ts` (275): Tests of the GitHub Service with GitHub mocked: what each node asks, what it returns, and what fails its step.
 - `hooks.test.ts` (348): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `logger.test.ts` (116): Tests that no token, password or key reaches the logs: each scrub rule, then a full run grepped as an evaluator would.
 - `oauth2.test.ts` (214): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
@@ -482,6 +495,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `subscriptions.test.ts` (314): Tests of the Service account routes: connect with OAuth2 (state, PKCE, callback), list and disconnect, on their success and failure paths...
 - `substitute.test.ts` (142): Tests of key path substitution and the condition: values are inserted as data, never read as key paths or code.
 - `timer.test.ts` (82): Tests of the Timer Service: ticks counted from midnight UTC, one key per tick, one event after a long stop.
+- `webhook.test.ts` (89): Tests of the webhook a connection can give: stored sealed, reached without the node seeing its URL, then deleted.
 - `workflow-check.test.ts` (355): Tests of the save check: each rule of the workflow model refuses what it names, with the place and the code, and a good workflow passes.
 - `workflow-store.test.ts` (122): Tests of the PostgreSQL workflow store: owner scoping, creation disabled, and the trigger reset on a trigger edit or a re-enable.
 - `workflows.test.ts` (443): Tests of the workflow routes: create, read, list, edit, delete, enable and disable on their success and failure paths, the owner check, a...

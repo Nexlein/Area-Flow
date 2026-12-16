@@ -26,6 +26,11 @@
   --color-success-surface: #e7f9ec;
   --color-warning: #8a5619;
   --color-warning-surface: #fef4df;
+  /* A Service's tile in its own colour, darkened where needed to carry white */
+  --color-brand-timer: #285e9f;
+  --color-brand-github: #24292f;
+  --color-brand-discord: #4752c4;
+  --color-on-brand: #ffffff;
 
   /* Type: the platform's own face (offline on Android, familiar everywhere), on a 1.25 scale */
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;

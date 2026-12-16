@@ -1,19 +1,18 @@
-// Stand-in for the workflow save endpoint, which dev does not have yet: a module of its own, so the builder screen swaps it for the real call in one place.
-// The real save check belongs to the server; this stand-in only answers like it for the one rule worth showing, a workflow with nothing to do.
-import { ApiRequestError } from '../../shared/api/errors.ts';
+// Saves the builder's workflow on the server: the first save creates it, later saves replace that same one.
+// The save check belongs to the server: a refusal arrives as an `ApiRequestError`, which the builder shows on its blocks.
+import { api, call } from '../../shared/api/client.ts';
 import type { WorkflowDocument } from '../builder/model.ts';
 
-/** Long enough to see the busy state in the browser. */
-export const SERVER_DELAY_MS = 400;
+/** A save for one workflow. It remembers the id the server gave, so pressing Save again never makes a copy. */
+export function createWorkflowSaver(): (name: string, document: WorkflowDocument) => Promise<void> {
+  let id: string | undefined;
 
-/** Pretends to store the workflow; refuses, in the server's shape, a document with no reaction. */
-export async function saveWorkflow(_name: string, document: WorkflowDocument): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, SERVER_DELAY_MS));
-  if (document.steps.length === 0 && document.condition === null) {
-    throw new ApiRequestError(422, {
-      code: 'WORKFLOW_INVALID',
-      message: 'The workflow has no reaction',
-      fields: { steps: 'no_reaction' },
-    });
-  }
+  return async (name, document) => {
+    const body = { name, document };
+    if (id === undefined) {
+      id = (await call(api.POST('/workflows', { body }))).id;
+    } else {
+      await call(api.PUT('/workflows/{id}', { params: { path: { id } }, body }));
+    }
+  };
 }

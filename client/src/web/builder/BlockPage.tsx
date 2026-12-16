@@ -113,14 +113,22 @@ function BlockFields(props: { id: string }) {
                     variant="secondary"
                     class={styles.serviceButton}
                     data-service-choice=""
+                    // The button is named by the Service alone; its description is read after the name
+                    aria-label={candidate.name}
+                    aria-describedby={`service-choice-${candidate.id}`}
                     onClick={() => {
                       builder.edit((draft) => setService(draft, id, candidate.id));
                       // The Action is the next thing to choose
                       focusInside(id, 'select');
                     }}
                   >
-                    <ServiceLogo name={candidate.name} />
-                    {candidate.name}
+                    <ServiceLogo id={candidate.id} name={candidate.name} />
+                    <span class={styles.serviceText}>
+                      <span>{candidate.name}</span>
+                      <span id={`service-choice-${candidate.id}`} class={styles.serviceHint}>
+                        {localized(candidate.description, locale())}
+                      </span>
+                    </span>
                   </Button>
                 )}
               </For>
