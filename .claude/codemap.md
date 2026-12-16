@@ -430,7 +430,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/services
 
-- `index.ts` (7): The Services the server offers: adding one is an import and an entry in this list.
+- `index.ts` (8): The Services the server offers: adding one is an import and an entry in this list.
 
 ## server/src/services/discord
 
@@ -445,6 +445,13 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `create_issue.ts` (45): REAction that opens an issue in a public GitHub repository, as the connected user.
 - `index.ts` (26): GitHub: issues of public repositories, acting as the user who connects their account with OAuth2.
 - `new_issue.ts` (49): Action that fires when a new issue appears in a public GitHub repository.
+
+## server/src/services/ntfy
+
+- `api.ts` (31): What both ntfy nodes share: the server's address, the topic parameter and how a topic is checked.
+- `index.ts` (17): ntfy: push notifications through topics of ntfy.sh, with no account.
+- `new_message.ts` (58): Action that fires when a message is published on an ntfy topic.
+- `send_notification.ts` (47): REAction that sends a push notification to an ntfy topic.
 
 ## server/src/services/timer
 
@@ -485,6 +492,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `github.test.ts` (275): Tests of the GitHub Service with GitHub mocked: what each node asks, what it returns, and what fails its step.
 - `hooks.test.ts` (348): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `logger.test.ts` (116): Tests that no token, password or key reaches the logs: each scrub rule, then a full run grepped as an evaluator would.
+- `ntfy.test.ts` (112): Tests of the ntfy Service with ntfy mocked: what each node asks, what it returns, and what fails its step.
 - `oauth2.test.ts` (214): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
 - `openapi.test.ts` (66): Tests that the committed OpenAPI description matches the routes, and that it is served.
 - `passwords.test.ts` (39): Tests of password hashing: Argon2id with OWASP parameters, a salt per hash, and a refused malformed hash.
