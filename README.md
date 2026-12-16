@@ -63,11 +63,11 @@ An OpenAPI description with a browsable interface, served by the server (URL TBD
 
 ## Services, Actions and REActions
 
-| Service | Auth   | Actions              | REActions              |
-| ------- | ------ | -------------------- | ---------------------- |
-| Timer   | none   | `timer.every`        |                        |
-| GitHub  | OAuth2 | `github.new_issue`   | `github.create_issue`  |
-| Discord | OAuth2 | `discord.new_server` | `discord.send_message` |
+| Service | Auth   | Actions              | REActions                                     |
+| ------- | ------ | -------------------- | --------------------------------------------- |
+| Timer   | none   | `timer.every`        |                                               |
+| GitHub  | OAuth2 | `github.new_issue`   | `github.create_issue`, `github.comment_issue` |
+| Discord | OAuth2 | `discord.new_server` | `discord.send_message`, `discord.send_embed`  |
 
 | Count (on the less complete client) | Now | Minimum (M = 4) |
 | ----------------------------------- | --- | --------------- |

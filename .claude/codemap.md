@@ -434,16 +434,18 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/services/discord
 
-- `api.ts` (15): What both Discord nodes share: the headers Discord asks for and how its answers are read.
-- `index.ts` (25): Discord: messages to a channel through its webhook, and the servers of the user who connects with OAuth2.
+- `api.ts` (43): What the Discord nodes share: the headers Discord asks for, how its answers are read and how a message is posted.
+- `index.ts` (26): Discord: messages to a channel through its webhook, and the servers of the user who connects with OAuth2.
 - `new_server.ts` (55): Action that fires when the connected user joins a Discord server, or creates one.
-- `send_message.ts` (52): REAction that posts a message in the Discord channel the user chose when connecting.
+- `send_embed.ts` (65): REAction that posts a card (title, text, link) in the Discord channel the user chose when connecting.
+- `send_message.ts` (37): REAction that posts a message in the Discord channel the user chose when connecting.
 
 ## server/src/services/github
 
 - `api.ts` (122): What both GitHub nodes share: the REST API call, a repository's parameters and path, and how an issue is read.
+- `comment_issue.ts` (54): REAction that comments on an issue of a public GitHub repository, as the connected user.
 - `create_issue.ts` (45): REAction that opens an issue in a public GitHub repository, as the connected user.
-- `index.ts` (26): GitHub: issues of public repositories, acting as the user who connects their account with OAuth2.
+- `index.ts` (27): GitHub: issues of public repositories, acting as the user who connects their account with OAuth2.
 - `new_issue.ts` (49): Action that fires when a new issue appears in a public GitHub repository.
 
 ## server/src/services/timer
@@ -474,7 +476,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `context.test.ts` (122): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
 - `contract.test.ts` (67): Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
 - `credentials.test.ts` (215): Tests of the tokens the engine gets: opened from their seal, refreshed before they expire, once per account, and refused when tampered wi...
-- `discord.test.ts` (91): Tests of the Discord Service with Discord mocked: what each node asks, what it returns, and what fails its step.
+- `discord.test.ts` (128): Tests of the Discord Service with Discord mocked: what each node asks, what it returns, and what fails its step.
 - `engine-store.test.ts` (449): Tests that each engine store keeps the hooks' promises: one run per occurrence, across a restart, and none for a workflow disabled or edi...
 - `errors.test.ts` (107): Tests that every failure answers in the one error shape.
 - `executor.test.ts` (255): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.
@@ -482,7 +484,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `fake-subscriptions.ts` (160): In-memory subscription store and a scripted OAuth2 provider for the Service account tests: CI has no database.
 - `fake-workflows.ts` (79): In-memory workflow store for route tests: CI has no database.
 - `format.test.ts` (85): Tests of the workflow format: the schema the routes validate with, and the key path syntax the save check reads.
-- `github.test.ts` (275): Tests of the GitHub Service with GitHub mocked: what each node asks, what it returns, and what fails its step.
+- `github.test.ts` (305): Tests of the GitHub Service with GitHub mocked: what each node asks, what it returns, and what fails its step.
 - `hooks.test.ts` (348): Tests of the hook loop and the run loop: workflows run with no client open, once per event, whatever else fails.
 - `logger.test.ts` (116): Tests that no token, password or key reaches the logs: each scrub rule, then a full run grepped as an evaluator would.
 - `oauth2.test.ts` (214): Tests of the OAuth2 provider calls: consent URL with PKCE, code exchange, refresh, revocation, and their failures.
