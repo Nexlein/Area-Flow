@@ -16,7 +16,12 @@ import { ServiceCallback } from './screens/ServiceCallback.tsx';
 import { Services } from './screens/Services.tsx';
 import { RunHistory } from './screens/RunHistory.tsx';
 import { WorkflowList } from './screens/WorkflowList.tsx';
-import { BUILDER_PATH, WorkflowBuilder } from './screens/WorkflowBuilder.tsx';
+import {
+  BUILDER_PATH,
+  EDIT_ROUTE,
+  WorkflowBuilder,
+  WorkflowEditor,
+} from './screens/WorkflowBuilder.tsx';
 
 export const routes = (
   <>
@@ -36,6 +41,11 @@ export const routes = (
       <Route path="/services/:service/callback" component={ServiceCallback} />
       {/* The builder: the stack of blocks, and under it the page of each block. One parent keeps the draft for both */}
       <Route path={BUILDER_PATH} component={WorkflowBuilder}>
+        <Route path="/" component={StackPage} />
+        <Route path="/:blockId" component={BlockPage} />
+      </Route>
+      {/* The same builder, filled with a stored workflow */}
+      <Route path={EDIT_ROUTE} component={WorkflowEditor}>
         <Route path="/" component={StackPage} />
         <Route path="/:blockId" component={BlockPage} />
       </Route>

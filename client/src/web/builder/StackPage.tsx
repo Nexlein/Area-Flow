@@ -20,7 +20,7 @@ export function StackPage() {
   const { form } = builder;
 
   return (
-    <Page title={t('builder.title.new')}>
+    <Page title={t(builder.editing ? 'builder.title.edit' : 'builder.title.new')}>
       <TextField
         label={t('builder.name')}
         hint={t('builder.name.hint')}

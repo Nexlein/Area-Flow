@@ -16,6 +16,8 @@ export type BuilderProviderProps = ParentProps<{
   initial: Draft;
   /** Where the stack page is (`/workflows/new`): a block's page is one segment below it. */
   basePath: string;
+  /** True when the draft is a stored workflow opened again. */
+  editing?: boolean;
   /** Sends the workflow. It fails with the server's error (`call` of the API client), which the builder shows. */
   save: (name: string, document: WorkflowDocument) => Promise<void>;
 }>;
@@ -84,6 +86,8 @@ export function BuilderProvider(props: BuilderProviderProps) {
   const context: BuilderContextValue = {
     // eslint-disable-next-line solid/reactivity
     about: props.about,
+    // eslint-disable-next-line solid/reactivity
+    editing: props.editing ?? false,
     draft,
     edit: (change) => {
       setDraft(change);

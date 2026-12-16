@@ -9,7 +9,7 @@ import type { paths } from '../../shared/api/schema.d.ts';
 import { useI18n, type MessageKey } from '../../shared/i18n/i18n.tsx';
 import { Alert } from '../../shared/ui/Alert.tsx';
 import { ListLayout } from '../layout/ListLayout.tsx';
-import { BUILDER_PATH } from './WorkflowBuilder.tsx';
+import { BUILDER_PATH, editPath } from './WorkflowBuilder.tsx';
 import { Toggle } from '../../shared/ui/Toggle.tsx';
 import styles from './WorkflowList.module.css';
 
@@ -132,8 +132,18 @@ function WorkflowRow(props: { workflow: WorkflowSummary }) {
         disabled={busy()}
         onChange={(requested) => void change(requested)}
       />
-      <A href={`/workflows/${props.workflow.id}/runs`}>
-        {t('workflows.runs', { name: props.workflow.name })}
+      {/* Short on screen, where the name is just beside; a screen reader still hears which workflow */}
+      <A
+        href={editPath(props.workflow.id)}
+        aria-label={t('workflows.edit', { name: props.workflow.name })}
+      >
+        {t('workflows.edit.short')}
+      </A>
+      <A
+        href={`/workflows/${props.workflow.id}/runs`}
+        aria-label={t('workflows.runs', { name: props.workflow.name })}
+      >
+        {t('workflows.runs.short')}
       </A>
       <Show when={refusal()}>
         {(places) => (

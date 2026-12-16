@@ -23,11 +23,24 @@ export function BlockCard(props: { id: string }) {
   const title = () => titleOf(builder.draft(), id, t);
   const service = () =>
     builder.about.services.find((candidate) => candidate.id === node()?.service);
-  const action = () => {
+  const declaration = () => {
     const current = service();
-    const declared = current
+    return current
       ? nodesOfKind(current, kindOf(id)).find((candidate) => candidate.id === node()?.type)
       : undefined;
+  };
+  /** The filled parameters in declaration order, so the stack shows the whole workflow without opening a block. */
+  const values = () =>
+    Object.entries(declaration()?.params ?? {}).flatMap(([name, param]) => {
+      const value = node()?.params[name];
+      if (value === undefined || value === '') return [];
+      const choice = param.choices?.find((candidate) => candidate.value === value);
+      const text = choice ? localized(choice.label, locale()) : String(value);
+      return [{ label: localized(param.label, locale()), text }];
+    });
+  const action = () => {
+    const current = service();
+    const declared = declaration();
     if (declared) return localized(declared.label, locale());
     // A Service with no Action yet: say what is left to do
     return current ? t('builder.card.action.empty') : undefined;
@@ -49,6 +62,18 @@ export function BlockCard(props: { id: string }) {
               </A>
             </h2>
             <Show when={action()}>{(text) => <p class={styles.cardAction}>{text()}</p>}</Show>
+            <Show when={values().length > 0}>
+              <dl class={styles.cardValues}>
+                <For each={values()}>
+                  {(value) => (
+                    <div>
+                      <dt>{value.label}</dt>
+                      <dd>{value.text}</dd>
+                    </div>
+                  )}
+                </For>
+              </dl>
+            </Show>
           </div>
         </div>
         {/* The fields are on the block's page, so what is wrong with them is said here, where the stack shows it */}

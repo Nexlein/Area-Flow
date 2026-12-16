@@ -22,6 +22,8 @@ export interface BuilderForm {
 
 export interface BuilderContextValue {
   about: About;
+  /** True when the draft is a stored workflow opened again. */
+  editing: boolean;
   draft: Accessor<Draft>;
   /** Replaces the draft with the result of one model function: `edit((draft) => insertStep(draft, 'steps', 0))`. */
   edit: (change: (draft: Draft) => Draft) => void;

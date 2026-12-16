@@ -3,9 +3,14 @@
 import { api, call } from '../../shared/api/client.ts';
 import type { WorkflowDocument } from '../builder/model.ts';
 
-/** A save for one workflow. It remembers the id the server gave, so pressing Save again never makes a copy. */
-export function createWorkflowSaver(): (name: string, document: WorkflowDocument) => Promise<void> {
-  let id: string | undefined;
+/**
+ * A save for one workflow. It remembers the id the server gave, so pressing Save again never makes a copy.
+ * Given the id of a stored workflow, every save replaces that one.
+ */
+export function createWorkflowSaver(
+  existing?: string,
+): (name: string, document: WorkflowDocument) => Promise<void> {
+  let id = existing;
 
   return async (name, document) => {
     const body = { name, document };
