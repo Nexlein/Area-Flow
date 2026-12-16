@@ -216,6 +216,7 @@ export const fr: Messages = {
   'builder.error.summary': 'Le workflow n’a pas été enregistré',
   'builder.error.unknown': 'Ceci n’est pas valide. Vérifiez puis enregistrez à nouveau.',
   'builder.error.invalid_text': 'Le texte contient un caractère impossible à enregistrer.',
+  'builder.error.invalid_topic': 'Un sujet contient 1 à 64 lettres, chiffres, - ou _.',
   'builder.error.incomplete': 'Terminez ce bloc : choisissez son Service et ce qu’il fait.',
   'builder.error.unknown_node_type': 'Le serveur ne propose plus cela. Choisissez autre chose.',
   'builder.error.wrong_node_kind':
@@ -262,6 +263,7 @@ export const fr: Messages = {
   'workflows.problem.invalid_param_type': "la valeur n'est pas du bon type",
   'workflows.problem.invalid_choice': 'la valeur ne fait pas partie des choix',
   'workflows.problem.invalid_text': 'le texte contient un caractère impossible à enregistrer',
+  'workflows.problem.invalid_topic': 'le nom du sujet ntfy n’est pas valide',
   'workflows.problem.key_path_unclosed': 'un {{ n’est jamais refermé',
   'workflows.problem.key_path_malformed': 'une référence à une valeur est mal formée',
   'workflows.problem.key_path_in_trigger': 'une référence à une valeur est interdite ici',

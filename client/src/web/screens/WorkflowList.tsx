@@ -25,6 +25,7 @@ const PROBLEM_CODES = [
   'invalid_param_type',
   'invalid_choice',
   'invalid_text',
+  'invalid_topic',
   'key_path_unclosed',
   'key_path_malformed',
   'key_path_in_trigger',
