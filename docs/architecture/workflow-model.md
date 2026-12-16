@@ -47,7 +47,7 @@ flowchart LR
   S -->|"Save"| API[("Server")]
 ```
 
-Its save is a stand-in ([`workflowsApi.ts`](../../client/src/web/screens/workflowsApi.ts)) until the server has the workflow endpoints; that file is the one place to replace with the real call.
+Save ([`workflowsApi.ts`](../../client/src/web/screens/workflowsApi.ts)) creates the workflow with `POST /workflows`, then replaces that same one with `PUT /workflows/{id}`, so pressing it again makes no copy. It is created disabled: the user turns it on in the workflow list. Limit: if the answer to the first save is lost on the network, saving again creates a second one.
 
 ```mermaid
 flowchart TD
