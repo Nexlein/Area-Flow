@@ -37,7 +37,7 @@ export interface Draft {
 }
 
 // The stored document and its operators, as docs/architecture/workflow-model.md fixes them (server/src/engine/workflow/format.ts).
-// Local copies until the OpenAPI publishes `Workflow` (#113): then these two types come from the generated schema.
+// Narrower local copies of the OpenAPI's `Workflow`: the typecheck of the save call (screens/workflowsApi.ts) keeps them compatible.
 export const OPERATORS = ['equals', 'not_equals', 'contains', 'greater_than', 'less_than'] as const;
 export type Operator = (typeof OPERATORS)[number];
 
