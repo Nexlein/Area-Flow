@@ -63,14 +63,19 @@ An OpenAPI description with a browsable interface, served by the server (URL TBD
 
 ## Services, Actions and REActions
 
-| Service | Auth | Actions | REActions |
-| ------- | ---- | ------- | --------- |
+| Service | Auth   | Actions              | REActions              |
+| ------- | ------ | -------------------- | ---------------------- |
+| Timer   | none   | `timer.every`        |                        |
+| GitHub  | OAuth2 | `github.new_issue`   | `github.create_issue`  |
+| Discord | OAuth2 | `discord.new_server` | `discord.send_message` |
 
 | Count (on the less complete client) | Now | Minimum (M = 4) |
 | ----------------------------------- | --- | --------------- |
 | Services S                          | 0   | 5               |
 | … of which via OAuth2               | 0   | 3               |
 | Actions + REActions                 | 0   | 10              |
+
+The server and the web client offer the Services above; the counts stay at 0 until the Android client does.
 
 Feature difficulty D: [`docs/plan/features-selection.md`](docs/plan/features-selection.md).
 

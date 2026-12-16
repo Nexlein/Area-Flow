@@ -71,6 +71,7 @@ model Subscription {
   serviceId             String
   accessTokenEncrypted  Bytes
   refreshTokenEncrypted Bytes?
+  webhookEncrypted      Bytes?
   scopes                String[]
   expiresAt             DateTime?
   createdAt             DateTime  @default(now())

@@ -52,13 +52,14 @@ fake-access-token-for-the-sec-crypto-demo
 
 ## Protection
 
-| Mechanism                                                                                                                                       | Where                                                                                                                  |
-| ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| AES-256-GCM, a random 96-bit IV per seal, 128-bit tag; stored as `[layout 1][key id 1][IV][tag][ciphertext]`                                    | [`sealing.ts`](../../server/src/subscriptions/sealing.ts)                                                              |
-| Additional data: the header and the token's place, `<user>/<Service>/access` or `refresh`: a token moved to another row or column does not open | `sealing.ts`, `tokenPlace` in [`connections.ts`](../../server/src/subscriptions/connections.ts)                        |
-| A token that does not open is never sent: the run fails as `not_connected` and the server logs a warning, without the value                     | [`credentials.ts`](../../server/src/subscriptions/credentials.ts)                                                      |
-| The key: `TOKEN_ENCRYPTION_KEY`, 32 random bytes in base64, read from the environment; the server refuses to start without a valid one          | [`config.ts`](../../server/src/config.ts); Compose passes it from `.env`, never a default                              |
-| Tokens are read only by the server: no route returns one, and the token columns are selected only where a token is used                         | [`store.ts`](../../server/src/subscriptions/store.ts), [`api/subscriptions.ts`](../../server/src/api/subscriptions.ts) |
+| Mechanism                                                                                                                                         | Where                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| AES-256-GCM, a random 96-bit IV per seal, 128-bit tag; stored as `[layout 1][key id 1][IV][tag][ciphertext]`                                      | [`sealing.ts`](../../server/src/subscriptions/sealing.ts)                                                              |
+| Additional data: the header and the token's place, `<user>/<Service>/access` or `refresh`: a token moved to another row or column does not open   | `sealing.ts`, `tokenPlace` in [`connections.ts`](../../server/src/subscriptions/connections.ts)                        |
+| A token that does not open is never sent: the run fails as `not_connected` and the server logs a warning, without the value                       | [`credentials.ts`](../../server/src/subscriptions/credentials.ts)                                                      |
+| A webhook URL a connection gives (Discord) holds a secret: sealed the same way, at its own place `<user>/<Service>/webhook`; a node never sees it | `sealing.ts`, `createWebhooks` in [`credentials.ts`](../../server/src/subscriptions/credentials.ts), `webhook.test.ts` |
+| The key: `TOKEN_ENCRYPTION_KEY`, 32 random bytes in base64, read from the environment; the server refuses to start without a valid one            | [`config.ts`](../../server/src/config.ts); Compose passes it from `.env`, never a default                              |
+| Tokens are read only by the server: no route returns one, and the token columns are selected only where a token is used                           | [`store.ts`](../../server/src/subscriptions/store.ts), [`api/subscriptions.ts`](../../server/src/api/subscriptions.ts) |
 
 Key provisioning: generated once per machine into `.env`, as in the [setup](../../HOWTOCONTRIBUTE.md). The key is not in the repository, the image or the database; `.env` is gitignored and gitleaks scans every commit.
 

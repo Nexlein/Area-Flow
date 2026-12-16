@@ -40,6 +40,44 @@ export class OriginError extends Error {
   }
 }
 
+/** The webhook URL of a workflow owner's account; rejects with NotConnectedError. Given like Credentials. */
+export type Webhooks = Credentials;
+
+/**
+ * `ctx.webhook` for one Service: POSTs or whatever `init` says to the owner's stored webhook, on the Service's origins
+ * only and with no redirect. The answer is copied without its URL, and a network error loses its cause: both would
+ * carry the secret to the node, then to a run record.
+ */
+export function serviceWebhook(
+  origins: readonly string[],
+  signal: AbortSignal,
+  url?: () => Promise<string>,
+): NodeContext['webhook'] {
+  return async (init, query = {}) => {
+    if (!url) throw new Error('this Service has no webhook');
+    const target = new URL(await url());
+    if (!origins.includes(target.origin)) throw new OriginError(target.origin);
+    for (const [name, value] of Object.entries(query)) target.searchParams.set(name, value);
+    let response: Response;
+    let body: ArrayBuffer;
+    try {
+      response = await fetch(target, {
+        ...init,
+        redirect: 'error',
+        signal: init.signal ? AbortSignal.any([init.signal, signal]) : signal,
+      });
+      body = await response.arrayBuffer();
+    } catch {
+      throw new Error('the webhook could not be reached');
+    }
+    // A 204 answer takes no body, not even an empty one
+    return new Response(body.byteLength === 0 ? null : body, {
+      status: response.status,
+      headers: response.headers,
+    });
+  };
+}
+
 /**
  * `ctx.fetch` for one Service: reaches only `origins`, follows a redirect only to one of them, and is aborted with the
  * step. For an OAuth2 Service, `authorize` gives the owner's token, added here: a node never holds it.

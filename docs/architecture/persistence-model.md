@@ -20,7 +20,7 @@ erDiagram
 | `User`              | id; `email` unique         | Password hash, confirmation date                                                                                                     | #110             |
 | `EmailConfirmation` | SHA-256 of the token       | Owner, expiry                                                                                                                        | #110             |
 | `Session`           | SHA-256 of the token       | Owner, expiry; read by the session guard ([auth](auth.md))                                                                           | #110             |
-| `Subscription`      | id; (user, Service) unique | Encrypted access and refresh tokens, scopes, expiry                                                                                  | #112             |
+| `Subscription`      | id; (user, Service) unique | Encrypted access and refresh tokens and webhook URL, scopes, expiry                                                                  | #112             |
 | `OAuthState`        | SHA-256 of the `state`     | Owner, Service, PKCE verifier, expiry; used once ([auth](auth.md#service-accounts))                                                  | #112             |
 | `Workflow`          | id                         | Name, the whole workflow as one `jsonb` document, enabled                                                                            | #113             |
 | `TriggerState`      | workflow                   | The trigger's cursor (`jsonb`)                                                                                                       | #114             |

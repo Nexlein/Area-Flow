@@ -17,7 +17,7 @@ import { prismaRunHistory } from './runs/history.ts';
 import { prismaEngineStore } from './runs/store.ts';
 import { services } from './services/index.ts';
 import { createConnections, isOAuth2Service } from './subscriptions/connections.ts';
-import { createCredentials } from './subscriptions/credentials.ts';
+import { createCredentials, createWebhooks } from './subscriptions/credentials.ts';
 import { createSealer } from './subscriptions/sealing.ts';
 import { prismaSubscriptionStore } from './subscriptions/store.ts';
 import { prismaWorkflowStore } from './workflows/store.ts';
@@ -92,6 +92,7 @@ const engine = createEngine({
   store: prismaEngineStore(db),
   log: app.log,
   credentials: createCredentials(subscriptionDeps),
+  webhooks: createWebhooks(subscriptionDeps),
 });
 // Before the database disconnects: a clean stop lets the run in progress finish
 app.addHook('preClose', () => engine.stop());

@@ -5,6 +5,7 @@ import type { OAuth2Settings, ServiceDefinition } from '../engine/contract/index
 import { hashToken, newToken } from '../api/auth.ts';
 import {
   authorizationUrl,
+  deleteWebhook,
   exchangeCode,
   newPkce,
   OAuthError,
@@ -30,8 +31,8 @@ export function clientFor(
   return client;
 }
 
-/** Each account holds two tokens, sealed apart. */
-export type TokenKind = 'access' | 'refresh';
+/** Each account holds two tokens, and for some Services a webhook URL, sealed apart. */
+export type TokenKind = 'access' | 'refresh' | 'webhook';
 
 /** Time to grant the consent; a callback after it is refused. */
 export const CONNECTION_LIFETIME_MS = 10 * 60_000;
@@ -93,6 +94,10 @@ export function sealTokens(
         : sealer.seal(tokens.refreshToken, tokenPlace(userId, serviceId, 'refresh')),
     scopes: tokens.scopes,
     expiresAt: tokens.expiresAt,
+    // Left out, not null: a refresh brings no webhook and must keep the stored one
+    ...(tokens.webhookUrl !== undefined && {
+      webhook: sealer.seal(tokens.webhookUrl, tokenPlace(userId, serviceId, 'webhook')),
+    }),
   };
 }
 
@@ -161,6 +166,17 @@ export function createConnections({
     async disconnect(userId, service) {
       const removed = await store.remove(userId, service.id);
       if (!removed) return false;
+      if (removed.webhook) {
+        // Best effort too: who holds the URL can post to the channel until the webhook is deleted
+        try {
+          await deleteWebhook(
+            sealer.open(removed.webhook, tokenPlace(userId, service.id, 'webhook')),
+          );
+        } catch (failure) {
+          const reason = failure instanceof OAuthError ? failure.code : (failure as Error).name;
+          log.warn({ service: service.id, reason }, 'webhook not deleted at the provider');
+        }
+      }
       const { revokeUrl } = service.auth;
       if (revokeUrl !== undefined) {
         // Best effort: the account is already gone here, and the provider's own page can still revoke the app

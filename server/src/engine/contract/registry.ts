@@ -95,6 +95,11 @@ function checkOAuth2(id: string, auth: OAuth2Settings): void {
       fail(`${id}: ${field} must be an https:// URL`);
     }
   }
+  const prefix = auth.webhook?.urlPrefix;
+  // It ends with `/`, so no other host or path passes it
+  if (prefix !== undefined && !/^https:\/\/[^/]+\/(.*\/)?$/.test(prefix)) {
+    fail(`${id}: webhook.urlPrefix must be an https:// URL ending with /`);
+  }
   for (const scope of auth.scopes) {
     if (!SCOPE.test(scope)) fail(`${id}: scope "${scope}" is not a valid scope token`);
   }

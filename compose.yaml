@@ -20,6 +20,8 @@ services:
       # and the same for _CLIENT_SECRET (HOWTOCONTRIBUTE.md, "1. Setup"): without them the server stops and names them
       OAUTH_GITHUB_CLIENT_ID: ${OAUTH_GITHUB_CLIENT_ID:-}
       OAUTH_GITHUB_CLIENT_SECRET: ${OAUTH_GITHUB_CLIENT_SECRET:-}
+      OAUTH_DISCORD_CLIENT_ID: ${OAUTH_DISCORD_CLIENT_ID:-}
+      OAUTH_DISCORD_CLIENT_SECRET: ${OAUTH_DISCORD_CLIENT_SECRET:-}
     ports:
       - '8080:8080'
     depends_on:
