@@ -8,25 +8,24 @@ A user creates an account on the web or on Android, connects their Services, bui
 
 ## Where we start
 
-| Part       | In place                                                                                      | Missing for the Final                                            |
-| ---------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Accounts   | Register, confirm by email, log in, request limits                                            | OIDC login, identity linking                                     |
-| Server     | Workflow API, engine, polling hooks, run history API, OAuth2 connection, encrypted tokens     | Retries, health report                                           |
-| Services   | Timer (1 Action), GitHub and Discord (1 Action, 1 REAction each)                              | The [quantities](#services)                                      |
-| Web client | Accounts, Services, builder screens, workflow list with on/off switch, run history; EN and FR | **The builder does not save to the server yet**; edit and delete |
-| Android    | A placeholder screen                                                                          | Everything                                                       |
-| Compose    | Server, PostgreSQL, Mailpit                                                                   | Web client, APK                                                  |
-| CI         | Lint, tests and build on every pull request                                                   | Deployment without manual steps                                  |
+| Part       | In place                                                                                      | Missing for the Final           |
+| ---------- | --------------------------------------------------------------------------------------------- | ------------------------------- |
+| Accounts   | Register, confirm by email, log in, request limits                                            | OIDC login, identity linking    |
+| Server     | Workflow API, engine, polling hooks, run history API, OAuth2 connection, encrypted tokens     | Retries, health report          |
+| Services   | Timer (1 Action), GitHub and Discord (1 Action, 1 REAction each)                              | The [quantities](#services)     |
+| Web client | Accounts, Services, builder screens, workflow list with on/off switch, run history; EN and FR | Edit and delete workflows       |
+| Android    | A placeholder screen                                                                          | Everything                      |
+| Compose    | Server, PostgreSQL, Mailpit                                                                   | Web client, APK                 |
+| CI         | Lint, tests and build on every pull request                                                   | Deployment without manual steps |
 
 ## Fix first
 
 Left from the MVP; the rest builds on it.
 
-| Item                        | Done when                                                                                                                                           |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Builder saves to the server | [`workflowsApi.ts`](../../client/src/web/screens/workflowsApi.ts) calls `POST /workflows`; a workflow built on the web appears in the list and runs |
-| Web client in Compose       | `docker compose up --build` serves it, and the README gives its address                                                                             |
-| End-to-end Compose test     | Automated: trigger, two reactions, one condition ([#121](https://github.com/Nexlein/Area-Flow/issues/121))                                          |
+| Item                    | Done when                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Web client in Compose   | `docker compose up --build` serves it, and the README gives its address                                    |
+| End-to-end Compose test | Automated: trigger, two reactions, one condition ([#121](https://github.com/Nexlein/Area-Flow/issues/121)) |
 
 ## Services
 
