@@ -90,8 +90,8 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## client/src/shared/i18n
 
-- `en.ts` (307): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
-- `fr.ts` (308): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
+- `en.ts` (309): English texts of the clients: the reference dictionary, whose keys and placeholders every other language provides.
+- `fr.ts` (310): French texts of the clients: typed against the English dictionary, so a missing or unknown key fails the typecheck.
 - `i18n.tsx` (122): Translations of the clients: picks the language, serves its texts to every screen, and keeps the page's `lang` in step.
 
 ## client/src/shared/session
@@ -142,12 +142,12 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `NumberField.tsx` (38): Number field of the builder: keeps what the user types (`1.` on the way to `1.5`) while the draft holds the number itself.
 - `ParamInput.tsx` (118): One parameter of a block, as the control its declaration asks for: choices, text with values from earlier blocks, a number or a yes/no.
 - `ServiceLogo.tsx` (11): Service mark of a block: the Service's first letter in a tile, until a logo is bundled for it; the name always sits beside it.
-- `StackPage.tsx` (87): The workflow on one page: its name, the blocks stacked from the trigger down as cards, a "+" between two of them, and Save with the serve...
+- `StackPage.tsx` (92): The workflow on one page: its name, the blocks stacked from the trigger down as cards, a "+" between two of them, and Save with the serve...
 - `blockInfo.ts` (26): What both pages say of a block from the draft alone: whether it is a trigger or a reaction, and its name ("Trigger", "Step 2", "If true ·...
 - `catalogue.ts` (43): Reads about.json for the builder: which Services offer a trigger or a reaction, and what a node type declares, in the user's language.
 - `focus.ts` (18): Moves the keyboard to a block once the screen has drawn it: after a "+" or a removal, focus would otherwise fall back to the page.
 - `model.ts` (347): Holds the workflow being built and the rules of the "+" buttons: where a block may be added, moved or removed, and what an earlier block...
-- `saveErrors.ts` (56): Turns the server's refusal of a workflow into errors on the blocks they concern, and each rule it names into a sentence.
+- `saveErrors.ts` (57): Turns the server's refusal of a workflow into errors on the blocks they concern, and each rule it names into a sentence.
 
 ## client/src/web/layout
 
@@ -185,13 +185,13 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `ServiceCallback.tsx` (59): Page the provider sends the user back to after its consent page: posts what it received once, then returns to the Services screen.
 - `Services.module.css` (85): Styles of the Services screen: one card per Service, its state and buttons, then its Actions and REActions as a quiet list.
 - `Services.tsx` (332): Services screen: the catalogue of about.json, each Service's Actions and REActions, and connecting or disconnecting the user's account on...
-- `WorkflowBuilder.tsx` (27): Workflow builder screen: loads the catalogue (about.json) from the server and keeps the draft for both of its pages (the stack, and a blo...
+- `WorkflowBuilder.tsx` (25): Workflow builder screen: loads the catalogue (about.json) from the server and keeps the draft for both of its pages (the stack, and a blo...
 - `WorkflowList.module.css` (26): Styles of WorkflowList: one card per workflow, the switch and the link to its runs side by side, wrapping on narrow screens.
 - `WorkflowList.tsx` (159): The user's workflows, each with an on/off switch and a link to its runs: the one place a workflow is turned on or off.
 - `accountParts.tsx` (65): Pieces the account screens share: the logged-out guard, the email field and its texts, the submit that keeps its failure, and a result th...
 - `galleryApi.ts` (15): Stand-in for the profile endpoint the component gallery calls: a module of its own, so tests replace it the way they will replace the rea...
 - `serviceConnection.ts` (24): The outcome of a connection, handed from the callback screen to the Services screen in the router's history state, never in the address.
-- `workflowsApi.ts` (19): Stand-in for the workflow save endpoint, which dev does not have yet: a module of its own, so the builder screen swaps it for the real ca...
+- `workflowsApi.ts` (18): Saves the builder's workflow on the server: the first save creates it, later saves replace that same one.
 
 ## client/test
 
@@ -214,7 +214,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `setup.ts` (19): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
 - `theme.test.ts` (82): Tests of the colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
 - `workflows.test.tsx` (323): Tests of the workflow screens: the list with its on/off switch, a refusal to turn one on, and the run history with each step's status and...
-- `workflowsApi.test.ts` (37): Tests of the builder's stand-in save: it answers after its delay, and refuses a workflow with no reaction in the server's shape.
+- `workflowsApi.test.ts` (47): Tests of the builder's save: it creates the workflow once, then replaces it, and passes the server's refusal on.
 
 ## client/test/support
 
