@@ -6,6 +6,7 @@ import { buildApp } from '../src/app.ts';
 import { createRegistry, type ReactionContext } from '../src/engine/contract/index.ts';
 import { checkOutputs, executeRun, serviceFetch } from '../src/engine/run/index.ts';
 import type { Workflow } from '../src/engine/workflow/index.ts';
+import { commentIssue } from '../src/services/github/comment_issue.ts';
 import { createIssue } from '../src/services/github/create_issue.ts';
 import { github } from '../src/services/github/index.ts';
 import { newIssue } from '../src/services/github/new_issue.ts';
@@ -270,6 +271,35 @@ test('about.json lists both nodes, under a Service the user connects', async () 
   );
   assert.deepEqual(
     service?.reactions.map((r) => r.id),
-    ['github.create_issue'],
+    ['github.create_issue', 'github.comment_issue'],
   );
+});
+
+test('commenting posts the text on the issue, and returns the comment’s link', async (t) => {
+  t.after(() => mock.restoreAll());
+  const url = 'https://github.com/octocat/hello-world/issues/12#issuecomment-1';
+  const calls = fakeGitHub(() => Response.json({ html_url: url }, { status: 201 }));
+
+  const params = { ...repository, number: 12, body: 'Seen' };
+  const outputs = await commentIssue.run(context(), params);
+
+  assert.deepEqual(outputs, { url });
+  assert.equal(calls[0]?.method, 'POST');
+  assert.equal(calls[0]?.url, `${issuesUrl}/12/comments`);
+  assert.deepEqual(calls[0]?.json, { body: 'Seen' });
+});
+
+test('a number that is no issue number is refused at save, and at run time before any request', async (t) => {
+  t.after(() => mock.restoreAll());
+  const calls = fakeGitHub(() => Response.json({}));
+
+  for (const number of [0, -1, 1.5]) {
+    assert.deepEqual(commentIssue.validate?.({ ...repository, number }), [
+      { param: 'number', code: 'invalid_issue_number' },
+    ]);
+    await assert.rejects(commentIssue.run(context(), { ...repository, number, body: 'x' }), {
+      message: 'the issue number is not a positive whole number',
+    });
+  }
+  assert.deepEqual(calls, []);
 });

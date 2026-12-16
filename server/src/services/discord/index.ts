@@ -1,6 +1,7 @@
 // Discord: messages to a channel through its webhook, and the servers of the user who connects with OAuth2.
 import type { ServiceDefinition } from '../../engine/contract/index.ts';
 import { newServer } from './new_server.ts';
+import { sendEmbed } from './send_embed.ts';
 import { sendMessage } from './send_message.ts';
 
 export const discord: ServiceDefinition = {
@@ -21,5 +22,5 @@ export const discord: ServiceDefinition = {
   },
   origins: ['https://discord.com'],
   actions: [newServer],
-  reactions: [sendMessage],
+  reactions: [sendMessage, sendEmbed],
 };

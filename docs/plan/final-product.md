@@ -12,7 +12,7 @@ A user creates an account on the web or on Android, connects their Services, bui
 | ---------- | --------------------------------------------------------------------------------------------- | ------------------------------- |
 | Accounts   | Register, confirm by email, log in, request limits                                            | OIDC login, identity linking    |
 | Server     | Workflow API, engine, polling hooks, run history API, OAuth2 connection, encrypted tokens     | Retries, health report          |
-| Services   | Timer (1 Action), GitHub and Discord (1 Action, 1 REAction each)                              | The [quantities](#services)     |
+| Services   | Timer (1 Action), GitHub and Discord (1 Action, 2 REActions each)                             | The [quantities](#services)     |
 | Web client | Accounts, Services, builder screens, workflow list with on/off switch, run history; EN and FR | Edit and delete workflows       |
 | Android    | A placeholder screen                                                                          | Everything                      |
 | Compose    | Server, PostgreSQL, Mailpit                                                                   | Web client, APK                 |
@@ -31,20 +31,20 @@ Left from the MVP; the rest builds on it.
 
 Minimum with four members: 5 Services, 3 of them OAuth2, and 10 Actions + REActions, counted on the less complete client. The subject gives each Service at least an Action and a REAction.
 
-| Service         | Auth   | Actions                   | REActions                | Use case                                        | State    |
-| --------------- | ------ | ------------------------- | ------------------------ | ----------------------------------------------- | -------- |
-| GitHub          | OAuth2 | `github.new_issue`        | `github.create_issue`    | Be told of a new issue, open recurring ones     | Built    |
-| Gmail           | OAuth2 | `gmail.new_email`         | `gmail.send_email`       | Act on an invoice or an alert received          | Proposed |
-| Google Calendar | OAuth2 | `calendar.event_starting` | `calendar.create_event`  | Reminder before a meeting, plan from an issue   | Proposed |
-| Discord         | OAuth2 | `discord.new_server`      | `discord.send_message`   | Team notifications                              | Built    |
-| ntfy            | None   | `ntfy.new_message`        | `ntfy.send_notification` | Push to a phone, start a workflow from a script | Proposed |
-| Timer           | None   | `timer.every`             | —                        | Scheduled workflows                             | Built    |
+| Service         | Auth   | Actions                   | REActions                                     | Use case                                                | State    |
+| --------------- | ------ | ------------------------- | --------------------------------------------- | ------------------------------------------------------- | -------- |
+| GitHub          | OAuth2 | `github.new_issue`        | `github.create_issue`, `github.comment_issue` | Be told of a new issue, open recurring ones, answer one | Built    |
+| Gmail           | OAuth2 | `gmail.new_email`         | `gmail.send_email`                            | Act on an invoice or an alert received                  | Proposed |
+| Google Calendar | OAuth2 | `calendar.event_starting` | `calendar.create_event`                       | Reminder before a meeting, plan from an issue           | Proposed |
+| Discord         | OAuth2 | `discord.new_server`      | `discord.send_message`, `discord.send_embed`  | Team notifications, announcements with a link           | Built    |
+| ntfy            | None   | `ntfy.new_message`        | `ntfy.send_notification`                      | Push to a phone, start a workflow from a script         | Proposed |
+| Timer           | None   | `timer.every`             | —                                             | Scheduled workflows                                     | Built    |
 
 | Count               | With this table | Minimum |
 | ------------------- | --------------- | ------- |
 | Services, Timer out | 5               | 5       |
 | … of which OAuth2   | 4               | 3       |
-| Actions + REActions | 11              | 10      |
+| Actions + REActions | 13              | 10      |
 
 Timer has no REAction, so the table reaches the minimum without counting it.
 

@@ -7,7 +7,7 @@
 
 Epitech Tek3 AREA project: an automation platform inspired by IFTTT and Zapier. Users connect their accounts on third-party Services; an Action detected in one Service triggers REActions in others.
 
-**Status:** Milestone 1 (Plan), stack accepted ([ADRs 0001 to 0004](docs/adr/README.md)): [`docs/plan/`](docs/plan/README.md).
+**Status:** Milestone 2 (MVP): the server and the web client run workflows with three Services; the Android client is a placeholder screen. Stack accepted ([ADRs 0001 to 0004](docs/adr/README.md)); what comes next: [`docs/plan/final-product.md`](docs/plan/final-product.md).
 
 ```mermaid
 flowchart LR
@@ -33,41 +33,50 @@ flowchart LR
 
 ## Setup
 
-Needs Docker Compose v2. From the repository root:
+Needs Docker Compose v2, and Node.js 26 for the web client. From the repository root:
 
-Once: copy `.env.example` to `.env` and generate your token key, with the two commands of [`HOWTOCONTRIBUTE.md` § 1](HOWTOCONTRIBUTE.md#1-setup). Then:
+Once: copy `.env.example` to `.env`, generate your token key and register the GitHub and Discord apps ([`HOWTOCONTRIBUTE.md` § 1](HOWTOCONTRIBUTE.md#1-setup)). Then:
 
 ```bash
 docker compose up --build
 ```
 
-It starts the server, PostgreSQL and Mailpit (catches outgoing mail); without `.env` or the key, Compose refuses and names what is missing.
+It starts the server, PostgreSQL and Mailpit (catches outgoing mail); without `.env` or the key, Compose refuses and names what is missing, and the server stops while an app's ID or secret is empty.
 
-| Endpoint or artifact             | Where                 |
-| -------------------------------- | --------------------- |
-| Server API                       | http://localhost:8080 |
-| Mail inbox (Mailpit)             | http://localhost:8025 |
-| OpenAPI description and UI       | TBD                   |
-| Service catalogue (`about.json`) | TBD                   |
-| Web client                       | TBD                   |
-| Android APK                      | TBD                   |
+The web client is not in Compose yet; start it apart:
+
+```bash
+npm install && npm run dev -w client
+```
+
+| Endpoint or artifact              | Where                                             |
+| --------------------------------- | ------------------------------------------------- |
+| Server API                        | http://localhost:8080                             |
+| Mail inbox (Mailpit)              | http://localhost:8025                             |
+| OpenAPI UI (JSON at `/docs/json`) | http://localhost:8080/docs                        |
+| Service catalogue (`about.json`)  | http://localhost:8080/about.json                  |
+| Web client                        | http://localhost:5173                             |
+| Android APK (placeholder screen)  | `npm run apk -w client`, then `client/build/apk/` |
 
 ## Operation
 
 1. **Create an account:** on the web client, register with an email and a password, open the confirmation link from the email (with Compose, in Mailpit at http://localhost:8025), press "Confirm my email", then log in.
-2. Subscribe to a Service, build a workflow, follow its runs: TBD.
+2. **Connect a Service:** on `/services`, connect GitHub or Discord and accept on the provider's page. Timer needs no account.
+3. **Build a workflow:** on `/workflows/new`, pick the trigger and the reactions, then save.
+4. **Turn it on:** a saved workflow is off; switch it on in the list at `/workflows`. Triggers are checked every 60 s, and the first check fires nothing.
+5. **Follow its runs:** open a workflow's runs from the list.
 
 ## Public API
 
-An OpenAPI description with a browsable interface, served by the server (URL TBD), covering every endpoint the clients call, errors included; a test checks it against the code.
+An OpenAPI description, browsable at `/docs` on the server and committed as [`server/openapi.json`](server/openapi.json), covering every endpoint the clients call, errors included; a test checks it against the code.
 
 ## Services, Actions and REActions
 
-| Service | Auth   | Actions              | REActions              |
-| ------- | ------ | -------------------- | ---------------------- |
-| Timer   | none   | `timer.every`        |                        |
-| GitHub  | OAuth2 | `github.new_issue`   | `github.create_issue`  |
-| Discord | OAuth2 | `discord.new_server` | `discord.send_message` |
+| Service | Auth   | Actions              | REActions                                     |
+| ------- | ------ | -------------------- | --------------------------------------------- |
+| Timer   | none   | `timer.every`        |                                               |
+| GitHub  | OAuth2 | `github.new_issue`   | `github.create_issue`, `github.comment_issue` |
+| Discord | OAuth2 | `discord.new_server` | `discord.send_message`, `discord.send_embed`  |
 
 | Count (on the less complete client) | Now | Minimum (M = 4) |
 | ----------------------------------- | --- | --------------- |
