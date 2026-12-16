@@ -13,7 +13,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `.prettierignore` (9): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
 - `HOWTOCONTRIBUTE.md` (425): How to contribute
-- `README.md` (91): Area-Flow
+- `README.md` (100): Area-Flow
 - `compose.yaml` (71): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
@@ -241,7 +241,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/accessibility
 
-- `audit.md` (34): Accessibility audit
+- `audit.md` (36): Accessibility audit
 
 ## docs/adr
 
@@ -257,7 +257,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/architecture
 
-- `README.md` (113): Architecture
+- `README.md` (115): Architecture
 - `auth.md` (157): Authentication and delegated access
 - `hooks.md` (23): Hooks
 - `persistence-model.md` (49): Persistence model and data structures
@@ -270,7 +270,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## docs/plan
 
-- `README.md` (65): Plan
+- `README.md` (66): Plan
 - `architecture-questions.md` (10): Architecture questions
 - `features-overview.md` (88): Working overview of the 24 additional features, one line each by domain, to prepare the selection in features-selection.md.
 - `features-selection.md` (114): Additional features selection
@@ -309,7 +309,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `0000-template.md` (38): SEC-XXX: Template
 - `README.md` (11): Security evidence
 - `SEC-CRYPTO.md` (91): SEC-CRYPTO: Encryption at rest
-- `dependency-findings.md` (10): Accepted dependency findings
+- `dependency-findings.md` (11): Accepted dependency findings
 
 ## docs/subject
 
