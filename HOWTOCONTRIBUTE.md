@@ -31,9 +31,10 @@ flowchart LR
 
 Settings come from the environment only, never from a committed file: every variable, with a description and a placeholder, is in [`.env.example`](.env.example) (Compose and the server) and [`client/.env.example`](client/.env.example) (Vite). The server refuses to start without a valid value ([`config.ts`](server/src/config.ts)); Compose sets them from `.env`. A new variable goes into its `.env.example` in the same PR, with its description; an OAuth2 app is also listed in the server's `environment` in `compose.yaml` as `OAUTH_<SERVICE>_CLIENT_ID: ${OAUTH_<SERVICE>_CLIENT_ID:-}`: without one, the server stops at startup and names it, and the other containers still start. Logs are scrubbed of tokens, passwords and keys ([`server/src/logger.ts`](server/src/logger.ts)); log a secret's host or name, never its value, all the same.
 
-| OAuth2 Service | Register its app                                              | Callback URL (`WEB_URL` + `services/<id>/callback`) | In `.env`                                              |
-| -------------- | ------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------ |
-| GitHub         | [New OAuth App](https://github.com/settings/applications/new) | `http://localhost:5173/services/github/callback`    | `OAUTH_GITHUB_CLIENT_ID`, `OAUTH_GITHUB_CLIENT_SECRET` |
+| OAuth2 Service | Register its app                                                                   | Callback URL (`WEB_URL` + `services/<id>/callback`) | In `.env`                                                |
+| -------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------- |
+| GitHub         | [New OAuth App](https://github.com/settings/applications/new)                      | `http://localhost:5173/services/github/callback`    | `OAUTH_GITHUB_CLIENT_ID`, `OAUTH_GITHUB_CLIENT_SECRET`   |
+| Discord        | [New application](https://discord.com/developers/applications), OAuth2 → Redirects | `http://localhost:5173/services/discord/callback`   | `OAUTH_DISCORD_CLIENT_ID`, `OAUTH_DISCORD_CLIENT_SECRET` |
 
 The callback must match `WEB_URL` exactly: with another `WEB_URL`, register that address. Each member registers their own app, or the team shares one: its secret never goes in the repository, an issue or a chat log.
 

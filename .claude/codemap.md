@@ -6,15 +6,15 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## (root)
 
 - `.dockerignore` (14): Files kept out of Docker builds.
-- `.env.example` (33): Settings of the Docker Compose stack: copy to .env (gitignored, never committed), then `docker compose up --build`.
+- `.env.example` (37): Settings of the Docker Compose stack: copy to .env (gitignored, never committed), then `docker compose up --build`.
 - `.gitattributes` (14): LF everywhere, also on Windows checkouts: hooks and scripts break with CRLF.
 - `.gitignore` (93): Files git never tracks: secrets, dependencies, build output, local settings.
 - `.gitleaks.toml` (11): Gitleaks rules for the pre-commit hook and CI: the default rules, plus what they miss for this project.
 - `.prettierignore` (9): Files Prettier must not rewrite (Prettier also reads .gitignore; files it has no parser for are skipped anyway).
 - `CLAUDE.md` (56): Area-Flow
-- `HOWTOCONTRIBUTE.md` (424): How to contribute
-- `README.md` (86): Area-Flow
-- `compose.yaml` (69): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
+- `HOWTOCONTRIBUTE.md` (425): How to contribute
+- `README.md` (91): Area-Flow
+- `compose.yaml` (71): Local stack: the server on 8080, PostgreSQL, and Mailpit (mail catcher, inbox on 8025).
 - Also: `.editorconfig`, `.lintstagedrc`, `.prettierrc`, `mise.toml`, `package.json`, `tsconfig.json`
 
 ## .claude
@@ -259,7 +259,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `README.md` (113): Architecture
 - `auth.md` (157): Authentication and delegated access
-- `hooks.md` (22): Hooks
+- `hooks.md` (23): Hooks
 - `persistence-model.md` (49): Persistence model and data structures
 - `service-discovery.md` (56): Service discovery (`about.json`)
 - `workflow-model.md` (198): Workflow model and failure semantics
@@ -430,7 +430,14 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 ## server/src/services
 
-- `index.ts` (6): The Services the server offers: adding one is an import and an entry in this list.
+- `index.ts` (7): The Services the server offers: adding one is an import and an entry in this list.
+
+## server/src/services/discord
+
+- `api.ts` (15): What both Discord nodes share: the headers Discord asks for and how its answers are read.
+- `index.ts` (25): Discord: messages to a channel through its webhook, and the servers of the user who connects with OAuth2.
+- `new_server.ts` (55): Action that fires when the connected user joins a Discord server, or creates one.
+- `send_message.ts` (52): REAction that posts a message in the Discord channel the user chose when connecting.
 
 ## server/src/services/github
 
@@ -467,6 +474,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `context.test.ts` (122): Tests of ctx.fetch: a node reaches only its Service's origins, redirects included, and stops at its deadline.
 - `contract.test.ts` (67): Tests of the typed helpers: tsc refuses a node that misreads its parameters or misses an output.
 - `credentials.test.ts` (215): Tests of the tokens the engine gets: opened from their seal, refreshed before they expire, once per account, and refused when tampered wi...
+- `discord.test.ts` (91): Tests of the Discord Service with Discord mocked: what each node asks, what it returns, and what fails its step.
 - `engine-store.test.ts` (449): Tests that each engine store keeps the hooks' promises: one run per occurrence, across a restart, and none for a workflow disabled or edi...
 - `errors.test.ts` (107): Tests that every failure answers in the one error shape.
 - `executor.test.ts` (255): Tests of the executor: a workflow of test-only nodes runs from its trigger to its end, and the first failure stops it.

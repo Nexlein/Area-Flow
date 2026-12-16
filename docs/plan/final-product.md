@@ -12,7 +12,7 @@ A user creates an account on the web or on Android, connects their Services, bui
 | ---------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | Accounts   | Register, confirm by email, log in, request limits                                            | OIDC login, identity linking                                     |
 | Server     | Workflow API, engine, polling hooks, run history API, OAuth2 connection, encrypted tokens     | Retries, health report                                           |
-| Services   | Timer (1 Action), GitHub (1 Action, 1 REAction)                                               | The [quantities](#services)                                      |
+| Services   | Timer (1 Action), GitHub and Discord (1 Action, 1 REAction each)                              | The [quantities](#services)                                      |
 | Web client | Accounts, Services, builder screens, workflow list with on/off switch, run history; EN and FR | **The builder does not save to the server yet**; edit and delete |
 | Android    | A placeholder screen                                                                          | Everything                                                       |
 | Compose    | Server, PostgreSQL, Mailpit                                                                   | Web client, APK                                                  |
@@ -37,7 +37,7 @@ Minimum with four members: 5 Services, 3 of them OAuth2, and 10 Actions + REActi
 | GitHub          | OAuth2 | `github.new_issue`        | `github.create_issue`    | Be told of a new issue, open recurring ones     | Built    |
 | Gmail           | OAuth2 | `gmail.new_email`         | `gmail.send_email`       | Act on an invoice or an alert received          | Proposed |
 | Google Calendar | OAuth2 | `calendar.event_starting` | `calendar.create_event`  | Reminder before a meeting, plan from an issue   | Proposed |
-| Slack           | OAuth2 | `slack.new_message`       | `slack.send_message`     | Team notifications                              | Proposed |
+| Discord         | OAuth2 | `discord.new_server`      | `discord.send_message`   | Team notifications                              | Built    |
 | ntfy            | None   | `ntfy.new_message`        | `ntfy.send_notification` | Push to a phone, start a workflow from a script | Proposed |
 | Timer           | None   | `timer.every`             | —                        | Scheduled workflows                             | Built    |
 
@@ -115,7 +115,7 @@ At least four reaction nodes are required.
 
 ```mermaid
 flowchart LR
-  T([GitHub: new issue]) --> R1[Slack: send message] --> R2[Calendar: create event] --> C{title contains bug}
+  T([GitHub: new issue]) --> R1[Discord: send message] --> R2[Calendar: create event] --> C{title contains bug}
   C -->|yes| R3[Gmail: send email] --> R4[ntfy: notify]
   C -->|no| R5[GitHub: create issue<br/>in a triage repository]
 ```
