@@ -11,6 +11,7 @@ export const SAVE_CODES = [
   'unknown_param',
   'invalid_param_type',
   'invalid_choice',
+  'invalid_text',
   'key_path_malformed',
   'key_path_unclosed',
   'key_path_in_trigger',

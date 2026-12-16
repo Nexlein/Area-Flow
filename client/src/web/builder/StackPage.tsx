@@ -1,4 +1,5 @@
 // The workflow on one page: its name, the blocks stacked from the trigger down as cards, a "+" between two of them, and Save with the server's refusals shown on the cards they concern.
+import { A } from '@solidjs/router';
 import { For, Show } from 'solid-js';
 import { useI18n } from '../../shared/i18n/i18n.tsx';
 import { Alert } from '../../shared/ui/Alert.tsx';
@@ -44,6 +45,10 @@ export function StackPage() {
       <Show when={form.saved()}>
         <Alert tone="success">
           <p>{t('builder.saved')}</p>
+          {/* A new workflow is created disabled: without this step it never runs */}
+          <p>
+            <A href="/workflows">{t('builder.saved.next')}</A>
+          </p>
         </Alert>
       </Show>
       {/* A refusal about the whole document (no step at all) belongs to no block */}

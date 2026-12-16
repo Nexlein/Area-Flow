@@ -176,6 +176,7 @@ export const en = {
   'builder.name.required': 'Give your workflow a name.',
   'builder.save': 'Save workflow',
   'builder.saved': 'Workflow saved.',
+  'builder.saved.next': 'Turn it on in your workflows so it can run',
   'builder.stack': 'Blocks of the workflow, in the order they run',
   'builder.trigger': 'Trigger',
   'builder.step': 'Step {n}',
@@ -215,6 +216,7 @@ export const en = {
   'builder.branch.empty': 'Nothing happens in this case: the workflow stops here.',
   'builder.error.summary': 'The workflow was not saved',
   'builder.error.unknown': 'This is not valid. Check it and save again.',
+  'builder.error.invalid_text': 'The text holds a character that cannot be saved.',
   'builder.error.incomplete': 'Finish this block: choose its Service and what it does.',
   'builder.error.unknown_node_type': 'The server does not offer this any more. Choose another.',
   'builder.error.wrong_node_kind':

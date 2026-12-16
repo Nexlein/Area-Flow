@@ -175,6 +175,7 @@ export const fr: Messages = {
   'builder.name.required': 'Donnez un nom à votre workflow.',
   'builder.save': 'Enregistrer le workflow',
   'builder.saved': 'Workflow enregistré.',
+  'builder.saved.next': 'Activez-le dans vos workflows pour qu’il puisse s’exécuter',
   'builder.stack': 'Blocs du workflow, dans leur ordre d’exécution',
   'builder.trigger': 'Déclencheur',
   'builder.step': 'Étape {n}',
@@ -214,6 +215,7 @@ export const fr: Messages = {
   'builder.branch.empty': 'Rien ne se passe dans ce cas : le workflow s’arrête ici.',
   'builder.error.summary': 'Le workflow n’a pas été enregistré',
   'builder.error.unknown': 'Ceci n’est pas valide. Vérifiez puis enregistrez à nouveau.',
+  'builder.error.invalid_text': 'Le texte contient un caractère impossible à enregistrer.',
   'builder.error.incomplete': 'Terminez ce bloc : choisissez son Service et ce qu’il fait.',
   'builder.error.unknown_node_type': 'Le serveur ne propose plus cela. Choisissez autre chose.',
   'builder.error.wrong_node_kind':
