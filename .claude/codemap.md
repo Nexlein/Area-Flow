@@ -159,21 +159,36 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 
 - `Account.module.css` (30): Styles of the account screens (register, confirm, login): one short column, a muted lead-in, the next step as a quiet line.
 - `Confirm.tsx` (94): Email confirmation screen, opened from the emailed link: confirms only on a press, since mail scanners open links on their own.
+- `Home.module.css` (52): Styles of the front page: the sky fills the first screen, inset from the window's edges, and the hero sits centred in it.
+- `Home.tsx` (38): Front page of the web client: one sky hero with the site's bar, what Area-Flow does, and the way in, then the footer.
 - `Login.tsx` (68): Login screen, the public page the route guard leads to: email and password, and the server's refusal worded for the user.
 - `Me.tsx` (19): Example screen to copy: a protected page that loads data from the server and shows the shared loading and error states.
 - `NotFound.tsx` (14): Screen for an address no route matches, so a mistyped link ends on a page of the app rather than a blank one.
 - `Register.tsx` (84): Registration screen: email and password, then "check your inbox", worded the same whether or not the address was taken.
 - `RunHistory.module.css` (52): Styles of RunHistory: one card per run, a status word tinted by its outcome, the steps in a plain ordered list.
 - `RunHistory.tsx` (196): The runs of one workflow, newest first: each shows how it ended, and opens to its steps with each one's status and error.
+- `ServiceBall.module.css` (41): Styles of a Service's ball face: the disc in the Service's colour, a rim that sets it off the page, and its logo or letter in white.
+- `ServiceBall.tsx` (35): The face of a Service's ball, as SVG centred on 0,0: a disc in the Service's colour with its logo in white, or its first letter.
 - `ServiceCallback.tsx` (59): Page the provider sends the user back to after its consent page: posts what it received once, then returns to the Services screen.
+- `ServiceChain.module.css` (50): Styles of the Service chain: Service logos joined by a track that tucks under them, in two sizes, on glass or on paper.
+- `ServiceChain.tsx` (41): The Services a workflow links, as Service logos joined by a track: on the account slides and on each workflow card.
+- `ServiceLogo.module.css` (24): Styles of a Service logo: three sizes, each with a shadow that grows with it, so the ball sits on the page.
+- `ServiceLogo.tsx` (34): A Service shown by its logo alone: the front page's ball, as a picture of its own, in the sizes the screens use.
+- `ServiceTracks.module.css` (22): Styles of the rolling Services: white glass tracks on the sky, and a soft shadow under each ball (its face: ServiceBall.module.css).
+- `ServiceTracks.tsx` (119): Background of the front page: the Services the server offers, as balls that fall in from the top and roll down two curved tracks, without...
 - `Services.module.css` (85): Styles of the Services screen: one card per Service, its state and buttons, then its Actions and REActions as a quiet list.
 - `Services.tsx` (332): Services screen: the catalogue of about.json, each Service's Actions and REActions, and connecting or disconnecting the user's account on...
+- `SiteBar.tsx` (53): The one navigation bar of the web client, the same on every page: the brand on the left, the main pages in the middle once logged in, and...
+- `SiteFooter.module.css` (119): Styles of the site footer: columns that fill the night panel and wrap on a phone, small capital headings over a rule, then a bottom row.
+- `SiteFooter.tsx` (99): The site footer, the same on every page that has one: a night panel with the columns of footerLinks.ts, then the copyright and the langua...
 - `WorkflowBuilder.tsx` (59): Workflow builder screens, new and edit: load the catalogue (about.json), and the stored workflow when editing, and keep the draft for bot...
 - `WorkflowList.module.css` (26): Styles of WorkflowList: one card per workflow, the switch and the link to its runs side by side, wrapping on narrow screens.
 - `WorkflowList.tsx` (169): The user's workflows, each with an on/off switch and a link to its runs: the one place a workflow is turned on or off.
 - `accountParts.tsx` (65): Pieces the account screens share: the logged-out guard, the email field and its texts, the submit that keeps its failure, and a result th...
+- `footerLinks.ts` (50): Links of the site footer, as data: a column, a group in it or a link is one entry here, and SiteFooter draws them all.
 - `galleryApi.ts` (15): Stand-in for the profile endpoint the component gallery calls: a module of its own, so tests replace it the way they will replace the rea...
 - `serviceConnection.ts` (24): The outcome of a connection, handed from the callback screen to the Services screen in the router's history state, never in the address.
+- `serviceMarks.ts` (27): The mark each Service wears on its ball on the front page, by Service id, drawn on a 24×24 grid centred on the ball.
 - `workflowsApi.ts` (23): Saves the builder's workflow on the server: the first save creates it, later saves replace that same one.
 
 ## client/src/web/screens/designSystem
@@ -195,7 +210,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `builderModel.test.ts` (231): Tests of the builder's model: where a "+" may add a block, how blocks move, which keys a block may use, and how a draft becomes the store...
 - `builderScreen.test.tsx` (85): Tests of the builder screen: it sits behind the guard and loads the catalogue before it shows the builder.
 - `designSystem.test.tsx` (105): Tests of the design-system site and its components: every part opens and is accessible, the sidebar marks the open one, components behave.
+- `footer.test.tsx` (65): Tests of the site footer: its columns as named navigation, links for who is visiting, and the language picker.
 - `formErrors.test.ts` (69): Tests of toFormErrors: each rule the server reports goes to its field, a screen's own code above the form, the rest worded by its code.
+- `home.test.tsx` (105): Tests of the front page: it opens without an account, says what Area-Flow does, leads to sign-up and log-in, and rolls the server's Servi...
 - `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
 - `mount.test.ts` (17): Tests of the shared mount helper: it returns the root element, and fails loudly when the page has none.
 - `navigation.test.ts` (9): Tests of leaveTo: the browser only leaves the app for an https address, never for a script or a plain http page.

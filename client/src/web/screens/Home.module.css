@@ -1,0 +1,52 @@
+/* Styles of the front page: the sky fills the first screen, inset from the window's edges, and the hero sits centred in it. */
+
+.page {
+  display: grid;
+  gap: var(--space-3); /* the same gap between the sky and the footer as around them */
+  padding: var(--space-3);
+}
+
+/* One screen tall, less the inset; svh, so a phone's sliding address bar does not crop it */
+.sky {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative; /* the rolling Services fill it, behind the rest */
+  min-height: calc(100svh - 2 * var(--space-3));
+  padding: var(--space-4);
+}
+
+/* In front of the rolling Services */
+.above {
+  position: relative;
+}
+
+.hero {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-6);
+  padding: var(--space-12) var(--space-2);
+  text-align: center;
+}
+
+.hero:focus {
+  outline: none; /* focused by the Shell at each route change, never by a person */
+}
+
+.title {
+  max-width: 14ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 400;
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+/* --color-text, not the muted grey: on the sky's darker top the grey falls under 4.5:1 */
+.lead {
+  max-width: var(--measure);
+  margin: 0;
+  font-size: var(--text-lg);
+}

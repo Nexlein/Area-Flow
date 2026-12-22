@@ -1,0 +1,24 @@
+/* Styles of a Service logo: three sizes, each with a shadow that grows with it, so the ball sits on the page. */
+
+.logo {
+  position: relative; /* over the tucked ends of a chain's tracks */
+  flex: none;
+}
+
+.logo[data-size='small'] {
+  width: 1.75rem;
+  height: 1.75rem;
+  filter: drop-shadow(0 1px 2px rgb(28 52 84 / 0.18));
+}
+
+.logo[data-size='medium'] {
+  width: 2.75rem;
+  height: 2.75rem;
+  filter: drop-shadow(0 3px 5px rgb(28 52 84 / 0.18));
+}
+
+.logo[data-size='large'] {
+  width: 5.5rem;
+  height: 5.5rem;
+  filter: drop-shadow(0 8px 14px rgb(28 52 84 / 0.25));
+}

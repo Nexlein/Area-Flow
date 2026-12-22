@@ -1,0 +1,119 @@
+/* Styles of the site footer: columns that fill the night panel and wrap on a phone, small capital headings over a rule, then a bottom row. */
+
+.footer {
+  display: grid;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-12) var(--space-10);
+}
+
+/* As many columns as fit, each at least 12rem: a new column in footerLinks.ts takes its place without a style change */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-10) var(--space-8);
+}
+
+.column {
+  display: grid;
+  align-content: start;
+}
+
+.title {
+  margin: 0;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-night-border);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* A group: its links, then a rule before the next group of the same column */
+.links {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-4) 0;
+  list-style: none;
+}
+
+.links + .links {
+  border-top: 1px solid var(--color-night-border);
+}
+
+/* Children: indented under their parent, a little closer to it than to the next link */
+.links .links {
+  padding: var(--space-1) 0 0 var(--space-4);
+}
+
+/* Muted at rest, full strength under the pointer, with the bar's underline drawn in from the left */
+.link {
+  display: inline-block;
+  padding: var(--space-1) 0;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  color: var(--color-on-night-muted);
+  text-decoration: none;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    background-size var(--duration-base) var(--ease-out);
+}
+
+.link:hover,
+.link[aria-current='page'] {
+  background-size: 100% 1px;
+  color: var(--color-on-night);
+}
+
+.link:focus-visible {
+  border-radius: 2px;
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-night-border);
+}
+
+.copyright {
+  margin: 0;
+  color: var(--color-on-night-muted);
+  font-size: var(--text-sm);
+}
+
+/* The picker: a native select, so the keyboard and the phone's own list work as they always do; its chevron drawn in */
+.select {
+  min-height: var(--control-sm);
+  padding: 0 var(--space-8) 0 var(--space-4);
+  border: 1px solid var(--color-on-night-muted);
+  border-radius: var(--radius-pill);
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23a9a6ae' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    right var(--space-3) center / 0.75rem no-repeat;
+  color: var(--color-on-night);
+  color-scheme: dark; /* the open list is dark too, in both themes */
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  appearance: none;
+}
+
+.select:hover {
+  border-color: var(--color-on-night);
+}
+
+.select:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 40rem) {
+  .footer {
+    padding: var(--space-10) var(--space-6) var(--space-8);
+  }
+}

@@ -1,0 +1,50 @@
+/* Styles of the Service chain: Service logos joined by a track that tucks under them, in two sizes, on glass or on paper. */
+
+.chain {
+  --ball: 5.5rem; /* the ServiceLogo's size, for the "+N" ball */
+  --track-length: 6rem;
+  --track-thickness: 1.1rem;
+  display: flex;
+  align-items: center;
+}
+
+.chain[data-size='small'] {
+  --ball: 2.75rem;
+  --track-length: 1.75rem;
+  --track-thickness: 0.5rem;
+}
+
+.track {
+  width: var(--track-length);
+  height: var(--track-thickness);
+  flex: none;
+  margin-inline: calc(var(--track-thickness) * -0.55);
+  border-radius: var(--radius-pill);
+}
+
+.chain[data-on='sky'] .track {
+  background: var(--glass-edge);
+  box-shadow: var(--glass-highlight);
+}
+
+/* The count of Services left out, as a plain ball the size of the others (the face's ring included) */
+.more {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(var(--ball) * 0.9);
+  height: calc(var(--ball) * 0.9);
+  margin: calc(var(--ball) * 0.05);
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-surface-sunken);
+  box-shadow: inset 0 0 0 2px var(--color-border);
+  color: var(--color-text-muted);
+  font-size: calc(var(--ball) * 0.34);
+  font-weight: var(--weight-semibold);
+}
+
+.chain[data-on='paper'] .track {
+  background: var(--color-border);
+}

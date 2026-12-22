@@ -1,0 +1,41 @@
+/* Styles of a Service's ball face: the disc in the Service's colour, a rim that sets it off the page, and its logo or letter in white. */
+
+/* A Service with no colour of its own gets a neutral dark one, the same in both themes so its white letter stays readable */
+.disc {
+  fill: var(--color-brand-other);
+  stroke: var(--color-ball-rim);
+  stroke-width: 3;
+}
+
+.face[data-service='timer'] .disc {
+  fill: var(--color-brand-timer);
+}
+
+.face[data-service='github'] .disc {
+  fill: var(--color-brand-github);
+}
+
+.face[data-service='discord'] .disc {
+  fill: var(--color-brand-discord);
+}
+
+/* The logo in white on the Service's colour, as the brands draw it on their own colour */
+.mark[data-paint='fill'] {
+  fill: var(--color-on-brand);
+}
+
+.mark[data-paint='stroke'] {
+  fill: none;
+  stroke: var(--color-on-brand);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A Service without a mark shows its first letter */
+.letter {
+  fill: var(--color-on-brand);
+  font-family: var(--font-sans);
+  font-size: 26px;
+  font-weight: 700;
+}
