@@ -1,0 +1,224 @@
+/* Styles of a workflow's details: a header of facts and actions, then a dotted space for the builder's preview beside a timeline of runs. */
+
+.layout {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-6);
+  min-height: min(40rem, calc(100svh - 2 * var(--space-8) - 2 * var(--space-6)));
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+}
+
+.titles {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  line-height: var(--leading-tight);
+}
+
+.created {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.used {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-end: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.logos {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logos > li {
+  display: flex;
+}
+
+/* On or off, in words, with a dot that repeats it */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.status::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+}
+
+.status[data-on] {
+  background: var(--color-success-surface);
+  color: var(--color-success);
+}
+
+.status[data-on]::before {
+  background: var(--color-success);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+  gap: var(--space-5);
+  min-height: 0;
+}
+
+/* The builder's dotted paper, empty until the builder can draw a preview of this workflow */
+.preview {
+  min-height: 20rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-sunken);
+  background-image: radial-gradient(var(--color-border-strong) 1px, transparent 1.5px);
+  background-size: 1.25rem 1.25rem;
+  opacity: 0.7;
+}
+
+.history {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  overflow-y: auto;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.historyTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.historyLead,
+.none {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* The timeline: a line through the dots, from the latest run down to the creation */
+.timeline {
+  position: relative;
+  display: grid;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.event:first-child {
+  border-top: 0;
+}
+
+/* The line, joining each dot to the next */
+.event:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--space-3) + 0.75rem);
+  bottom: calc(-1 * var(--space-3) - 0.25rem);
+  left: calc(0.5rem - 1px);
+  width: 2px;
+  background: var(--color-border);
+}
+
+.dot {
+  position: relative; /* over the line */
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.125rem;
+  border: 3px solid var(--color-focus);
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+.event[data-status='succeeded'] .dot {
+  border-color: var(--color-success);
+}
+
+.event[data-status='failed'] .dot {
+  border-color: var(--color-danger);
+}
+
+.event[data-status='created'] .dot {
+  border-color: var(--color-border-strong);
+  background: var(--color-border-strong);
+}
+
+.eventText {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.eventTitle {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.eventDetail {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.ago {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+/* A narrow screen: no room for the empty preview, the history takes the width */
+@media (width < 52rem) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview {
+    display: none;
+  }
+}

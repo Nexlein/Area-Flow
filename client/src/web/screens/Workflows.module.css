@@ -1,0 +1,143 @@
+/* Styles of the workflows page: cards in as many columns as fit, each opening its workflow, and an empty account's first sight. */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  align-content: start;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each card fills its row's height, so a refusal on one does not leave its neighbours short */
+.grid > li {
+  display: grid;
+}
+
+/* The card: white, rounded like the account frame's slides, lifting under the pointer to say the whole of it opens */
+.card {
+  position: relative; /* the link's hit area is stretched over it */
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* The ring of the focused link goes round the whole card, which is what it opens */
+.card:has(.open:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+/* A workflow that is off: its Services fade to grey, and the word beside the switch says it */
+.card:not([data-on]) [data-ball] {
+  filter: grayscale(1) opacity(0.55);
+}
+
+.state {
+  position: relative; /* above the stretched link, so the switch gets its own clicks */
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.card[data-on] .state {
+  color: var(--color-text);
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+/* A button that reads as the card's title */
+.open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.open:hover {
+  color: var(--color-text);
+}
+
+.open:focus-visible {
+  outline: none; /* the card shows the ring */
+}
+
+/* The hit area: the whole card */
+.open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.does {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Errors sit above the link too, so their text can be selected */
+.card [role='alert'] {
+  position: relative;
+  z-index: 1;
+  margin-top: var(--space-3);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+}
+
+.empty > :first-child {
+  margin-bottom: var(--space-3);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+}
+
+.emptyLead {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--color-text-muted);
+}

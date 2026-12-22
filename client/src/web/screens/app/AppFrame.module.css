@@ -1,0 +1,72 @@
+/* Styles of the logged-in frame: the bar at the front page's insets, then the title and the content in one centred column on paper. */
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(
+    --space-3
+  ); /* between the first screen and the footer: the front page's gap under its sky */
+  box-sizing: border-box;
+  /* The front page's insets (Home.module.css): the page's --space-3 around the footer, as around the sky, and the
+     sky's --space-4 more around the bar, so the bar and the footer have the same width on every page */
+  padding: var(--space-3);
+}
+
+/* At least the window's height less the page's top inset: the footer starts below the fold, as under the front page's
+   sky; svh, so a phone's sliding address bar does not lift it into view */
+.screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-10);
+  min-height: calc(100svh - var(--space-3));
+  padding-bottom: var(--space-16);
+  box-sizing: border-box;
+}
+
+.top {
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.main {
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  width: min(100%, 72rem);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+.main:focus {
+  outline: none; /* focused by the Shell at each route change, never by a person */
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  padding-top: var(--space-6);
+}
+
+.titles {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.6rem + 2vw, 3rem); /* the account pages' title size */
+  font-weight: 400;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+}
+
+.lead {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--color-text-muted);
+}

@@ -182,12 +182,16 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `SiteFooter.module.css` (119): Styles of the site footer: columns that fill the night panel and wrap on a phone, small capital headings over a rule, then a bottom row.
 - `SiteFooter.tsx` (99): The site footer, the same on every page that has one: a night panel with the columns of footerLinks.ts, then the copyright and the langua...
 - `WorkflowBuilder.tsx` (59): Workflow builder screens, new and edit: load the catalogue (about.json), and the stored workflow when editing, and keep the draft for bot...
-- `WorkflowList.module.css` (26): Styles of WorkflowList: one card per workflow, the switch and the link to its runs side by side, wrapping on narrow screens.
-- `WorkflowList.tsx` (169): The user's workflows, each with an on/off switch and a link to its runs: the one place a workflow is turned on or off.
+- `WorkflowDetail.module.css` (224): Styles of a workflow's details: a header of facts and actions, then a dotted space for the builder's preview beside a timeline of runs.
+- `WorkflowDetail.tsx` (226): The details of one workflow, over the list: its Services, whether it is on, the way to edit it, and the history of its runs.
+- `Workflows.module.css` (143): Styles of the workflows page: cards in as many columns as fit, each opening its workflow, and an empty account's first sight.
+- `Workflows.tsx` (306): The logged-in home: the user's workflows as cards showing the Services each links and what it does, with its on/off switch.
 - `footerLinks.ts` (50): Links of the site footer, as data: a column, a group in it or a link is one entry here, and SiteFooter draws them all.
 - `galleryApi.ts` (15): Stand-in for the profile endpoint the component gallery calls: a module of its own, so tests replace it the way they will replace the rea...
 - `serviceConnection.ts` (24): The outcome of a connection, handed from the callback screen to the Services screen in the router's history state, never in the address.
 - `serviceMarks.ts` (27): The mark each Service wears on its ball on the front page, by Service id, drawn on a 24×24 grid centred on the ball.
+- `workflowPaths.ts` (9): Addresses of the workflow builder, in one place for the screens that lead to it and the builder that serves them.
+- `workflowServices.ts` (31): The Services a listed workflow uses, read from its node types: what a workflow card and its details draw as logos.
 - `workflowsApi.ts` (23): Saves the builder's workflow on the server: the first save creates it, later saves replace that same one.
 
 ## client/src/web/screens/account
@@ -199,6 +203,11 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `Showcase.module.css` (143): Styles of the account slides: skies stacked in one rounded panel and crossfading, two balls on a track, the sentence, and the picker.
 - `Showcase.tsx` (101): The slides of the account pages: one sky per slide, each showing a real pairing of two Services and what it does, in turn.
 - `accountParts.tsx` (40): Pieces the account screens share: the logged-out guard, the server's rules on an email worded for the user, and a submit that keeps its f...
+
+## client/src/web/screens/app
+
+- `AppFrame.module.css` (72): Styles of the logged-in frame: the bar at the front page's insets, then the title and the content in one centred column on paper.
+- `AppFrame.tsx` (44): Frame of the logged-in screens: the site's bar, placed as on the front page, then the page's title and the page itself on paper, then the...
 
 ## client/src/web/screens/designSystem
 
@@ -230,8 +239,9 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `setup.ts` (30): Vitest setup of the client: accessibility matchers on `expect`, and a clean page and storage after every test.
 - `theme.test.tsx` (93): Tests of the theme: the system's setting until the person chooses, the choice remembered on this device, and the button's state.
 - `tokens.test.ts` (83): Tests of the v2 colour tokens: each colour meets WCAG AA contrast on the backgrounds it is used on, which jsdom cannot measure on screen.
+- `workflowDetail.test.tsx` (181): Tests of a workflow's details: opened from its card, its Services, state and Edit, its run history page by page, and every way out.
 - `workflowEdit.test.tsx` (53): Tests of editing a stored workflow: the list opens it in the builder with every block filled, and Save replaces that same one.
-- `workflows.test.tsx` (323): Tests of the workflow screens: the list with its on/off switch, a refusal to turn one on, and the run history with each step's status and...
+- `workflows.test.tsx` (303): Tests of the logged-in home: the workflows as cards with their Services and switch, a new account's empty page, refusals on the card, and...
 - `workflowsApi.test.ts` (47): Tests of the builder's save: it creates the workflow once, then replaces it, and passes the server's refusal on.
 
 ## client/test/support
