@@ -158,15 +158,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 ## client/src/web/screens
 
 - `Account.module.css` (30): Styles of the account screens (register, confirm, login): one short column, a muted lead-in, the next step as a quiet line.
-- `ComponentGallery.module.css` (25): Styles of the component gallery: sections stacked on the page rhythm, buttons wrapping on narrow screens.
-- `ComponentGallery.tsx` (113): Example screen of the web client: every shared component in use, the pattern a slice copies for its own screens.
 - `Confirm.tsx` (94): Email confirmation screen, opened from the emailed link: confirms only on a press, since mail scanners open links on their own.
-- `IconGallery.module.css` (46): Styles of the icon gallery: icons in a grid that wraps to the screen width, each above its name.
-- `IconGallery.tsx` (54): Icon gallery of the web client: every icon of the shared list with its name, plus the two ways to use one in a button.
-- `LayoutDemos.module.css` (21): Styles of the sample screens: list rows as bordered tiles, and reading-width body text.
-- `LayoutDemos.tsx` (90): Sample screens, one per layout: real shared components inside each layout, which the layout gallery previews and tests render.
-- `LayoutGallery.module.css` (45): Styles of the layout gallery: each preview in a frame whose width can be dragged, to see the layout at a phone's width and a desktop's.
-- `LayoutGallery.tsx` (44): Layout gallery of the web client: each page layout previewed as a real screen in a frame you can resize, with what it is for.
 - `Login.tsx` (68): Login screen, the public page the route guard leads to: email and password, and the server's refusal worded for the user.
 - `Me.tsx` (19): Example screen to copy: a protected page that loads data from the server and shows the shared loading and error states.
 - `NotFound.tsx` (14): Screen for an address no route matches, so a mistyped link ends on a page of the app rather than a blank one.
@@ -184,6 +176,16 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `serviceConnection.ts` (24): The outcome of a connection, handed from the callback screen to the Services screen in the router's history state, never in the address.
 - `workflowsApi.ts` (23): Saves the builder's workflow on the server: the first save creates it, later saves replace that same one.
 
+## client/src/web/screens/designSystem
+
+- `Components.tsx` (279): Components parts of the design-system site: each component in the variants and states the screens use, with the code that draws it.
+- `DesignSystemLayout.tsx` (59): Frame of the design-system site: a sidebar listing its parts by group, with the theme button, beside the open part, which is the page's m...
+- `Foundations.tsx` (154): Foundations parts of the design-system site: the tokens themselves (colour, type, shape, elevation, space), each drawn as it is.
+- `Overview.tsx` (47): Home of the design-system site: what the system is, then one tile per part, by group.
+- `designSystem.module.css` (401): Styles of the design-system site: a sticky sidebar beside the open part, specimens on dotted wells, and the demos the parts share.
+- `kit.tsx` (54): Building blocks of the design-system parts: a part's page (its h1, lead and tab title) and a specimen (a titled preview with its code).
+- `parts.ts` (47): The parts of the design-system site, in sidebar order: the one list the sidebar, the overview and the route table read.
+
 ## client/test
 
 - `accounts.test.tsx` (369): Tests of the account screens: register, confirm, log in and log out, on their success and failure paths, in both languages.
@@ -192,6 +194,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `builder.test.tsx` (396): Tests of the workflow builder: cards that show only a Service and an Action, each block's own page for the rest, "+" to stack blocks, key...
 - `builderModel.test.ts` (231): Tests of the builder's model: where a "+" may add a block, how blocks move, which keys a block may use, and how a draft becomes the store...
 - `builderScreen.test.tsx` (85): Tests of the builder screen: it sits behind the guard and loads the catalogue before it shows the builder.
+- `designSystem.test.tsx` (105): Tests of the design-system site and its components: every part opens and is accessible, the sidebar marks the open one, components behave.
 - `formErrors.test.ts` (69): Tests of toFormErrors: each rule the server reports goes to its field, a screen's own code above the form, the rest worded by its code.
 - `i18n.test.tsx` (84): Tests of the translations: which language is chosen, how texts are read and switched, and that both dictionaries stay in step.
 - `mount.test.ts` (17): Tests of the shared mount helper: it returns the root element, and fails loudly when the page has none.
