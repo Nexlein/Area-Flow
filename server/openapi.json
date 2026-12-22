@@ -1584,6 +1584,7 @@
         "tags": [
           "workflows"
         ],
+        "description": "Each row names its trigger and REAction node types, so a client can show which Services it links without loading its document.",
         "security": [
           {
             "bearerAuth": []
@@ -1603,7 +1604,9 @@
                       "name",
                       "enabled",
                       "createdAt",
-                      "updatedAt"
+                      "updatedAt",
+                      "trigger",
+                      "reactions"
                     ],
                     "properties": {
                       "id": {
@@ -1627,6 +1630,17 @@
                       "updatedAt": {
                         "type": "string",
                         "format": "date-time"
+                      },
+                      "trigger": {
+                        "type": "string",
+                        "description": "The trigger’s node type, e.g. `github.new_issue`"
+                      },
+                      "reactions": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The REAction node types, each once, in run order: the steps, then the condition’s `then`, then its `else`"
                       }
                     },
                     "additionalProperties": false

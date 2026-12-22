@@ -973,7 +973,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The caller’s workflows, newest first, without their documents */
+        /**
+         * The caller’s workflows, newest first, without their documents
+         * @description Each row names its trigger and REAction node types, so a client can show which Services it links without loading its document.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -999,6 +1002,10 @@ export interface paths {
                             createdAt: string;
                             /** Format: date-time */
                             updatedAt: string;
+                            /** @description The trigger’s node type, e.g. `github.new_issue` */
+                            trigger: string;
+                            /** @description The REAction node types, each once, in run order: the steps, then the condition’s `then`, then its `else` */
+                            reactions: string[];
                         }[];
                     };
                 };

@@ -28,7 +28,18 @@ const summary = {
   createdAt: Type.String({ format: 'date-time' }),
   updatedAt: Type.String({ format: 'date-time' }),
 };
-const WorkflowSummary = Type.Object(summary, { additionalProperties: false });
+/** A row of the list: the summary, and which node types it links, so a client can show its Services. */
+const WorkflowListItem = Type.Object(
+  {
+    ...summary,
+    trigger: Type.String({ description: 'The trigger’s node type, e.g. `github.new_issue`' }),
+    reactions: Type.Array(Type.String(), {
+      description:
+        'The REAction node types, each once, in run order: the steps, then the condition’s `then`, then its `else`',
+    }),
+  },
+  { additionalProperties: false },
+);
 const WorkflowDetail = Type.Object(
   { ...summary, document: WorkflowRef },
   { additionalProperties: false },
@@ -61,6 +72,15 @@ const shown = (workflow: StoredWorkflow) => ({
   createdAt: workflow.createdAt.toISOString(),
   updatedAt: workflow.updatedAt.toISOString(),
 });
+const listed = (workflow: StoredWorkflow) => {
+  const { trigger, steps, condition } = workflow.document;
+  const nodes = [...steps, ...(condition?.then ?? []), ...(condition?.else ?? [])];
+  return {
+    ...shown(workflow),
+    trigger: trigger.type,
+    reactions: [...new Set(nodes.map((node) => node.type))],
+  };
+};
 const shownWithDocument = (workflow: StoredWorkflow) => ({
   ...shown(workflow),
   document: workflow.document,
@@ -94,10 +114,12 @@ export function workflowRoutes(
       schema: {
         tags: ['workflows'],
         summary: 'The caller’s workflows, newest first, without their documents',
-        response: { 200: Type.Array(WorkflowSummary) },
+        description:
+          'Each row names its trigger and REAction node types, so a client can show which Services it links without loading its document.',
+        response: { 200: Type.Array(WorkflowListItem) },
       },
     },
-    async (request) => (await store.list(sessionOf(request).userId)).map(shown),
+    async (request) => (await store.list(sessionOf(request).userId)).map(listed),
   );
 
   app.post(

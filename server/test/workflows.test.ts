@@ -128,6 +128,14 @@ test('the list holds the caller’s workflows only, newest first, without their 
     ],
   );
   assert.ok(rows.every((row) => !('document' in row)));
+  // Instead of the document, the node types: enough to show the Services it links
+  assert.deepEqual(
+    list.json<{ trigger: string; reactions: string[] }[]>().map(({ trigger, reactions }) => ({
+      trigger,
+      reactions,
+    }))[0],
+    { trigger: 'test.tick', reactions: ['test.echo'] },
+  );
 
   const empty = await s.app.inject({
     method: 'GET',
@@ -135,6 +143,33 @@ test('the list holds the caller’s workflows only, newest first, without their 
     headers: bearer({ token: 'unknown' }),
   });
   assert.equal(empty.statusCode, 401);
+});
+
+test('a listed workflow names each REAction type once, in run order, its condition’s branches included', async (t) => {
+  const s = await setup(t);
+  const echo = (id: string) => ({ id, type: 'test.echo', params: { text: 'x' } });
+  const branched: Workflow = {
+    ...document,
+    steps: [echo('node_2')],
+    condition: {
+      left: { node: 'trigger', key: 'size' },
+      operator: 'greater_than',
+      right: 10,
+      then: [{ id: 'node_3', type: 'test.fail', params: { text: 'x' } }],
+      else: [echo('node_4')],
+    },
+  };
+  const created = await s.app.inject({
+    method: 'POST',
+    url: '/workflows',
+    headers: s.ada,
+    payload: body('Branched', branched),
+  });
+  assert.equal(created.statusCode, 201, created.body);
+
+  const list = await s.app.inject({ method: 'GET', url: '/workflows', headers: s.ada });
+  const [row] = list.json<{ trigger: string; reactions: string[] }[]>();
+  assert.deepEqual([row?.trigger, row?.reactions], ['test.tick', ['test.echo', 'test.fail']]);
 });
 
 test('a workflow that cannot run is refused with every problem and nothing is saved', async (t) => {

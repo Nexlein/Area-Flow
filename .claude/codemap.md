@@ -86,7 +86,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `client.ts` (80): The typed client every screen calls the server through: paths and bodies are checked against the OpenAPI, the token is added, a refused t...
 - `errors.ts` (42): The one error every server call fails with, so screens handle a refused request, a validation error and a lost network alike.
 - `formErrors.ts` (34): Turns a failed server call into the errors a Form shows: each broken rule next to its field, anything else above the form.
-- `schema.d.ts` (1891): Types of the server's API, generated from server/openapi.json by scripts/api-types.ts: never edit by hand.
+- `schema.d.ts` (1898): Types of the server's API, generated from server/openapi.json by scripts/api-types.ts: never edit by hand.
 
 ## client/src/shared/i18n
 
@@ -395,7 +395,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `openapi.ts` (51): Generates the OpenAPI description from the route schemas and serves it with a browsable UI.
 - `runs.ts` (155): Run history: a workflow's runs, newest first, and one run with each step's status, outputs and error.
 - `subscriptions.ts` (160): Service accounts: list them, connect one with OAuth2 (start, then complete with the callback) and disconnect it.
-- `workflows.ts` (225): Workflow management: create, read, list, edit, delete, enable and disable the caller's workflows.
+- `workflows.ts` (247): Workflow management: create, read, list, edit, delete, enable and disable the caller's workflows.
 
 ## server/src/engine/contract
 
@@ -501,7 +501,7 @@ Per file: line count and purpose (first sentence of the leading comment, else th
 - `webhook.test.ts` (89): Tests of the webhook a connection can give: stored sealed, reached without the node seeing its URL, then deleted.
 - `workflow-check.test.ts` (355): Tests of the save check: each rule of the workflow model refuses what it names, with the place and the code, and a good workflow passes.
 - `workflow-store.test.ts` (122): Tests of the PostgreSQL workflow store: owner scoping, creation disabled, and the trigger reset on a trigger edit or a re-enable.
-- `workflows.test.ts` (443): Tests of the workflow routes: create, read, list, edit, delete, enable and disable on their success and failure paths, the owner check, a...
+- `workflows.test.ts` (478): Tests of the workflow routes: create, read, list, edit, delete, enable and disable on their success and failure paths, the owner check, a...
 
 ## server/test/fixtures
 
