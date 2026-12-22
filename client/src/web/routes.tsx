@@ -1,60 +1,56 @@
 // Route table of the web client: the one place a screen is registered. Public screens sit at the top, the rest under the guard.
-import { Route } from '@solidjs/router';
-import { BlockPage } from './builder/BlockPage.tsx';
-import { StackPage } from './builder/StackPage.tsx';
-import { ProtectedRoute } from './ProtectedRoute.tsx';
-import { ComponentGallery } from './screens/ComponentGallery.tsx';
-import { Confirm } from './screens/Confirm.tsx';
-import { IconGallery } from './screens/IconGallery.tsx';
-import { CenteredDemo, ListDemo, SidebarDemo } from './screens/LayoutDemos.tsx';
-import { LayoutGallery } from './screens/LayoutGallery.tsx';
-import { Login } from './screens/Login.tsx';
-import { Me } from './screens/Me.tsx';
-import { NotFound } from './screens/NotFound.tsx';
-import { Register } from './screens/Register.tsx';
-import { ServiceCallback } from './screens/ServiceCallback.tsx';
-import { Services } from './screens/Services.tsx';
-import { RunHistory } from './screens/RunHistory.tsx';
-import { WorkflowList } from './screens/WorkflowList.tsx';
+// The front is being redone on the design system: each screen comes back here as it is rebuilt, the guarded ones inside a ProtectedRoute.
+import { Navigate, Route } from '@solidjs/router';
 import {
-  BUILDER_PATH,
-  EDIT_ROUTE,
-  WorkflowBuilder,
-  WorkflowEditor,
-} from './screens/WorkflowBuilder.tsx';
+  Buttons,
+  Cards,
+  Forms,
+  Navigation,
+  Services,
+  Surfaces,
+} from './screens/designSystem/Components.tsx';
+import { DesignSystemLayout } from './screens/designSystem/DesignSystemLayout.tsx';
+import {
+  Colours,
+  Elevation,
+  Shape,
+  Spacing,
+  Typography,
+} from './screens/designSystem/Foundations.tsx';
+import { Overview } from './screens/designSystem/Overview.tsx';
+import { DS_PATH } from './screens/designSystem/parts.ts';
+import { Home } from './screens/Home.tsx';
+import { Login } from './screens/Login.tsx';
+import { Register } from './screens/Register.tsx';
+import { Workflows } from './screens/Workflows.tsx';
+import { ProtectedRoute } from './ProtectedRoute.tsx';
 
 export const routes = (
   <>
+    <Route path="/" component={Home} />
     <Route path="/login" component={Login} />
     <Route path="/register" component={Register} />
-    {/* The emailed link opens it (WEB_URL/confirm?token=…), logged in or not */}
-    <Route path="/confirm" component={Confirm} />
-    {/* Every screen below needs a session: add yours here */}
-    <Route path="/" component={ProtectedRoute}>
-      <Route path="/" component={Me} />
-      <Route path="/workflows" component={WorkflowList} />
-      <Route path="/workflows/:id/runs" component={RunHistory} />
-      <Route path="/components" component={ComponentGallery} />
-      <Route path="/icons" component={IconGallery} />
-      <Route path="/services" component={Services} />
-      {/* The provider's consent page sends the user back here (WEB_URL/services/{service}/callback?state=…) */}
-      <Route path="/services/:service/callback" component={ServiceCallback} />
-      {/* The builder: the stack of blocks, and under it the page of each block. One parent keeps the draft for both */}
-      <Route path={BUILDER_PATH} component={WorkflowBuilder}>
-        <Route path="/" component={StackPage} />
-        <Route path="/:blockId" component={BlockPage} />
-      </Route>
-      {/* The same builder, filled with a stored workflow */}
-      <Route path={EDIT_ROUTE} component={WorkflowEditor}>
-        <Route path="/" component={StackPage} />
-        <Route path="/:blockId" component={BlockPage} />
-      </Route>
-      <Route path="/layout" component={LayoutGallery} />
-      {/* The gallery's previews: a real screen in each layout */}
-      <Route path="/layout/centered" component={CenteredDemo} />
-      <Route path="/layout/list" component={ListDemo} />
-      <Route path="/layout/sidebar" component={SidebarDemo} />
+    {/* Only for a logged-in user: anyone else is sent to login */}
+    <Route component={ProtectedRoute}>
+      <Route path="/workflows" component={Workflows} />
     </Route>
-    <Route path="*" component={NotFound} />
+    {/* The design system: public, since it shows no data, so it can be reviewed without an account.
+        One child per slug of parts.ts, which the sidebar lists */}
+    <Route path={DS_PATH} component={DesignSystemLayout}>
+      <Route path="/" component={Overview} />
+      <Route path="/colours" component={Colours} />
+      <Route path="/typography" component={Typography} />
+      <Route path="/shape" component={Shape} />
+      <Route path="/elevation" component={Elevation} />
+      <Route path="/spacing" component={Spacing} />
+      <Route path="/buttons" component={Buttons} />
+      <Route path="/surfaces" component={Surfaces} />
+      <Route path="/cards" component={Cards} />
+      <Route path="/forms" component={Forms} />
+      <Route path="/navigation" component={Navigation} />
+      <Route path="/services" component={Services} />
+    </Route>
+    {/* Until the screens are rebuilt (/confirm and the builder included), every other address shows the design system */}
+    <Route path="*" component={() => <Navigate href={DS_PATH} />} />
   </>
 );

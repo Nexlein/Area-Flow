@@ -8,7 +8,6 @@ import type { About } from './catalogue.ts';
 import { focusBlock } from './focus.ts';
 import { nodesOf, toDocument, type Draft, type WorkflowDocument } from './model.ts';
 import { errorsByBlock, incompleteErrors } from './saveErrors.ts';
-import styles from './Builder.module.css';
 
 export type BuilderProviderProps = ParentProps<{
   about: About;
@@ -103,7 +102,7 @@ export function BuilderProvider(props: BuilderProviderProps) {
   return (
     <BuilderContext.Provider value={context}>
       {/* The live region is always in the page: one added after a change is often not announced. It sits above the pages, so it outlives a move between them */}
-      <p class={styles.srOnly} role="status">
+      <p class="visually-hidden" role="status">
         {announcement()}
       </p>
       {props.children}
