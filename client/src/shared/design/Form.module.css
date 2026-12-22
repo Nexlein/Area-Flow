@@ -1,0 +1,32 @@
+/* Styles of Form: fields stacked with even rhythm, the submit as wide as them, and the errors about the whole form on the danger tint. */
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+/* The last child is the submit: a little further from the fields it closes */
+.form > button:last-child {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+/* Marked by its edge as well as its colour (WCAG 1.4.1) */
+.summary {
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-surface);
+}
+
+.summary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.summaryText {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: var(--weight-semibold);
+}

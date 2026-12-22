@@ -1,0 +1,74 @@
+/* Styles of the theme button: a glass disc as tall as the bar's buttons; at night the rays spin away, the sun swells and a bite turns it into a moon. */
+
+.toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--control-md);
+  height: var(--control-md);
+  padding: 0;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  box-shadow: var(--shadow-glass);
+  color: var(--color-text);
+  cursor: pointer;
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.toggle:hover {
+  background: var(--color-surface);
+}
+
+.toggle:active {
+  transform: scale(0.94);
+}
+
+.icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  overflow: visible;
+}
+
+/* Every moving part turns around the icon's centre, and springs a little past its mark */
+.body,
+.bite,
+.rays {
+  transform-box: view-box;
+  transform-origin: center;
+  transition:
+    transform 500ms var(--ease-spring),
+    opacity var(--duration-base) var(--ease-out);
+}
+
+.body {
+  fill: currentColor;
+}
+
+.rays {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* The bite waits off to the right, outside the sun */
+.bite {
+  transform: translate(0, 0);
+}
+
+/* Night: the sun grows into a full moon's size, the bite slides over its upper right, the rays turn and shrink away */
+.toggle[data-theme='dark'] .body {
+  transform: scale(1.55);
+}
+
+.toggle[data-theme='dark'] .bite {
+  transform: translate(-6px, -2px);
+}
+
+.toggle[data-theme='dark'] .rays {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
+}

@@ -1,8 +1,9 @@
 // Data a screen loads from the server: the same wait, the same translated error with a retry, and the data once it is there, on every screen.
-import { createResource, Match, Switch, type JSX } from 'solid-js';
+// Data that loads but cannot be drawn shows the same error, so a screen never waits forever.
+import { createResource, ErrorBoundary, Match, Switch, type JSX } from 'solid-js';
+import { Alert } from '../design/Alert.tsx';
+import { Button } from '../design/Button.tsx';
 import { useI18n, type MessageKey } from '../i18n/i18n.tsx';
-import { Alert } from '../ui/Alert.tsx';
-import { Button } from '../ui/Button.tsx';
 import { isKnownCode, toRequestError } from './errors.ts';
 
 export type ResourceProps<Data> = {
@@ -24,20 +25,35 @@ export function Resource<Data>(props: ResourceProps<Data>) {
     return t(isKnownCode(code) ? (`error.${code}` satisfies MessageKey) : 'error.UNKNOWN');
   };
 
+  const failure = (text: string, retry: () => void) => (
+    <Alert title={t('error.title')}>
+      <p>{text}</p>
+      <Button variant="secondary" onClick={retry}>
+        {t('resource.retry')}
+      </Button>
+    </Alert>
+  );
+
   return (
     <Switch>
-      <Match when={data.error !== undefined}>
-        <Alert tone="error" title={t('error.title')}>
-          <p>{errorText()}</p>
-          <Button variant="secondary" onClick={() => void refetch()}>
-            {t('resource.retry')}
-          </Button>
-        </Alert>
-      </Match>
+      <Match when={data.error !== undefined}>{failure(errorText(), () => void refetch())}</Match>
       <Match when={data.loading}>
         <p role="status">{t('resource.loading')}</p>
       </Match>
-      <Match when={data.state === 'ready'}>{props.children(data.latest as Data)}</Match>
+      <Match when={data.state === 'ready'}>
+        {/* Data the screen cannot draw (a server older than the client, a bug) fails like a load, never as an endless wait */}
+        <ErrorBoundary
+          fallback={(error: unknown, reset) => {
+            console.error(error);
+            return failure(t('error.UNKNOWN'), () => {
+              reset();
+              void refetch();
+            });
+          }}
+        >
+          {props.children(data.latest as Data)}
+        </ErrorBoundary>
+      </Match>
     </Switch>
   );
 }

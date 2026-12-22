@@ -1,0 +1,82 @@
+/* Styles of Field and TextField: label above, a filled control that turns white on focus, and the error under it. */
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+/* Holds the control and, for a password, its Show button over the right end */
+.box {
+  position: relative;
+}
+
+/* The edge is border-strong, not the fill alone, so the control is found at 3:1 (WCAG 1.4.11) */
+.control {
+  width: 100%;
+  min-height: var(--control-md);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+  font: inherit;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.control:hover {
+  border-color: var(--color-text-muted);
+}
+
+.control:focus-visible {
+  border-color: var(--color-ink);
+  background: var(--color-surface);
+}
+
+/* Invalid: a thicker edge as well as the colour */
+.control[aria-invalid='true'] {
+  border: 2px solid var(--color-danger);
+}
+
+.box:has(.reveal) .control {
+  padding-right: calc(var(--space-4) + 4.5rem);
+}
+
+.reveal {
+  position: absolute;
+  inset-block: var(--space-1);
+  right: var(--space-1);
+  min-width: 4rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.reveal:hover {
+  background: var(--color-border);
+}

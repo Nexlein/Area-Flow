@@ -1,0 +1,130 @@
+/* Styles of the v2 NavBar: a glass pill on one row on wide screens; on narrow ones the links take a second row that scrolls sideways. */
+
+.bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: 'brand links actions';
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-6);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+}
+
+.brand {
+  grid-area: brand;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  text-decoration: none;
+  white-space: nowrap;
+  /* On the narrowest screens the actions keep their room; the brand is cut with an ellipsis, never the buttons */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand:hover {
+  color: var(--color-text);
+}
+
+.links {
+  grid-area: links;
+  display: flex;
+  justify-content: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Links are plain text. Pointing at one, or tabbing to it, fades the others to the muted grey, which still passes
+   4.5:1, so the one under the pointer stands out. The current page is in bold, so colour is not its only cue (WCAG 1.4.1) */
+.link {
+  position: relative; /* the underline is placed against it */
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-sm); /* the text is small, the target is not (WCAG 2.5.8) */
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-size: var(--text-base);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.link:hover {
+  color: var(--color-text);
+}
+
+/* The underline: as wide as the text (the link's padding left out), drawn from the left on hover or keyboard focus
+   and withdrawn to the right on leaving. Under "reduce motion", base.css makes it appear at once */
+.link::after {
+  content: '';
+  position: absolute;
+  right: var(--space-3);
+  bottom: 0.375rem;
+  left: var(--space-3);
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: currentcolor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.link:hover::after,
+.link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.links:hover .link:not(:hover),
+.links:has(.link:focus-visible) .link:not(:focus-visible) {
+  color: var(--color-text-muted);
+}
+
+.current {
+  font-weight: var(--weight-semibold);
+}
+
+.actions {
+  grid-area: actions;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Narrow: brand and actions on top, the links on their own row, scrolling sideways instead of wrapping.
+   A bar with no links (the front page) keeps its single row and its pill */
+@media (width < 48rem) {
+  .bar:not(:has(.links)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'brand actions';
+    padding-left: var(--space-4);
+  }
+
+  .bar:has(.links) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'brand actions'
+      'links links';
+    column-gap: var(--space-2);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    border-radius: var(--radius-xl);
+  }
+
+  /* min-width: 0, or the grid sizes the row to all its links and the whole page grows wider than the screen */
+  .links {
+    min-width: 0;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}

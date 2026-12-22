@@ -1,0 +1,219 @@
+/* Design tokens of the clients: paper neutrals, ink actions, a sky and glass, in a light and a dark theme. Components read colour, type, space, shape and motion only from here.
+   Every text, border and focus pair is checked against WCAG AA in both themes by test/tokens.test.ts. */
+
+:root {
+  color-scheme: light;
+
+  /* Neutrals: warm paper, never pure grey */
+  --color-bg: #f6f5f1;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #eeede8; /* a sidebar, a segmented control's track, a hovered row */
+  --color-text: #17161a;
+  --color-text-muted: #5c5a62;
+  --color-border: #e4e2dc; /* decoration only: never the sole edge of a control */
+  --color-border-strong: #85828c;
+
+  /* Ink: the colour of the main action; the chrome stays black and white */
+  --color-ink: #17161a;
+  --color-ink-hover: #36343b;
+  --color-on-ink: #ffffff;
+  /* Blue, so the ring shows around ink buttons as well as on paper */
+  --color-focus: #2462c8;
+  --color-link: #2459b3;
+
+  /* Feedback */
+  --color-danger: #b3262c;
+  --color-danger-hover: #8f1d22;
+  --color-on-danger: #ffffff;
+  --color-danger-surface: #fde9e7;
+  --color-success: #22703f;
+  --color-success-surface: #e5f3e8;
+  --color-warning: #85570f;
+  --color-warning-surface: #fcf2d4;
+  --color-info: #255ea6;
+  --color-info-surface: #e7f0fb;
+
+  /* Sky: the front page's hero, drawn in CSS (no image file): soft white clouds over a blue that fades downward */
+  --color-sky-top: #a8d3f1;
+  --color-sky-bottom: #eaf4fc;
+  --gradient-sky:
+    radial-gradient(38% 55% at 10% 35%, rgb(255 255 255 / 0.75), transparent 70%),
+    radial-gradient(30% 45% at 92% 25%, rgb(255 255 255 / 0.6), transparent 70%),
+    linear-gradient(180deg, var(--color-sky-top), var(--color-sky-bottom));
+  /* The same sky at other hours, for the account pages' slides: light enough to keep the text colour on them */
+  --color-dawn-top: #f6c7a7;
+  --color-dawn-bottom: #fdf1e6;
+  --gradient-dawn:
+    radial-gradient(40% 50% at 85% 30%, rgb(255 255 255 / 0.7), transparent 70%),
+    linear-gradient(180deg, var(--color-dawn-top), var(--color-dawn-bottom));
+  --color-dusk-top: #c4bbef;
+  --color-dusk-bottom: #f3e4ef;
+  --gradient-dusk:
+    radial-gradient(42% 50% at 15% 25%, rgb(255 255 255 / 0.55), transparent 70%),
+    linear-gradient(180deg, var(--color-dusk-top), var(--color-dusk-bottom));
+
+  /* Services: each one's colour, behind its logo in white. GitHub and Discord: their own brand colours; Timer is ours */
+  --color-brand-timer: #285e9f;
+  --color-brand-github: #181717;
+  --color-brand-discord: #5865f2;
+  --color-brand-other: #3d3b44; /* a Service with no colour of its own */
+  --color-on-brand: #ffffff;
+  /* The ring around a Service's ball: white on paper, so a dark logo (GitHub's) still stands off the page */
+  --color-ball-rim: #ffffff;
+
+  /* Night: the footer's dark panel, the same in both themes, so it closes every page the same way */
+  --color-night: #17161a;
+  --color-on-night: #f1efea;
+  --color-on-night-muted: #a9a6ae;
+  --color-night-border: #33313a;
+
+  /* The switch: its track when on, and its knob, which must stand out from the track in both themes */
+  --color-switch-on: #22703f;
+  --color-switch-knob: #ffffff;
+
+  /* The slide picker's bars on the skies, at rest and pointed at */
+  --color-bar: rgb(23 22 26 / 0.3);
+  --color-bar-hover: rgb(23 22 26 / 0.55);
+
+  /* Glass: what floats over the sky (the navigation bar, a glass button). Translucent white over a blur, lit along its top edge */
+  --glass-bg: rgb(255 255 255 / 0.7);
+  --glass-edge: rgb(255 255 255 / 0.85);
+  --glass-blur: 18px;
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.9);
+
+  /* Type: a serif for display titles only, the platform's sans for everything a person reads or operates */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --font-display:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'Noto Serif', Georgia, serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-display: clamp(
+    2.5rem,
+    1.6rem + 4.5vw,
+    4.75rem
+  ); /* grows with the window, never smaller than 40 px */
+  --leading: 1.5;
+  --leading-tight: 1.2;
+  --leading-display: 1.04;
+  --tracking-display: -0.025em; /* large serifs look loose at their default spacing */
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --measure: 40rem;
+
+  /* Space: a 4 px step */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Shape: pills for controls, wide rounding for containers */
+  --radius-sm: 8px; /* small inner pieces: a list row, a chip */
+  --radius-md: 12px; /* fields, menus */
+  --radius-lg: 18px; /* cards */
+  --radius-xl: 24px; /* windows, large panels */
+  --radius-pill: 999px; /* buttons, the navigation bar */
+
+  /* Depth: wide, soft, pushed downward; a light that comes from above */
+  --shadow-sm: 0 1px 2px rgb(23 22 26 / 0.06), 0 1px 3px rgb(23 22 26 / 0.05);
+  --shadow-md: 0 10px 24px -10px rgb(23 22 26 / 0.2), 0 2px 6px rgb(23 22 26 / 0.05);
+  --shadow-lg: 0 28px 56px -20px rgb(23 22 26 / 0.28), 0 4px 12px rgb(23 22 26 / 0.06);
+  --shadow-glass: 0 12px 32px -12px rgb(28 52 84 / 0.3), var(--glass-highlight);
+
+  /* Sizes */
+  --control-sm: 2.25rem; /* 36 px: above WCAG 2.5.8's 24 px, for the navigation bar's links */
+  --control-md: 2.75rem; /* 44 px: buttons, comfortable on touch */
+  --icon-size: 1.25rem;
+  --focus-ring: 3px solid var(--color-focus);
+  --page-max: 72rem;
+
+  /* Motion: short feedback, off under reduced motion (base.css) */
+  --duration-fast: 120ms;
+  --duration-base: 220ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* passes its mark a little, then settles */
+}
+
+/* Dark: the same names, night colours. Set by theme.ts from the user's choice, or their system's while they have made
+   none. Only colours, skies, glass and depth change: type, space, shape and motion are the same in both themes */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Neutrals: a warm near-black, never pure; each step up is a little lighter, as light falls on what is closer */
+  --color-bg: #121114;
+  --color-surface: #1c1b1f;
+  --color-surface-sunken: #26252a;
+  --color-text: #f1efea;
+  --color-text-muted: #aeabb4;
+  --color-border: #2e2d33;
+  --color-border-strong: #7d7a85;
+
+  /* Ink turns to chalk: the main action stays the strongest thing on the page */
+  --color-ink: #f1efea;
+  --color-ink-hover: #d9d6cf;
+  --color-on-ink: #17161a;
+  --color-focus: #6b9cff;
+  --color-link: #8db4ff;
+
+  /* Feedback: lighter, so it reads on the dark; the danger button's text turns dark to keep its contrast */
+  --color-danger: #f27b7b;
+  --color-danger-hover: #f59a9a;
+  --color-on-danger: #17161a;
+  --color-danger-surface: #3a1c1e;
+  --color-success: #5cc785;
+  --color-success-surface: #17301f;
+  --color-warning: #e3b260;
+  --color-warning-surface: #33290f;
+  --color-info: #7fb0f0;
+  --color-info-surface: #172a44;
+
+  /* The skies at night: deep blues with faint haze where the clouds were */
+  --color-sky-top: #15203a;
+  --color-sky-bottom: #2a3354;
+  --gradient-sky:
+    radial-gradient(38% 55% at 10% 35%, rgb(255 255 255 / 0.07), transparent 70%),
+    radial-gradient(30% 45% at 92% 25%, rgb(255 255 255 / 0.05), transparent 70%),
+    linear-gradient(180deg, var(--color-sky-top), var(--color-sky-bottom));
+  --color-dawn-top: #3b2433;
+  --color-dawn-bottom: #4a3240;
+  --gradient-dawn:
+    radial-gradient(40% 50% at 85% 30%, rgb(255 255 255 / 0.06), transparent 70%),
+    linear-gradient(180deg, var(--color-dawn-top), var(--color-dawn-bottom));
+  --color-dusk-top: #251f45;
+  --color-dusk-bottom: #3a2c4c;
+  --gradient-dusk:
+    radial-gradient(42% 50% at 15% 25%, rgb(255 255 255 / 0.05), transparent 70%),
+    linear-gradient(180deg, var(--color-dusk-top), var(--color-dusk-bottom));
+
+  /* A light ring at night: GitHub's near-black ball would melt into the page without it */
+  --color-ball-rim: #4a4852;
+
+  /* Night: one step above the page, edged, so the footer still reads as a panel */
+  --color-night: #1a191d;
+
+  --color-switch-on: #2f8a52;
+  --color-switch-knob: #f1efea;
+
+  --color-bar: rgb(241 239 234 / 0.3);
+  --color-bar-hover: rgb(241 239 234 / 0.55);
+
+  /* Glass: smoked instead of frosted */
+  --glass-bg: rgb(28 27 31 / 0.72);
+  --glass-edge: rgb(255 255 255 / 0.14);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.08);
+
+  /* Depth: shadows are darker and wider, as the page around them is already dark */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 10px 24px -10px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 28px 56px -20px rgb(0 0 0 / 0.7), 0 4px 12px rgb(0 0 0 / 0.3);
+  --shadow-glass: 0 12px 32px -12px rgb(0 0 0 / 0.6), var(--glass-highlight);
+}

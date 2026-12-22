@@ -1,0 +1,113 @@
+/* Styles of the Switch, drawn on the checkbox itself: a pill track that turns green when on, and a white knob that carries a check or a dash, stretches while pressed and springs to its side. */
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  /* The knob's geometry: the track is 3rem by 1.75rem with a 2px border, the knob 1.25rem, 2px inside it */
+  --knob: 1.25rem;
+  --inset: 2px;
+  --travel: 1.25rem; /* 3rem − 2 borders − 2 insets − the knob */
+  --stretch: 0.3rem; /* how much wider the knob grows while pressed */
+}
+
+.input {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 3rem;
+  height: 1.75rem;
+  margin: 0;
+  /* The border keeps the off state 3:1 against the page (WCAG 1.4.11), the inset shadow makes the track look hollow */
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  box-shadow: inset 0 1px 3px rgb(23 22 26 / 0.12);
+  cursor: pointer;
+  appearance: none;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
+}
+
+.input:hover:not(:checked, :disabled) {
+  border-color: var(--color-text-muted);
+}
+
+/* The knob and its symbol share one box: ::before the white disc, ::after the symbol masked on it */
+.input::before,
+.input::after {
+  content: '';
+  position: absolute;
+  top: var(--inset);
+  left: var(--inset);
+  width: var(--knob);
+  height: var(--knob);
+  border-radius: var(--radius-pill);
+  transition:
+    transform var(--duration-base) var(--ease-spring),
+    width var(--duration-fast) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out);
+}
+
+.input::before {
+  background: var(--color-switch-knob);
+  box-shadow:
+    0 1px 2px rgb(23 22 26 / 0.2),
+    0 2px 6px rgb(23 22 26 / 0.12);
+}
+
+/* Off: a dash in grey, so the state reads without colour too (WCAG 1.4.1) */
+.input::after {
+  background: var(--color-border-strong);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.5 6h5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / 0.75rem no-repeat;
+}
+
+.input:checked {
+  border-color: var(--color-switch-on);
+  background: var(--color-switch-on);
+}
+
+.input:checked::before,
+.input:checked::after {
+  transform: translateX(var(--travel));
+}
+
+/* On: a check in the track's green */
+.input:checked::after {
+  background: var(--color-switch-on);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.8 6.3l2.2 2.2 4.3-4.8' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Pressed: the knob stretches toward where it is going, as a finger would squash it */
+.input:active:not(:disabled)::before,
+.input:active:not(:disabled)::after {
+  width: calc(var(--knob) + var(--stretch));
+}
+
+.input:checked:active:not(:disabled)::before,
+.input:checked:active:not(:disabled)::after {
+  transform: translateX(calc(var(--travel) - var(--stretch)));
+}
+
+/* Saving: the knob breathes until the server answers */
+.input:disabled {
+  cursor: progress;
+}
+
+.input:disabled::before {
+  animation: saving 900ms var(--ease-out) infinite alternate;
+}
+
+@keyframes saving {
+  to {
+    opacity: 0.55;
+  }
+}
+
+.label {
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}

@@ -1,0 +1,34 @@
+/* Styles of Surface: a white panel with a soft shadow, or a sunken well rounded less so its curve stays parallel to its panel's. */
+
+.surface {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+}
+
+.surface[data-tone='sunken'] {
+  padding: var(--space-4);
+  border-color: transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  box-shadow: none;
+}
+
+/* The sky: no edge or shadow, the gradient is its own depth. overflow: hidden keeps what is inside within its rounded corners */
+.surface[data-tone='sky'] {
+  overflow: hidden;
+  border: 0; /* a transparent border would show the gradient repeating along the bottom edge */
+  background: var(--gradient-sky);
+  box-shadow: none;
+}
+
+/* The night: dark in both themes; its edge only shows in the dark one, where the page around it is nearly as dark */
+.surface[data-tone='night'] {
+  border-color: var(--color-night-border);
+  background: var(--color-night);
+  box-shadow: none;
+  color: var(--color-on-night);
+}

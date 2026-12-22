@@ -1,0 +1,96 @@
+/* Styles of the Button: a pill in every variant, ink for the main action, white with an edge for the others, a press that sinks a little. */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-md);
+  padding: 0 var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  text-decoration: none; /* a link drawn as a button */
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+/* A press sinks the button; busy and disabled buttons stay still */
+.button:active:not(:disabled, [aria-disabled='true']) {
+  transform: scale(0.97);
+}
+
+/* Primary: ink, the strongest contrast on paper */
+.primary {
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.primary:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--color-ink-hover);
+  box-shadow: var(--shadow-md);
+}
+
+/* Secondary: white with a strong edge, so it reads as a control on white surfaces too (WCAG 1.4.11) */
+.secondary {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.secondary:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--color-surface-sunken);
+}
+
+/* Glass: frosted white over the sky, lit along the top; its edge keeps it visible on the glass bar too */
+.glass {
+  border-color: var(--glass-edge);
+  background: var(--glass-bg);
+  color: var(--color-text);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+}
+
+.glass:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--color-surface);
+}
+
+.danger {
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+  box-shadow: var(--shadow-sm);
+}
+
+.danger:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--color-danger-hover);
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Busy: a spinner before the label; under reduced motion it stops, and the label and opacity still tell the state */
+.button[data-busy]::before {
+  content: '';
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

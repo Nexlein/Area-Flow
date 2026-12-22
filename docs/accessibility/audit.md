@@ -6,10 +6,10 @@ An honest report: what was measured, with which tool, on which screens, what was
 
 ## Method
 
-| Client  | Automated tools (name, version)                                                                                                                                                                                 | Manual checks (keyboard, screen reader, zoom, contrast)      |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Web     | axe-core 4.14.1, WCAG 2.2 A and AA, in every component and screen test (Vitest, jsdom: contrast excluded); contrast of every colour token pair (`client/test/theme.test.ts`); ESLint `jsx-a11y-x` 0.2.1, strict | Keyboard paths in the tests (`userEvent`: Tab, Space, Enter) |
-| Android |                                                                                                                                                                                                                 |                                                              |
+| Client  | Automated tools (name, version)                                                                                                                                                                                  | Manual checks (keyboard, screen reader, zoom, contrast)      |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Web     | axe-core 4.14.1, WCAG 2.2 A and AA, in every component and screen test (Vitest, jsdom: contrast excluded); contrast of every colour token pair (`client/test/tokens.test.ts`); ESLint `jsx-a11y-x` 0.2.1, strict | Keyboard paths in the tests (`userEvent`: Tab, Space, Enter) |
+| Android |                                                                                                                                                                                                                  |                                                              |
 
 ## Screens
 

@@ -1,7 +1,14 @@
 // Turns a failed server call into the errors a Form shows: each broken rule next to its field, anything else above the form.
 import type { PlainMessageKey as MessageKey, Translate } from '../i18n/i18n.tsx';
-import type { FormError } from '../ui/Form.tsx';
 import { isKnownCode, toRequestError } from './errors.ts';
+
+/** An error a form shows: declared here, with the logic that makes it, so the form component depends on this file and not the reverse. */
+export interface FormError {
+  /** `name` of the field the error belongs to, unique within its form; leave it out for an error about the whole form. */
+  field?: string;
+  /** What is wrong and how to fix it, in the current language. */
+  message: string;
+}
 
 export interface FormErrorTexts {
   /** The screen's own error codes, e.g. `INVALID_CREDENTIALS`: shown above the form. */
