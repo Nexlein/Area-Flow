@@ -1,0 +1,143 @@
+/* Styles of the account slides: skies stacked in one rounded panel and crossfading, two balls on a track, the sentence, and the picker. */
+
+.showcase {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+}
+
+.slides {
+  position: absolute;
+  inset: 0;
+}
+
+/* Every slide fills the panel; only the current one is opaque, so a change crossfades the skies */
+.slide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  padding: var(--space-12) var(--space-10) calc(var(--space-16) + var(--space-4));
+  opacity: 0;
+  transition: opacity 700ms var(--ease-out);
+}
+
+.slide[data-current] {
+  opacity: 1;
+}
+
+.slide[data-sky='day'] {
+  background: var(--gradient-sky);
+}
+
+.slide[data-sky='dawn'] {
+  background: var(--gradient-dawn);
+}
+
+.slide[data-sky='dusk'] {
+  background: var(--gradient-dusk);
+}
+
+/* Two balls on a short glass track (ServiceChain), centred in the slide */
+.pair {
+  display: flex;
+  align-self: center;
+}
+
+/* The current slide's ball comes in from above, as balls fall into the front page's sky */
+.slide[data-current] [data-ball] {
+  animation: drop 700ms var(--ease-out) both;
+}
+
+.slide[data-current] [data-ball]:last-child {
+  animation-delay: 150ms;
+}
+
+@keyframes drop {
+  from {
+    transform: translateY(-1.5rem);
+    opacity: 0;
+  }
+}
+
+.caption {
+  max-width: 20ch;
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1rem + 1.2vw, 2rem);
+  line-height: var(--leading-tight);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Top right, as on the reference layout; above the slides, which are positioned too */
+.back {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: 1;
+}
+
+.arrow {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dots {
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--space-8);
+  display: flex;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+/* A target of 32 × 24 around a thin bar (WCAG 2.5.8) */
+.dot {
+  display: grid;
+  min-width: 2rem;
+  min-height: 1.5rem;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.dot:focus-visible {
+  outline: var(--focus-ring);
+}
+
+.bar {
+  width: 1.5rem;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bar);
+  transition:
+    width var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out);
+}
+
+/* The current one is longer as well as darker, so it does not rest on colour alone */
+.dot[aria-current] .bar {
+  width: 2.5rem;
+  background: var(--color-ink);
+}
+
+.dot:hover:not([aria-current]) .bar {
+  background: var(--color-bar-hover);
+}
+
+@media (max-width: 56rem) {
+  .showcase {
+    display: none;
+  }
+}

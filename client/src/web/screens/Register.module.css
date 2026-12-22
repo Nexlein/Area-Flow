@@ -1,0 +1,5 @@
+/* Styles of the registration screen: once the link is sent, the way to log in runs the width of the form it replaces. */
+
+.next {
+  width: 100%;
+}

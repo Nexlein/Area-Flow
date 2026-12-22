@@ -1,15 +1,15 @@
-// Login screen, the public page the route guard leads to: email and password, and the server's refusal worded for the user.
+// Login screen: email and password in the account frame, the server's refusal worded for the user, and the session started on success.
 import { A, useNavigate } from '@solidjs/router';
 import { api, call } from '../../shared/api/client.ts';
 import { toFormErrors } from '../../shared/api/formErrors.ts';
+import { Button } from '../../shared/design/Button.tsx';
+import { fieldText, Form } from '../../shared/design/Form.tsx';
+import { TextField } from '../../shared/design/TextField.tsx';
 import { useI18n } from '../../shared/i18n/i18n.tsx';
 import { session } from '../../shared/session/session.ts';
-import { Button } from '../../shared/ui/Button.tsx';
-import { fieldText, Form } from '../../shared/ui/Form.tsx';
-import { Page } from '../../shared/ui/Page.tsx';
-import { TextField } from '../../shared/ui/TextField.tsx';
-import styles from './Account.module.css';
-import { createSubmit, EMAIL_RULES, EmailField, LoggedOutOnly } from './accountParts.tsx';
+import { AccountFrame } from './account/AccountFrame.tsx';
+import { APP_HOME, createSubmit, EMAIL_RULES, LoggedOutOnly } from './account/accountParts.tsx';
+import { ProviderButtons } from './account/ProviderButtons.tsx';
 
 export function Login() {
   const { t } = useI18n();
@@ -25,15 +25,21 @@ export function Login() {
         }),
       );
       session.start(token);
-      navigate('/', { replace: true });
+      // Replace: Back from the workflows does not return to a login form the user no longer needs
+      navigate(APP_HOME, { replace: true });
     });
 
   return (
     <LoggedOutOnly>
-      <Page title={t('login.title')}>
-        <p class={styles.intro}>{t('login.intro')}</p>
+      <AccountFrame
+        title={t('login.title')}
+        lead={
+          <>
+            {t('login.noAccount')} <A href="/register">{t('login.toRegister')}</A>
+          </>
+        }
+      >
         <Form
-          class={styles.form}
           aria-label={t('login.title')}
           onSubmit={logIn}
           errors={toFormErrors(failure(), t, {
@@ -49,7 +55,13 @@ export function Login() {
             fieldFallback: 'account.fieldInvalid',
           })}
         >
-          <EmailField />
+          <TextField
+            name="email"
+            type="email"
+            label={t('account.email')}
+            autocomplete="email"
+            required
+          />
           <TextField
             name="password"
             type="password"
@@ -59,10 +71,8 @@ export function Login() {
           />
           <Button type="submit">{t('login.submit')}</Button>
         </Form>
-        <p class={styles.aside}>
-          {t('login.noAccount')} <A href="/register">{t('login.toRegister')}</A>
-        </p>
-      </Page>
+        <ProviderButtons />
+      </AccountFrame>
     </LoggedOutOnly>
   );
 }
