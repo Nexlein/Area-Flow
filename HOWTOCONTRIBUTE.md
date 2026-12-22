@@ -302,12 +302,12 @@ What a node must do, and why: [`workflow-model.md`, Node types](docs/architectur
 
 ### Client
 
+> **Front rework in progress (`feat/front`).** The web client's UI is redone from zero on the [design system](#use-the-design-system). Its old components, layouts and screens are removed; the logic stays (`shared/api`, `shared/session`, `shared/i18n`, the builder's `model.ts` and its neighbours). Until each screen is rebuilt, the app shows only `/design-system`, and [Add a screen](#add-a-screen) describes the MVP screens as they are on `dev`.
+
 | Add a…    | To write: files, routing, API calls, texts, accessibility, tests | Written by |
 | --------- | ---------------------------------------------------------------- | ---------- |
 | Screen    | [Add a screen](#add-a-screen)                                    | F1         |
-| Layout    | [Pick a layout](#pick-a-layout)                                  | F2         |
-| Component | [Add a component](#add-a-component)                              | F2         |
-| Icon      | [Add an icon](#add-an-icon)                                      | F2         |
+| Component | [Use the design system](#use-the-design-system)                  | F2         |
 | Text      | [Add a text](#add-a-text)                                        | F2         |
 
 #### Add a screen
@@ -333,9 +333,9 @@ flowchart LR
 | `call(...)`                            | Turns a request into its data, or throws one `ApiRequestError` (`status`, `code`, `fields`), whether the server answered an error or the network failed  |
 | `<Resource load={...}>{(data) => ...}` | Loading text, the translated error with a "Try again" button, then your content with the data: the same on every screen                                  |
 | `shared/session/session.ts`            | `session.isLoggedIn()`, `start(token)`, `end()`. A 401 from the server ends the session, which sends the user to login                                   |
-| `Page`                                 | The screen frame ([Add a component](#add-a-component)); focus moves to it on each route change                                                           |
+| `Page`                                 | The screen frame ([Use the design system](#use-the-design-system)); focus moves to it on each route change                                               |
 
-1. Write `client/src/web/screens/Name.tsx`, wrapped in the layout that fits it ([Pick a layout](#pick-a-layout)), which gives it its title. Read data with `<Resource load={() => call(api.GET('/path'))}>`; send data with `await call(api.POST('/path', { body }))` inside a `Form`'s `onSubmit` ([Add a component](#add-a-component)), reading each field with `fieldText(event.currentTarget, 'name')`. [`Login.tsx`](client/src/web/screens/Login.tsx) is the form to copy; a result that replaces the pressed button takes focus (`Outcome` in [`accountParts.tsx`](client/src/web/screens/accountParts.tsx)). To leave the app for another site, such as a provider's consent page ([`Services.tsx`](client/src/web/screens/Services.tsx)), call `leaveTo(url)` of [`shared/navigation.ts`](client/src/shared/navigation.ts): it opens https addresses only, and a test replaces it with `vi.mock`.
+1. Write `client/src/web/screens/Name.tsx`, wrapped in the layout that fits it ([Use the design system](#use-the-design-system)), which gives it its title. Read data with `<Resource load={() => call(api.GET('/path'))}>`; send data with `await call(api.POST('/path', { body }))` inside a `Form`'s `onSubmit` ([Use the design system](#use-the-design-system)), reading each field with `fieldText(event.currentTarget, 'name')`. A logged-in screen sits in [`AppFrame`](client/src/web/screens/app/AppFrame.tsx) (the bar, the title) and its route inside the `ProtectedRoute` of `routes.tsx`; [`Workflows.tsx`](client/src/web/screens/Workflows.tsx) is the page to copy. [`Login.tsx`](client/src/web/screens/Login.tsx) is the form to copy; a result that replaces the pressed button takes focus (`focusHeading` of [`AccountFrame`](client/src/web/screens/account/AccountFrame.tsx)). To leave the app for another site, such as a provider's consent page, call `leaveTo(url)` of [`shared/navigation.ts`](client/src/shared/navigation.ts): it opens https addresses only, and a test replaces it with `vi.mock`.
 2. Register it in `routes.tsx`, under `ProtectedRoute` unless anyone may open it.
 3. Texts: a `name.*` area in `en.ts` and `fr.ts` ([Add a text](#add-a-text)). A server error needs no text of yours: `error.<code>` already words it; a code that deserves its own sentence is added to `KNOWN_CODES` in `shared/api/errors.ts` with its `error.*` texts. On a form, keep the caught error in a signal (`createSubmit` in `accountParts.tsx` does it) and pass `errors={toFormErrors(failure(), t, { codes, fields, fieldFallback })}` (`shared/api/formErrors.ts`): each rule the server reports in `fields` (`format`, `minLength`…) shows on its field with your text, a code of your screen (`codes`) above the form, any other code its `error.*` text. Built at render, so the texts follow a language switch. The server's `message` is English, for developers, and is never shown; the rules stay on the server, the client only words them.
 4. Test it in `client/test/name.test.tsx`: script the server with `stubServer` from `test/support/server.ts` (the typed client really runs), open the route, and assert the loading, success and failure states and the accessibility check. [`routes.test.tsx`](client/test/routes.test.tsx) shows each.
@@ -346,68 +346,57 @@ flowchart LR
 
 **Session.** The token is the one the server issues ([`auth.md`](docs/architecture/auth.md#sessions)), kept in `localStorage`. The account screens get it: `/register`, `/confirm` (the emailed link, confirmed on a press so a mail scanner opening it spends nothing) and `/login`. Logout forgets it on the device at once, then asks the server to revoke it without waiting, so a hung network never keeps anyone logged in. To try a protected screen locally, register with any address and open the link from Mailpit (http://localhost:8025).
 
-#### Pick a layout
+#### Use the design system
 
-A screen picks one layout and puts its content inside; it never writes its own header, margins or column width. The three layouts are in `client/src/web/layout/`, and `/layout` shows each one as a real screen you can resize (open it with the dev server running).
+Everything a user sees is drawn from [`client/src/shared/design/`](client/src/shared/design/): tokens first, then components that read only those tokens, then screens made of components. `/design-system` shows each piece in use, at any window width, without an account (open it with the dev server running): copy from it.
 
 ```mermaid
-flowchart TB
-  Shell["Shell (every screen): skip link"] --> H["SiteHeader: banner, language, logout"]
-  Shell --> L["The layout your screen picked"]
-  Shell --> F["SiteFooter: content info"]
-  L --> C["CenteredLayout: card around Page narrow"]
-  L --> LI["ListLayout: Page wide, action, toolbar"]
-  L --> S["SidebarLayout: SideNav (nav) beside Page wide (main)"]
+flowchart LR
+  T["tokens.css: colour, type, space, shape, depth, motion"] --> B["base.css: reset, body, links, focus ring, skip link"]
+  TH["theme.tsx: light or dark, on html data-theme"] -->|picks the values of| T
+  T --> C["Components: Button, Surface, Card, Form, TextField, Switch, Alert, Dialog, NavBar, ThemeToggle"]
+  C --> S["Screens in web/screens/"]
+  T -.->|every colour pair, both themes| CT["test/tokens.test.ts: WCAG AA"]
+  C -.->|shown on| DS["/design-system"]
 ```
 
-| Layout           | Use it for                       | You give it                                                          | It wraps your content in                                                    |
-| ---------------- | -------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `CenteredLayout` | Login, account: a short form     | `title`                                                              | One narrow column in a card, centred when the window has room               |
-| `ListLayout`     | Workflows, runs: a list or table | `title`, `action` (the one main button), `toolbar` (search, filters) | A wide column: the action on the title's row, the toolbar above the content |
-| `SidebarLayout`  | The logged-in app, with sections | `title`, `navLabel`, `items` (`href`, `label`), optional `action`    | Navigation beside the content; its links wrap above the content when narrow |
+| Token group | Look                                                                                                            | Rule                                                                                                                                   |
+| ----------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Neutrals    | Warm paper (`--color-bg`, `surface`, `surface-sunken`)                                                          | Text is always `--color-text` or `--color-text-muted`                                                                                  |
+| Ink         | Near-black `--color-ink`                                                                                        | The colour of the main action: chrome stays black and white                                                                            |
+| Services    | One colour per Service (`--color-brand-<id>`), its logo in white on it (`serviceMarks.ts`)                      | A new Service gets its colour, its contrast pair and its mark; without them it is drawn in `--color-brand-other` with its first letter |
+| Sky         | Blue gradient with soft clouds, in CSS (`--gradient-sky`); dawn and dusk (`--gradient-dawn`, `--gradient-dusk`) | The front page's hero and the account pages' slides; text on them is `--color-text`, never muted                                       |
+| Glass       | Translucent white, blur, lit top edge (`--glass-*`)                                                             | Over the sky only: the navigation bar, a glass button                                                                                  |
+| Night       | Near-black `--color-night`, its text `--color-on-night` and `-muted`                                            | The same in both themes: the footer, the design system's code                                                                          |
+| Dark theme  | `:root[data-theme='dark']` gives every colour, sky, glass and shadow a night value under the same name          | A new colour gets its dark value too; the token test fails on a colour left light, and checks every pair in both                       |
+| Type        | Serif `--font-display` for page titles, system sans for UI                                                      | `--text-display` grows with the window; the rest is a fixed scale                                                                      |
+| Shape       | `--radius-pill` for controls, `--radius-lg`/`xl` for panels                                                     | `--control-sm/md` stay at 36 px and above, over WCAG 2.5.8's 24 px                                                                     |
 
-1. Pick the row of the table that matches the screen, and use it where the screen used `Page`: `<ListLayout title={t('workflows.title')} action={<Button>…</Button>}>…</ListLayout>`. A page that fits none of them (long text) keeps `<Page>`, which every layout is made of.
-2. One layout per screen, never nested. The header and the footer come from `Shell`: a layout never adds a second one, so a screen has exactly one banner, one `main` and one footer.
-3. Every text you pass (`title`, `navLabel`, `label`) is already translated ([Add a text](#add-a-text)). `navLabel` names the navigation for screen readers, so it must differ from any other navigation on the screen.
-4. Only the variables of [`theme.css`](client/src/shared/ui/theme.css) size a layout (`--page-narrow`, `--page-default`, `--page-wide`, `--sidebar-width`). A layout is fluid: it takes the width it is given (a `max-width`, and for the sidebar a container query), so the `/layout` previews, real screens in frames you can resize, show it at a phone's width as at a desktop's. A new layout goes in `client/src/web/layout/`, with a sample screen in `LayoutDemos.tsx` and a line in `LayoutGallery.tsx`, so it is previewed and tested like the others.
-5. Test the screen with `expectAccessible(container, { page: true })`: it checks the landmarks. [`layout.test.tsx`](client/test/layout.test.tsx) shows the skip link and the keyboard order.
+| Component     | Use it for                                                                                                                                                                                    | Accessibility it gives you                                                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`      | An action: `variant` `primary` (ink, one per screen), `secondary`, `glass` (on the sky), `danger`; `busy`, `disabled`. A link that should look like one: `<A class={buttonClass('primary')}>` | Never submits unless `type="submit"`; `busy` keeps focus and ignores presses; a link stays a link                                |
+| `Surface`     | A rounded panel: `tone` `surface` (white, on the page), `sunken` (a well inside a panel), `sky` (the front page's hero) or `night` (the footer)                                               | Renders a `div`, or a `section`/`aside`/`footer` (`as`) that a heading or `aria-label` names                                     |
+| `Card`        | One item (a workflow, a block): `title`                                                                                                                                                       | An `article` named by its heading, at the `headingLevel` that fits the page's outline                                            |
+| `Form`        | A form sent to the server: `onSubmit` (async), `errors` from `toFormErrors`; read values with `fieldText`                                                                                     | No reload; busy while submitting, its submit `Button` with it; focus goes to the first invalid field, else the summary of errors |
+| `TextField`   | One labelled input: `name`, `label`, `type` `text`/`email`/`password`, `hint`, `required`                                                                                                     | The label, hint and error are tied to the input; a password gets a Show button named after the field                             |
+| `Switch`      | Turns something on or off once its owner confirms: `label`, `checked`, `onChange`; `hideLabel` when the name is written beside it                                                             | A native checkbox read as a switch; it shows what the owner holds, so a refused change shows as refused                          |
+| `Alert`       | Something that failed: `title`, then a message and a way out                                                                                                                                  | `role="alert"`, read at once; the word "Error:" is read aloud, so colour is not the only cue                                     |
+| `Dialog`      | Something shown over the page until closed: `open`, `onClose`, `labelledBy` (its heading's id). The owner closes it: Escape only asks; a click outside does nothing                           | A native `dialog` opened modal: focus stays inside and goes back to what opened it, the page behind cannot be used               |
+| `NavBar`      | The banner's navigation: `brand`, `links` (plain text, centred; pointing at one fades the others), `actions`                                                                                  | A named `nav` landmark; the current page has `aria-current` and is in bold, not colour alone                                     |
+| `ThemeToggle` | Switches light and dark (`useTheme` from `theme.tsx`): the system's setting until pressed, then the choice, kept on this device                                                               | One name, "Dark theme", and `aria-pressed`; the sun-to-moon animation stops under reduced motion                                 |
 
-#### Add a component
+A Service is drawn by [`ServiceLogo`](client/src/web/screens/ServiceLogo.tsx) (its ball: `size` `small`/`medium`/`large`, `named` where nothing else names it) and [`ServiceChain`](client/src/web/screens/ServiceChain.tsx) (logos joined by a track, `more` for a "+N" ball). They sit in `web/screens/` beside the marks they draw, and show on `/design-system/services`.
 
-Shared components live in `client/src/shared/ui/`, so the Android client can reuse them; the web client uses them today. The [component gallery](client/src/web/screens/ComponentGallery.tsx) shows each one in use: copy from it.
+The footer, [`SiteFooter`](client/src/web/screens/SiteFooter.tsx), draws the table of [`footerLinks.ts`](client/src/web/screens/footerLinks.ts): a column is `{ title, groups }`, a group (a theme, ruled off from the next) a list of links, a link `{ label, href }` with `audience` (`guest` or `member`) and indented `children` when needed. A new column, group or link is one entry there, with its text keys; the grid makes room for it.
 
-| Component                  | Use it for                                                                        | Accessibility it gives you                                                                                                                                                                                                                                                                             |
-| -------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Page`                     | Every screen, with its translated `title`                                         | The `main` landmark, the screen's one `h1`, the browser tab title                                                                                                                                                                                                                                      |
-| `Form`                     | Every form: an async `onSubmit` that calls the API and sets the server's `errors` | Busy until `onSubmit` settles, so no double submission; no reload; a field's error on the field alone; above the form, in the summary "Fix the following to continue", the errors about the whole form and those whose field has no input in it; the first invalid field takes focus, else the summary |
-| `TextField`, `SelectField` | One value: `label`, `hint`, `required`, `name` (unique in its Form)               | Label, hint and error read with the control; inside a `Form`, the error for its `name` shows on it                                                                                                                                                                                                     |
-| `Toggle`                   | On or off: `checked`, `onChange`                                                  | A switch operable with the keyboard; it moves only once `checked` follows, so a refused change shows                                                                                                                                                                                                   |
-| `Button`                   | An action: `variant` `primary` (one per screen), `secondary` or `danger`          | Never submits unless `type="submit"`; `busy` keeps focus and ignores presses                                                                                                                                                                                                                           |
-| `Alert`                    | A message: `tone` `info`, `success`, `warning` or `error`                         | Its kind read aloud and shown by an icon, not only by colour; only errors interrupt                                                                                                                                                                                                                    |
-| `Icon`                     | A drawing by name: `<Icon name="trash" />` ([Add an icon](#add-an-icon))          | Hidden from screen readers; with `label`, named for an icon-only button                                                                                                                                                                                                                                |
-| `LanguageSwitcher`         | The language picker                                                               | Each language in its own name and `lang`                                                                                                                                                                                                                                                               |
+1. Add only what a screen uses: a variant, a size or a component no screen needs yet waits until one does. Extend a component with a prop before adding a new one. A new one starts from a native element (`button`, `input`, `select`, `dialog`): keyboard and screen reader support come with it.
+2. Write `client/src/shared/design/Name.tsx` and `Name.module.css`. Colour, type, space, shape and motion come only from [`tokens.css`](client/src/shared/design/tokens.css); a new colour gets its contrast pairs in `client/test/tokens.test.ts`.
+3. A one-column grid is `grid-template-columns: minmax(0, 1fr)`, and a scrolling row inside a grid has `min-width: 0`: a grid track otherwise grows to its widest content and the page scrolls sideways on a phone.
+4. Texts the component shows by itself, not passed by the screen, are `ui.*` keys ([Add a text](#add-a-text)).
+5. Test it in `client/test/`: find elements by role and accessible name, drive them with `userEvent`, keyboard included, and end with `await expectAccessible(container)`. [`designSystem.test.tsx`](client/test/designSystem.test.tsx) shows it.
+6. Show it on `/design-system`, so reviewers see it: add its slug to [`parts.ts`](client/src/web/screens/designSystem/parts.ts) (the sidebar and the overview read it), its page to `Components.tsx`, its route to [`routes.tsx`](client/src/web/routes.tsx), and its `ds.<slug>.title` and `.lead` texts. The design-system test opens every slug, so a part without its route fails.
 
-1. Extend a component with a prop before adding a new one. A new one starts from a native element (`button`, `input`, `select`, `dialog`): keyboard and screen reader support come with it.
-2. Write `client/src/shared/ui/Name.tsx` and `Name.module.css`. Colours, spacing, type, shape and motion come only from the variables of [`theme.css`](client/src/shared/ui/theme.css); a new colour gets its contrast pair in `client/test/theme.test.ts`.
-3. Texts the component shows by itself, not passed by the screen, are `ui.*` keys ([Add a text](#add-a-text)).
-4. Test it in `client/test/ui/name.test.tsx`: find elements by role and accessible name, drive them with `userEvent`, keyboard included, and end with `await expectAccessible(container)`.
-5. Show it in the gallery, so reviewers see it.
-
-`npm run check` then runs ESLint with `jsx-a11y-x` (strict) and Vitest with axe-core (WCAG 2.2 A and AA) on every component test. jsdom has no layout, so axe skips contrast there; `theme.test.ts` checks the colour tokens instead.
-
-#### Add an icon
-
-Icons live in one list, [`client/src/shared/ui/icons.ts`](client/src/shared/ui/icons.ts): a name and the SVG paths of its drawing on a 20×20 grid, strokes only. The `Icon` component, the `IconName` type and the `/icons` gallery all read that list, so a new entry shows everywhere and a wrong name fails the typecheck.
-
-| Use                               | Write                                                | Why                                                                                                            |
-| --------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| An icon beside a text             | `<Icon name="trash" />` then the text                | Hidden from screen readers: the text already says it                                                           |
-| An icon alone in a button or link | `<Icon name="trash" label={t('workflow.delete')} />` | The translated `label` is the control's accessible name; without it the button is mute                         |
-| A different size                  | `--icon-size: 2rem` on the icon's parent             | Size and colour (the text colour) come from [`theme.css`](client/src/shared/ui/theme.css), never from the icon |
-
-1. Add the entry to `icons.ts`, named by what it shows (`x-circle`), not by where it is used (`error`), in alphabetical order. Draw it ourselves or copy from a source whose licence allows it, and say where in the file's comment: no icon library is installed.
-2. Draw on the 20×20 grid with strokes only (the component sets width 2, round caps and joins, no fill), so every icon looks like one set.
-3. Nothing else to write: the gallery lists it and the tests cover it. Open `/icons` to check the drawing at 32 px.
+`npm run check` then runs ESLint with `jsx-a11y-x` (strict) and Vitest with axe-core (WCAG 2.2 A and AA). jsdom has no layout, so axe skips contrast there; `tokens.test.ts` checks the colour tokens instead.
 
 #### Add a text
 
